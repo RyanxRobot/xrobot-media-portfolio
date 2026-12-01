@@ -52,6 +52,7 @@
   <script src="./xr-transition.js"></script>
   <script src="./xr-notify.js"></script>
   <script src="./xr-edit.js"></script>
+  <script src="./xr-shop.js"></script>
   <script src="./image-slot.js"></script>
 </helmet>
 
@@ -213,14 +214,10 @@
     <div style="display:flex; align-items:baseline; gap:16px; margin-bottom:clamp(24px,3vw,36px); flex-wrap:wrap;">
       <div aria-hidden="true" style="width:48px; height:4px; background:linear-gradient(90deg,#39FF14,#8A2BFF);"></div>
       <div style="font-family:'Anton',sans-serif; font-size:clamp(22px,2.6vw,32px); text-transform:uppercase; color:#fff;">Merch</div>
-      <div style="font-size:13px; color:#8f8f8c;">Designed by me, printed through Zazzle</div>
+      <div style="font-size:13px; color:#8f8f8c;">Hand-drawn designs, printed to order</div>
     </div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:22px;">
-      <image-slot id="cr-merch-0" shape="rect" role="img" aria-label="Merch design" placeholder="Design 01" style="width:100%; aspect-ratio:1/1;"></image-slot>
-      <image-slot id="cr-merch-1" shape="rect" role="img" aria-label="Merch design" placeholder="Design 02" style="width:100%; aspect-ratio:1/1;"></image-slot>
-      <image-slot id="cr-merch-2" shape="rect" role="img" aria-label="Merch design" placeholder="Design 03" style="width:100%; aspect-ratio:1/1;"></image-slot>
-    </div>
-    <a href="#" data-xr-ph style="text-decoration:none; padding:13px 24px; border:1px dashed rgba(57,255,20,0.5); color:#39FF14; font-weight:700; font-size:13px; letter-spacing:0.05em; display:inline-block;">SHOP THE ZAZZLE STORE →</a>
+    <div data-xr-shop data-collection="colorado-ravers,all" data-limit="4" data-accent="#39FF14" aria-label="Colorado Ravers merch" style="margin-bottom:22px;"></div>
+    <a href="https://shop.xrobot.media" target="_blank" rel="noopener" style="text-decoration:none; padding:13px 24px; border:1px solid rgba(57,255,20,0.5); color:#39FF14; font-weight:700; font-size:13px; letter-spacing:0.05em; display:inline-block;">SHOP ALL MERCH ↗</a>
   </section>
 
   <footer style="border-top:1px solid rgba(255,255,255,0.08); padding:clamp(32px,4vw,52px) clamp(20px,6vw,64px); max-width:1280px; margin:0 auto; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:center;">

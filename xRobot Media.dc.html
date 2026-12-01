@@ -47,6 +47,7 @@
   <script src="./xr-notify.js"></script>
   <script src="./xr-edit.js"></script>
   <script src="./xr-cms.js" data-xr-page="home"></script>
+  <script src="./xr-shop.js"></script>
   <script src="./image-slot.js"></script>
 </helmet>
 
@@ -72,6 +73,10 @@
         <div style="display:inline-flex; flex-direction:column; align-items:center; flex-shrink:0;">
           <a href="xRobot Photography.dc.html" style="text-decoration:none; color:#e8e8e6; font-size:13px; font-weight:700; letter-spacing:0.05em; padding:4px 10px; text-align:center; white-space:nowrap; transition:background-color 0.25s ease, color 0.25s ease;" style-hover="background:linear-gradient(90deg,#ff1436,#8A94A6); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.6);">PHOTOGRAPHY</a>
           <div style="height:3px; width:100%; background:linear-gradient(90deg,#ff1436,#8A94A6); margin-top:5px; border-radius:1px;"></div>
+        </div>
+        <div style="display:inline-flex; flex-direction:column; align-items:center; flex-shrink:0;">
+          <a href="#shop" style="text-decoration:none; color:#e8e8e6; font-size:13px; font-weight:700; letter-spacing:0.05em; padding:4px 10px; text-align:center; white-space:nowrap; transition:background-color 0.25s ease, color 0.25s ease;" style-hover="background:linear-gradient(90deg,#FF2D8F,#39FF14); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.8);">SHOP</a>
+          <div style="height:3px; width:100%; background:linear-gradient(90deg,#FF2D8F,#39FF14); margin-top:5px; border-radius:1px;"></div>
         </div>
         <div style="display:inline-flex; flex-direction:column; align-items:center; flex-shrink:0;">
           <a href="xRobot About.dc.html" style="text-decoration:none; color:#e8e8e6; font-size:13px; font-weight:700; letter-spacing:0.05em; padding:4px 10px; text-align:center; white-space:nowrap; transition:background-color 0.25s ease, color 0.25s ease;" style-hover="background:linear-gradient(90deg,#ffffff,#1F3A93); color:#fff;">ABOUT</a>
@@ -196,6 +201,17 @@
         </div>
       </a>
     </div>
+  </section>
+
+  <!-- SHOP (products load live from the Fourthwall store via xr-shop.js) -->
+  <section id="shop" style="scroll-margin-top:140px; padding:clamp(60px,8vw,100px) clamp(20px,6vw,64px); border-bottom:1px solid rgba(255,255,255,0.06);">
+    <div style="max-width:720px; margin:0 auto 40px; text-align:center;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:0.12em; color:#FF2D8F; margin-bottom:10px;">ORIGINAL ART · MERCH</div>
+      <div data-text="xRobot Shop" style="position:relative; font-family:'Anton',sans-serif; font-size:clamp(32px,4vw,48px); line-height:1; text-transform:uppercase; color:#fff; text-shadow:0 0 14px rgba(255,45,143,0.5), 0 0 30px rgba(57,255,20,0.35); margin-bottom:16px;" style-before="content:attr(data-text); position:absolute; left:0; top:0; width:100%; height:100%; color:#FF2D8F; clip-path:inset(0 0 55% 0); opacity:0; text-shadow:none; pointer-events:none; animation:glitchSlice 6s steps(1) infinite; animation-delay:-1s;" style-after="content:attr(data-text); position:absolute; left:0; top:0; width:100%; height:100%; color:#39FF14; clip-path:inset(55% 0 0 0); opacity:0; text-shadow:none; pointer-events:none; animation:glitchSlice 6s steps(1) infinite; animation-delay:-0.88s;">xRobot Shop</div>
+      <p style="font-size:15px; line-height:1.7; color:#c7c7c4; margin:0 0 24px;">Hand-drawn designs turned into wearable art. Every piece is printed to order and ships from the xRobot Media store.</p>
+      <a href="https://shop.xrobot.media" target="_blank" rel="noopener" style="text-decoration:none; padding:12px 22px; background:#FF2D8F; color:#fff; font-weight:700; font-size:13px; letter-spacing:0.04em; border-radius:2px;">VISIT THE SHOP ↗</a>
+    </div>
+    <div data-xr-shop data-collection="all" data-limit="8" data-accent="#FF2D8F" data-align="center" aria-label="Products from the xRobot Media shop" style="max-width:1200px; margin:0 auto;"></div>
   </section>
 
   <!-- ABOUT -->
