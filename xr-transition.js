@@ -8,6 +8,8 @@
     var qp = new URLSearchParams(window.location.search).get('motion');
     if (qp === 'reduced' || qp === 'full') localStorage.setItem(KEY, qp);
   } catch (e) {}
+  // xrobot.media/resume (the résumé link for job applications) always opens in reduced motion.
+  try { if (/^\/resume\/?$/i.test(window.location.pathname)) localStorage.setItem(KEY, 'reduced'); } catch (e) {}
   try { reduced = localStorage.getItem(KEY) === 'reduced'; } catch (e) {}
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) reduced = true;
   document.documentElement.setAttribute('data-xr-motion', reduced ? 'reduced' : 'full');

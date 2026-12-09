@@ -92,7 +92,9 @@ class Component extends DCLogic {
   toResume = () => {
     try { localStorage.setItem('xr-motion', 'reduced'); } catch (e) {}
     this.setState({ reduced: true, leaving: true });
-    setTimeout(() => { window.location.href = encodeURI('xRobot About.dc.html'); }, 450);
+    // xrobot.media/resume is the About page (see netlify.toml); local previews have no /resume.
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    setTimeout(() => { window.location.href = local ? encodeURI('xRobot About.dc.html') : '/resume'; }, 450);
   };
 
   renderVals() {

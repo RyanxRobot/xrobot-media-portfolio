@@ -6,6 +6,20 @@
   command = "node netlify/site-info.mjs"
   functions = "netlify/functions"
 
+# Clean résumé address for job applications: xrobot.media/resume shows the About page
+# (the address bar keeps /resume). xr-transition.js opens it in reduced motion.
+[[redirects]]
+  from = "/resume/"
+  to = "/resume"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/resume"
+  to = "/xRobot%20About.dc.html"
+  status = 200
+  force = true
+
 # Don't serve the function source or tooling files as static assets.
 [[redirects]]
   from = "/netlify/*"
