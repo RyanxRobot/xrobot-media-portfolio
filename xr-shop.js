@@ -94,7 +94,10 @@
       '.xr-shop-img{position:relative;aspect-ratio:3/4;overflow:hidden;background:#17171b}' +
       '.xr-shop-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .45s ease,transform .6s ease}' +
       '.xr-shop-img img+img{opacity:0}' +
-      '@media (hover:hover){.xr-shop-card:hover .xr-shop-img img+img{opacity:1}.xr-shop-card:hover .xr-shop-img img{transform:scale(1.03)}}' +
+      // Product photos often have see-through backgrounds, so the first photo must fade out while
+      // the second fades in, or both show at once.
+      '@media (hover:hover){.xr-shop-card:hover .xr-shop-img img{transform:scale(1.03)}' +
+      '.xr-shop-card:hover .xr-shop-img img:first-child:not(:only-child){opacity:0}.xr-shop-card:hover .xr-shop-img img+img{opacity:1}}' +
       '.xr-shop-meta{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}' +
       '.xr-shop-name{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
       '.xr-shop-price{font-size:13px;font-weight:700;letter-spacing:0.03em;color:var(--xr-shop-accent,#39FF14)}' +
