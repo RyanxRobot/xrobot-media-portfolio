@@ -8,12 +8,8 @@
 
 # Clean résumé address for job applications: xrobot.media/resume shows the About page
 # (the address bar keeps /resume). xr-transition.js opens it in reduced motion.
-[[redirects]]
-  from = "/resume/"
-  to = "/resume"
-  status = 301
-  force = true
-
+# Netlify matches this with or without a trailing slash; the About page's <base href="/">
+# keeps its relative links working at /resume/ too. (A /resume/ -> /resume redirect loops.)
 [[redirects]]
   from = "/resume"
   to = "/xRobot%20About.dc.html"
