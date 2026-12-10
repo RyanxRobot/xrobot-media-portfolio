@@ -71,6 +71,9 @@ class Component extends DCLogic {
     try { r = localStorage.getItem('xr-motion') === 'reduced'; } catch (e) {}
     if (!r && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) r = true;
     if (r) this.setState({ reduced: true });
+    // Safari's back-forward cache brings this screen back exactly as it was left, i.e. faded out
+    // to black mid-exit. Fade it back in when it's restored that way.
+    window.addEventListener('pageshow', (e) => { if (e.persisted) this.setState({ leaving: false }); });
   }
 
   toggle = () => {
