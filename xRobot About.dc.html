@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ryan Wilson · Résumé · xRobot Media</title>
+<title>Ryan Wilson · Portfolio &amp; Résumé · xRobot Media</title>
 <meta name="description" content="Ryan Wilson, Visual Multimedia Producer in Denver: broadcast automation, video production and IT. Experience, skills, résumé PDF and contact.">
-<meta property="og:title" content="Ryan Wilson · Résumé">
+<meta property="og:title" content="Ryan Wilson · Portfolio &amp; Résumé">
 <meta property="og:description" content="Visual Multimedia Producer in Denver: broadcast automation, video production and IT.">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://xrobot.media/resume">
@@ -14,6 +14,8 @@
 <link rel="canonical" href="https://xrobot.media/resume">
 <!-- Also served at /resume and /resume/: resolve relative links from the site root. -->
 <base href="/">
+<!-- Project galleries come from the same photo data and files as the Photography page. -->
+<script src="./data/photography.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -29,24 +31,6 @@
     body { margin: 0; background: #0a0a0c; }
     a { color: #5B8DEF; }
     a:hover { color: #fff; }
-    @media (max-width: 680px) { [data-back-cue] { display: none; } }
-    @keyframes backChevFade {
-      0%, 4%   { opacity:0; }
-      9%, 45%  { opacity:1; }
-      49%, 100% { opacity:0; }
-    }
-    @keyframes backLabel {
-      0%, 8%   { opacity:0; }
-      11%, 45% { opacity:1; }
-      49%, 100% { opacity:0; }
-    }
-    @keyframes backLabelGlitch {
-      0%, 10%, 12%, 14%, 16%, 18%, 100% { opacity:0; transform:translate(0,0); }
-      11%   { opacity:1; transform:translate(-4px,1px); }
-      13%   { opacity:1; transform:translate(4px,-1px); }
-      15%   { opacity:1; transform:translate(-3px,1px); }
-      17%   { opacity:1; transform:translate(3px,-1px); }
-    }
   </style>
   <script src="./xr-transition.js"></script>
   <script src="./xr-notify.js"></script>
@@ -59,9 +43,7 @@
   <header style="position:fixed; top:0; left:0; right:0; z-index:60; height:76px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; padding:0 clamp(20px,4vw,48px); background:#0a0a0c;">
     <div style="display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
       <div style="position:relative; display:inline-flex; align-items:center;">
-        <span aria-hidden="true" data-back-cue="1" style="position:absolute; right:100%; margin-right:14px; display:flex; align-items:center; gap:8px; white-space:nowrap; font-family:'Anton',sans-serif; font-size:clamp(11px,1.3vw,14px); letter-spacing:0.12em; color:#5B8DEF; text-decoration:none; pointer-events:none;"><span data-text="BACK TO THE HUB" style="position:relative; opacity:0; animation:backLabel 15s linear infinite;" style-before="content:attr(data-text); position:absolute; left:0; top:0; color:#6fe8ff; clip-path:inset(0 0 55% 0); opacity:0; animation:backLabelGlitch 15s steps(1) infinite;" style-after="content:attr(data-text); position:absolute; left:0; top:0; color:#fff; clip-path:inset(55% 0 0 0); opacity:0; animation:backLabelGlitch 15s steps(1) infinite; animation-delay:0.1s;">BACK TO THE HUB</span><span style="display:inline-flex; gap:2px;"><span style="display:inline-block; color:#5B8DEF; animation:backChevFade 15s linear infinite; animation-delay:0s;">›</span><span style="display:inline-block; color:#5B8DEF; animation:backChevFade 15s linear infinite; animation-delay:0.35s;">›</span><span style="display:inline-block; color:#5B8DEF; animation:backChevFade 15s linear infinite; animation-delay:0.7s;">›</span></span></span>
-        <a href="xRobot Media.dc.html" aria-label="Back to xrobot.media home" style="font-family:'Anton',sans-serif; font-size:clamp(18px,2.4vw,24px); line-height:1; letter-spacing:0.04em; color:#fff; text-decoration:none;">xROBOT<span style="color:#5B8DEF;">.</span>MEDIA</a>
-        <span aria-hidden="true" data-back-cue="1" style="position:absolute; left:100%; margin-left:14px; display:flex; align-items:center; gap:8px; white-space:nowrap; font-family:'Anton',sans-serif; font-size:clamp(11px,1.3vw,14px); letter-spacing:0.12em; color:#5B8DEF; text-decoration:none; pointer-events:none;"><span style="display:inline-flex; gap:2px;"><span style="display:inline-block; color:#5B8DEF; animation:backChevFade 15s linear infinite; animation-delay:0s;">‹</span><span style="display:inline-block; color:#5B8DEF; animation:backChevFade 15s linear infinite; animation-delay:0.35s;">‹</span><span style="display:inline-block; color:#5B8DEF; animation:backChevFade 15s linear infinite; animation-delay:0.7s;">‹</span></span><span data-text="BACK TO THE HUB" style="position:relative; opacity:0; animation:backLabel 15s linear infinite;" style-before="content:attr(data-text); position:absolute; left:0; top:0; color:#6fe8ff; clip-path:inset(0 0 55% 0); opacity:0; animation:backLabelGlitch 15s steps(1) infinite;" style-after="content:attr(data-text); position:absolute; left:0; top:0; color:#fff; clip-path:inset(55% 0 0 0); opacity:0; animation:backLabelGlitch 15s steps(1) infinite; animation-delay:0.1s;">BACK TO THE HUB</span></span>
+        <a href="/resume" onClick="{{ toTop }}" aria-label="Back to the top of the résumé" style="font-family:'Anton',sans-serif; font-size:clamp(18px,2.4vw,24px); line-height:1; letter-spacing:0.04em; color:#fff; text-decoration:none;">xROBOT<span style="color:#5B8DEF;">.</span>MEDIA</a>
       </div>
     </div>
     <div aria-hidden="true" style="height:4px; flex-shrink:0; background:linear-gradient(90deg,#ff2ec4,#2b46ff,#39FF14,#8A2BFF,#a51cff,#FF7A18,#ff1436,#8A94A6,#1F3A93,#fff200);"></div>
@@ -133,49 +115,57 @@
       </div>
 
       <div style="margin-top:28px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.08); font-size:13px; color:#999;">
-        Full experience, education &amp; references are in the PDF. Questions? <a href="xRobot Media.dc.html#contact" style="color:#5B8DEF; font-weight:700;">Get in touch →</a>
+        Full experience, education &amp; references are in the PDF. Questions? <a href="mailto:wilsonryan820@gmail.com" style="color:#5B8DEF; font-weight:700;">Email me →</a>
       </div>
     </div>
   </section>
 
-  <!-- NOTABLE PROJECTS -->
+  <!-- NOTABLE PROJECTS (photos open in a viewer on this page; they come from data/photography.js) -->
   <section style="max-width:900px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px);">
     <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:16px;">NOTABLE PROJECTS</div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px;">
-      <a href="xRobot Photography.dc.html?c=onset&amp;e=jmp-studios" style="text-decoration:none; color:inherit; border:1px solid rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; display:block; background:#141416;">
-        <div style="width:100%; aspect-ratio:4/3; overflow:hidden;"><img src="assets/jmp-studios-team.jpg" alt="JMP Studios team" style="width:100%; height:100%; object-fit:cover; display:block;"></div>
-        <div style="padding:16px 18px;">
-          <div style="font-weight:700; font-size:14px; margin-bottom:6px; color:#f2f2f0;">JMP Studios</div>
-          <div style="font-size:12px; color:#999; line-height:1.5; margin-bottom:10px;">Studio Engineer, 2021–2024 — filmed, produced, and edited content for academic and promotional projects at MSU Denver.</div>
-          <div style="font-size:12px; font-weight:700; color:#5B8DEF;">See the JMP Studios Photo Gallery →</div>
-        </div>
-      </a>
-      <a href="xRobot Photography.dc.html?c=onset&amp;e=duffle-bag-boy" style="text-decoration:none; color:inherit; border:1px solid rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; display:block; background:#141416;">
-        <div style="width:100%; aspect-ratio:4/3; overflow:hidden; background:rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.06);"><image-slot data-xr-ph="self" id="about-proj-dbb" shape="rect" role="img" aria-label="Duffle Bag Boy" placeholder="Duffle Bag Boy" style="width:100%; height:100%; display:block;"></image-slot></div>
-        <div style="padding:16px 18px;">
-          <div style="font-weight:700; font-size:14px; margin-bottom:6px; color:#f2f2f0;">Duffle Bag Boy — Feature Film</div>
-          <div style="font-size:12px; color:#999; line-height:1.5; margin-bottom:10px;">2nd Assistant Camera, 1st AD, Sound Recordist, Production Assistant.</div>
-          <div style="font-size:12px; font-weight:700; color:#5B8DEF;">See the Duffle Bag Boy Photo Gallery →</div>
-        </div>
-      </a>
-      <a href="xRobot Photography.dc.html?c=onset&amp;e=jmp-studios" style="text-decoration:none; color:inherit; border:1px solid rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; display:block; background:#141416;">
-        <div style="width:100%; aspect-ratio:4/3; overflow:hidden; background:rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.06);"><image-slot data-xr-ph="self" id="about-proj-tss" shape="rect" role="img" aria-label="The Solution Studio" placeholder="The Solution Studio" style="width:100%; height:100%; display:block;"></image-slot></div>
-        <div style="padding:16px 18px;">
-          <div style="font-weight:700; font-size:14px; margin-bottom:6px; color:#f2f2f0;">The Solution Studio — Educational Series</div>
-          <div style="font-size:12px; color:#999; line-height:1.5; margin-bottom:10px;">1st AC, 1st AD, Master Control Operator, Post-Production Editor.</div>
-          <div style="font-size:12px; font-weight:700; color:#5B8DEF;">See the Solution Studio Photo Gallery →</div>
-        </div>
-      </a>
-      <a href="xRobot Photography.dc.html?c=onset&amp;e=pillowfight" style="text-decoration:none; color:inherit; border:1px solid rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; display:block; background:#141416;">
-        <div style="width:100%; aspect-ratio:4/3; overflow:hidden; background:rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.06);"><image-slot data-xr-ph="self" id="about-proj-pf" shape="rect" role="img" aria-label="PillowFight" placeholder="PillowFight" style="width:100%; height:100%; display:block;"></image-slot></div>
-        <div style="padding:16px 18px;">
-          <div style="font-weight:700; font-size:14px; margin-bottom:6px; color:#f2f2f0;">PillowFight — Ad Campaign</div>
-          <div style="font-size:12px; color:#999; line-height:1.5; margin-bottom:10px;">1st Assistant Director of Photography.</div>
-          <div style="font-size:12px; font-weight:700; color:#5B8DEF;">See the PillowFight Photo Gallery →</div>
-        </div>
-      </a>
+      <sc-for list="{{ projects }}" as="p" hint-placeholder-count="4">
+        <button type="button" onClick="{{ p.open }}" disabled="{{ p.disabled }}" aria-label="{{ p.aria }}" style="{{ p.cardStyle }}">
+          <sc-if value="{{ p.hasCover }}" hint-placeholder-val="{{ true }}">
+            <div style="position:relative; width:100%; aspect-ratio:4/3; overflow:hidden; background:#0f0f11;">
+              <img src="{{ p.cover }}" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;">
+              <sc-if value="{{ p.hasBadge }}" hint-placeholder-val="{{ true }}">
+                <span style="position:absolute; right:10px; bottom:10px; padding:5px 9px; font-size:11px; font-weight:700; letter-spacing:0.06em; color:#fff; background:rgba(10,10,12,0.75); border:1px solid rgba(255,255,255,0.2); border-radius:3px;">{{ p.badge }}</span>
+              </sc-if>
+            </div>
+          </sc-if>
+          <div style="padding:16px 18px;">
+            <div style="font-weight:700; font-size:14px; margin-bottom:6px; color:#f2f2f0;">{{ p.name }}</div>
+            <div style="font-size:12px; color:#999; line-height:1.5;">{{ p.text }}</div>
+            <sc-if value="{{ p.hasCta }}" hint-placeholder-val="{{ true }}">
+              <div style="font-size:12px; font-weight:700; color:#5B8DEF; margin-top:10px;">{{ p.cta }}</div>
+            </sc-if>
+          </div>
+        </button>
+      </sc-for>
     </div>
   </section>
+
+  <!-- VIDEO WORK (hidden until VIDEOS in the page logic has entries; each plays in a viewer on this page) -->
+  <sc-if value="{{ hasVideos }}" hint-placeholder-val="{{ false }}">
+  <section style="max-width:900px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px);">
+    <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:16px;">VIDEO WORK</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px;">
+      <sc-for list="{{ videos }}" as="v" hint-placeholder-count="2">
+        <button type="button" onClick="{{ v.open }}" aria-label="{{ v.aria }}" style="{{ v.cardStyle }}">
+          <div style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#0f0f11;">
+            <img src="{{ v.thumb }}" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;">
+            <span aria-hidden="true" style="position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:rgba(10,10,12,0.7); border:2px solid #fff; display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; padding-left:4px; box-sizing:border-box;">▶</span>
+          </div>
+          <div style="padding:16px 18px;">
+            <div style="font-weight:700; font-size:14px; margin-bottom:6px; color:#f2f2f0;">{{ v.name }}</div>
+            <div style="font-size:12px; color:#999; line-height:1.5;">{{ v.text }}</div>
+          </div>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+  </sc-if>
 
   <!-- EDUCATION -->
   <section style="max-width:800px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px);">
@@ -202,26 +192,53 @@
     </div>
   </section>
 
-  <!-- TESTIMONIAL -->
-  <section style="max-width:700px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px); text-align:center;">
-    <div style="font-size:34px; color:#5B8DEF; line-height:1; margin-bottom:6px;">"</div>
-    <p style="font-size:18px; line-height:1.6; font-style:italic; color:#c8c8c4; margin:0 0 14px;">Add a quote from a director, colleague, or supervisor here.</p>
-    <div style="font-size:13px; font-weight:700; color:#8a8a87;">— Name, Title</div>
-  </section>
-
   <!-- CTA -->
   <section style="max-width:700px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(56px,7vw,80px); text-align:center;">
     <div style="border:1px dashed rgba(91,141,239,0.4); border-radius:8px; padding:clamp(24px,3vw,36px);">
       <div style="font-weight:700; font-size:16px; margin-bottom:8px; color:#f2f2f0;">Open to new opportunities</div>
       <p style="font-size:14px; color:#999; margin:0 0 18px;">Broadcast, production, or IT roles — reach out directly.</p>
-      <a href="mailto:hello@xrobot.media" style="text-decoration:none; padding:12px 22px; background:#5B8DEF; color:#0a0a0c; font-weight:700; font-size:13px; letter-spacing:0.04em; border-radius:2px;">hello@xrobot.media</a>
+      <a href="mailto:wilsonryan820@gmail.com" style="text-decoration:none; padding:12px 22px; background:#5B8DEF; color:#0a0a0c; font-weight:700; font-size:13px; letter-spacing:0.04em; border-radius:2px; overflow-wrap:anywhere;">wilsonryan820@gmail.com</a>
     </div>
+  </section>
+
+  <!-- THE ONE WAY OUT: the rest of xRobot Media, opened in reduced motion -->
+  <section style="max-width:700px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(48px,6vw,72px); text-align:center;">
+    <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:10px;">BEYOND THE RÉSUMÉ</div>
+    <div style="font-weight:700; font-size:16px; color:#f2f2f0; margin-bottom:6px;">Take a look at the wider world of xRobot Media</div>
+    <p style="font-size:13px; line-height:1.6; color:#999; margin:0 0 16px;">Production videos, photography collections, the Tech Room, the shop and more.</p>
+    <a href="xRobot Media.dc.html?motion=reduced" style="text-decoration:none; padding:11px 20px; border:1px solid rgba(255,255,255,0.3); color:#f2f2f0; font-weight:700; font-size:12px; letter-spacing:0.06em; border-radius:2px; display:inline-block;">EXPLORE xROBOT MEDIA →</a>
   </section>
 
   <footer style="border-top:1px solid rgba(255,255,255,0.08); padding:clamp(32px,4vw,52px) clamp(20px,6vw,64px); max-width:1280px; margin:0 auto; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:center;">
     <div style="font-size:12px; color:#8a8a87; letter-spacing:0.06em;"><span data-xr-logo aria-hidden="true"></span><span data-xr-admin>©</span> 2026 xROBOT.MEDIA · RYAN WILSON<span data-xr-updated style="display:block; margin-top:6px; font-size:11px; letter-spacing:0.06em; opacity:0.75;"></span></div>
-    <a href="xRobot Media.dc.html" style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-decoration:none; color:#8a8a87;">← BACK TO THE HUB</a>
   </footer>
+
+  <!-- Viewer for project photos and videos, so visitors never leave the résumé. -->
+  <sc-if value="{{ boxOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="{{ boxTitle }}" onClick="{{ backdrop }}" onTouchStart="{{ touchStart }}" onTouchEnd="{{ touchEnd }}" style="position:fixed; inset:0; z-index:200; background:rgba(5,5,7,0.95); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:72px clamp(12px,4vw,80px) 24px; box-sizing:border-box;">
+      <div style="position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px clamp(14px,3vw,28px);">
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; color:#c8c8c4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ boxTitle }}</div>
+        <button type="button" data-xr-close onClick="{{ close }}" aria-label="Close" style="flex-shrink:0; width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.25); color:#fff; font-size:20px; line-height:1; cursor:pointer;">✕</button>
+      </div>
+      <sc-if value="{{ boxIsVideo }}" hint-placeholder-val="{{ false }}">
+        <div style="width:min(100%, calc((100vh - 140px) * 16 / 9)); aspect-ratio:16/9; background:#000;">
+          <iframe src="{{ boxVideoSrc }}" title="{{ boxTitle }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%; height:100%; border:0; display:block;"></iframe>
+        </div>
+      </sc-if>
+      <sc-if value="{{ boxIsPhoto }}" hint-placeholder-val="{{ false }}">
+        <img src="{{ boxSrc }}" alt="{{ boxAlt }}" style="max-width:100%; max-height:calc(100vh - 200px); object-fit:contain; display:block; box-shadow:0 20px 60px rgba(0,0,0,0.6);">
+        <div style="max-width:720px; text-align:center; margin-top:14px;">
+          <div style="font-size:14px; font-weight:700; color:#f2f2f0;">{{ boxCaption }}</div>
+          <div style="font-size:13px; color:#999; line-height:1.5; margin-top:4px;">{{ boxDesc }}</div>
+          <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; color:#8a8a87; margin-top:8px;">{{ boxCount }}</div>
+        </div>
+        <sc-if value="{{ boxMany }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ prev }}" aria-label="Previous photo" style="position:absolute; left:clamp(6px,2vw,24px); top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; background:rgba(10,10,12,0.6); border:1px solid rgba(255,255,255,0.25); color:#fff; font-size:24px; line-height:1; cursor:pointer;">‹</button>
+          <button type="button" onClick="{{ next }}" aria-label="Next photo" style="position:absolute; right:clamp(6px,2vw,24px); top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; background:rgba(10,10,12,0.6); border:1px solid rgba(255,255,255,0.25); color:#fff; font-size:24px; line-height:1; cursor:pointer;">›</button>
+        </sc-if>
+      </sc-if>
+    </div>
+  </sc-if>
 </div>
 
 </x-dc>
@@ -249,21 +266,127 @@ const VERSIONS = {
   }
 };
 
+// Notable projects. "gallery" is an On Set event id in data/photography.js, so the photos are the
+// same files the Photography page uses (nothing is uploaded twice). Leave gallery out for a card
+// that has no photos yet. "cover" overrides the gallery's first photo as the card image.
+const PROJECTS = [
+  { name: 'JMP Studios', gallery: 'jmp-studios', cover: 'assets/jmp-studios-team.jpg',
+    text: 'Studio Engineer, 2021–2024 — filmed, produced, and edited content for academic and promotional projects at MSU Denver.' },
+  { name: 'Duffle Bag Boy — Feature Film', gallery: 'duffle-bag-boy',
+    text: '2nd Assistant Camera, 1st AD, Sound Recordist, Production Assistant.' },
+  { name: 'The Solution Studio — Educational Series', gallery: 'jmp-studios', cta: 'See the JMP Studios photos',
+    text: '1st AC, 1st AD, Master Control Operator, Post-Production Editor. Produced at JMP Studios.' },
+  { name: 'PillowFight — Ad Campaign',
+    text: '1st Assistant Director of Photography.' }
+];
+
+// Video work: add entries and the VIDEO WORK section appears. Each plays in a viewer on this page.
+//   { name: 'Project name', text: 'Role / one line', youtube: 'https://youtu.be/VIDEO_ID' }
+const VIDEOS = [];
+
+const CARD = 'display:block; width:100%; padding:0; margin:0; text-align:left; font:inherit; color:inherit; border:1px solid rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; background:#141416;';
+const RAW_NAME = /^(IMG|DSC|DSCF|MVI|GOPR|A\d{5,})[\s_-]*\d*$/i;   // camera file names aren't captions
+
+function ytId(u) {
+  const s = String(u || '').trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
+  return m ? m[1] : '';
+}
+function onsetEvent(id) {
+  try {
+    const cat = (window.XR_DATA.photography.cats || []).find(c => c.key === 'onset');
+    return (cat.placeholderEvents || []).find(e => e.id === id) || null;
+  } catch (e) { return null; }
+}
+function framesOf(ev) {
+  return ((ev && ev.frames) || []).map(f => typeof f === 'string' ? { src: f } : f).filter(f => f && f.src);
+}
+
 class Component extends DCLogic {
-  state = { version: 'producer' };
+  state = { version: 'producer', box: null };
   componentDidMount() {
     try {
       const v = new URLSearchParams(window.location.search).get('v');
       if (v === 'it' || v === 'producer') this.setState({ version: v });
     } catch (e) {}
+    this.onKey = (e) => {
+      if (!this.state.box) return;
+      if (e.key === 'Escape') { e.preventDefault(); this.close(); }
+      else if (e.key === 'ArrowRight') this.step(1);
+      else if (e.key === 'ArrowLeft') this.step(-1);
+    };
+    document.addEventListener('keydown', this.onKey);
   }
+  componentWillUnmount() { document.removeEventListener('keydown', this.onKey); this.lock(false); }
+
   setProducer = () => this.setState({ version: 'producer' });
   setIT = () => this.setState({ version: 'it' });
+  toTop = (e) => { if (e && e.preventDefault) e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  lock(on) { document.documentElement.style.overflow = on ? 'hidden' : ''; }
+  show(box) {
+    this.opener = document.activeElement;
+    this.lock(true);
+    this.setState({ box }, () => setTimeout(() => { const c = document.querySelector('[data-xr-close]'); if (c) c.focus(); }, 30));
+  }
+  openGallery(p) {
+    const frames = framesOf(onsetEvent(p.gallery));
+    if (frames.length) this.show({ kind: 'photo', title: p.name, frames, i: 0 });
+  }
+  openVideo(v) { this.show({ kind: 'video', title: v.name, id: ytId(v.youtube) }); }
+  close = () => {
+    this.lock(false);
+    this.setState({ box: null });
+    const o = this.opener; this.opener = null;
+    if (o && o.focus) setTimeout(() => o.focus(), 30);
+  };
+  step(d) {
+    const b = this.state.box;
+    if (!b || b.kind !== 'photo' || b.frames.length < 2) return;
+    const i = (b.i + d + b.frames.length) % b.frames.length;
+    this.setState({ box: { ...b, i } });
+    const n = b.frames[(i + d + b.frames.length) % b.frames.length];
+    if (n) { const im = new Image(); im.src = n.src; }   // warm up the next one
+  }
+  prev = (e) => { if (e) e.stopPropagation(); this.step(-1); };
+  next = (e) => { if (e) e.stopPropagation(); this.step(1); };
+  backdrop = (e) => { if (e.target === e.currentTarget) this.close(); };
+  touchStart = (e) => { const t = e.touches && e.touches[0]; this.tx = t ? t.clientX : null; };
+  touchEnd = (e) => {
+    const t = e.changedTouches && e.changedTouches[0];
+    if (this.tx == null || !t) return;
+    const dx = t.clientX - this.tx; this.tx = null;
+    if (Math.abs(dx) > 50) this.step(dx < 0 ? 1 : -1);
+  };
+
   tabStyle(active) {
     return `flex:1; padding:10px 16px; font-size:12px; font-weight:700; letter-spacing:0.06em; border-radius:4px; border:1px solid ${active ? '#5B8DEF' : 'rgba(255,255,255,0.15)'}; background:${active ? '#5B8DEF' : 'transparent'}; color:${active ? '#0a0a0c' : '#aaa'}; cursor:pointer;`;
   }
   renderVals() {
     const v = VERSIONS[this.state.version];
+    const projects = PROJECTS.map(p => {
+      const ev = p.gallery ? onsetEvent(p.gallery) : null;
+      const frames = framesOf(ev);
+      const has = frames.length > 0;
+      const cover = p.cover || (frames[0] && frames[0].src) || '';
+      return {
+        name: p.name, text: p.text, cover, hasCover: !!cover,
+        hasBadge: has, badge: frames.length + (frames.length === 1 ? ' PHOTO' : ' PHOTOS'),
+        hasCta: has, cta: (p.cta || 'View the photos') + ' →',
+        disabled: !has, aria: has ? p.name + ': view ' + frames.length + ' photos' : p.name,
+        cardStyle: CARD + (has ? ' cursor:pointer;' : ' cursor:default;'),
+        open: () => this.openGallery(p)
+      };
+    });
+    const videos = VIDEOS.filter(x => ytId(x.youtube)).map(x => ({
+      name: x.name, text: x.text || '', thumb: 'https://i.ytimg.com/vi/' + ytId(x.youtube) + '/hqdefault.jpg',
+      aria: 'Play video: ' + x.name, cardStyle: CARD + ' cursor:pointer;', open: () => this.openVideo(x)
+    }));
+    const b = this.state.box;
+    const f = b && b.kind === 'photo' ? b.frames[b.i] : null;
+    const cap = f ? (f.caption || f.title || '') : '';
+    const caption = RAW_NAME.test(cap) ? '' : cap;
     return {
       versionTitle: v.title,
       resumePdf: v.pdf,
@@ -273,7 +396,18 @@ class Component extends DCLogic {
       setProducer: this.setProducer,
       setIT: this.setIT,
       producerTabStyle: this.tabStyle(this.state.version === 'producer'),
-      itTabStyle: this.tabStyle(this.state.version === 'it')
+      itTabStyle: this.tabStyle(this.state.version === 'it'),
+      toTop: this.toTop,
+      projects, videos, hasVideos: videos.length > 0,
+      boxOpen: !!b, boxTitle: b ? b.title : '',
+      boxIsPhoto: !!f, boxIsVideo: !!(b && b.kind === 'video'),
+      boxVideoSrc: b && b.kind === 'video' ? 'https://www.youtube-nocookie.com/embed/' + b.id + '?autoplay=1&rel=0&playsinline=1' : '',
+      boxSrc: f ? f.src : '', boxAlt: caption || (b ? b.title + ' photo' : ''),
+      boxCaption: caption || (f && f.date) || '', boxDesc: (f && f.description) || '',
+      boxMany: !!(b && b.frames && b.frames.length > 1),
+      boxCount: f && b.frames.length > 1 ? (b.i + 1) + ' / ' + b.frames.length : '',
+      close: this.close, prev: this.prev, next: this.next, backdrop: this.backdrop,
+      touchStart: this.touchStart, touchEnd: this.touchEnd
     };
   }
 }
