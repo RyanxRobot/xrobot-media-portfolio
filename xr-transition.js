@@ -79,6 +79,7 @@
 
   function playIn(done) {
     build();
+    root.hidden = false;
     if (reduced) {
       setPanels(true);
       fade.style.opacity = '1';
@@ -158,6 +159,20 @@
     if (/^(https?:|mailto:|tel:)/i.test(href)) return false;
     return /\.dc\.html/i.test(href) || /\.html/i.test(href);
   }
+
+  // Safari (and other browsers' back-forward cache) restores a page exactly as it was left, so
+  // pressing Back would bring the page back still covered by the closed panels / black fade we
+  // played on the way out. Clear the cover whenever a page is restored that way.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted || !root) return;
+    root.hidden = true;
+    setPanels(true);
+    if (stage) stage.style.opacity = '0';
+    if (fade) fade.style.opacity = '0';
+    if (fill) fill.style.width = '0';
+    if (msg) msg.className = 'xr-msg';
+    try { sessionStorage.removeItem(FLAG); } catch (err) {}
+  });
 
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
