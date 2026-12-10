@@ -14,8 +14,9 @@
 <link rel="canonical" href="https://xrobot.media/resume">
 <!-- Also served at /resume and /resume/: resolve relative links from the site root. -->
 <base href="/">
-<!-- Project galleries come from the same photo data and files as the Photography page. -->
+<!-- Selected work uses the same videos as the Productions section and the same photos as the Photography page. -->
 <script src="./data/photography.js"></script>
+<script src="./data/video.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -120,52 +121,66 @@
     </div>
   </section>
 
-  <!-- NOTABLE PROJECTS (photos open in a viewer on this page; they come from data/photography.js) -->
+  <!-- DEMO REEL: set REEL in the page logic to show it. Until then only the placeholder exists,
+       and data-xr-ph keeps it hidden from visitors (it only shows in edit mode). -->
+  <sc-if value="{{ hasReel }}" hint-placeholder-val="{{ false }}">
   <section style="max-width:900px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px);">
-    <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:16px;">NOTABLE PROJECTS</div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px;">
-      <sc-for list="{{ projects }}" as="p" hint-placeholder-count="4">
-        <button type="button" onClick="{{ p.open }}" disabled="{{ p.disabled }}" aria-label="{{ p.aria }}" style="{{ p.cardStyle }}">
-          <sc-if value="{{ p.hasCover }}" hint-placeholder-val="{{ true }}">
-            <div style="position:relative; width:100%; aspect-ratio:4/3; overflow:hidden; background:#0f0f11;">
-              <img src="{{ p.cover }}" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;">
-              <sc-if value="{{ p.hasBadge }}" hint-placeholder-val="{{ true }}">
-                <span style="position:absolute; right:10px; bottom:10px; padding:5px 9px; font-size:11px; font-weight:700; letter-spacing:0.06em; color:#fff; background:rgba(10,10,12,0.75); border:1px solid rgba(255,255,255,0.2); border-radius:3px;">{{ p.badge }}</span>
-              </sc-if>
-            </div>
-          </sc-if>
-          <div style="padding:16px 18px;">
-            <div style="font-weight:700; font-size:14px; margin-bottom:6px; color:#f2f2f0;">{{ p.name }}</div>
-            <div style="font-size:12px; color:#999; line-height:1.5;">{{ p.text }}</div>
-            <sc-if value="{{ p.hasCta }}" hint-placeholder-val="{{ true }}">
-              <div style="font-size:12px; font-weight:700; color:#5B8DEF; margin-top:10px;">{{ p.cta }}</div>
-            </sc-if>
-          </div>
-        </button>
-      </sc-for>
-    </div>
+    <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:16px;">DEMO REEL</div>
+    <button type="button" onClick="{{ openReel }}" aria-label="{{ reelAria }}" style="position:relative; display:block; width:100%; padding:0; border:1px solid rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; background:#0f0f11; cursor:pointer; aspect-ratio:16/9;">
+      <img src="{{ reelThumb }}" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <span aria-hidden="true" style="position:absolute; left:50%; top:50%; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%; background:rgba(10,10,12,0.7); border:2px solid #fff; display:flex; align-items:center; justify-content:center; color:#fff; font-size:24px; padding-left:5px; box-sizing:border-box;">▶</span>
+    </button>
   </section>
-
-  <!-- VIDEO WORK (hidden until VIDEOS in the page logic has entries; each plays in a viewer on this page) -->
-  <sc-if value="{{ hasVideos }}" hint-placeholder-val="{{ false }}">
-  <section style="max-width:900px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px);">
-    <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:16px;">VIDEO WORK</div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px;">
-      <sc-for list="{{ videos }}" as="v" hint-placeholder-count="2">
-        <button type="button" onClick="{{ v.open }}" aria-label="{{ v.aria }}" style="{{ v.cardStyle }}">
-          <div style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#0f0f11;">
-            <img src="{{ v.thumb }}" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;">
-            <span aria-hidden="true" style="position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:rgba(10,10,12,0.7); border:2px solid #fff; display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; padding-left:4px; box-sizing:border-box;">▶</span>
-          </div>
-          <div style="padding:16px 18px;">
-            <div style="font-weight:700; font-size:14px; margin-bottom:6px; color:#f2f2f0;">{{ v.name }}</div>
-            <div style="font-size:12px; color:#999; line-height:1.5;">{{ v.text }}</div>
-          </div>
-        </button>
-      </sc-for>
+  </sc-if>
+  <sc-if value="{{ noReel }}" hint-placeholder-val="{{ true }}">
+  <section data-xr-ph style="max-width:900px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px);">
+    <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:16px;">DEMO REEL</div>
+    <div style="aspect-ratio:16/9; border:1px dashed rgba(91,141,239,0.45); border-radius:6px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; padding:20px; color:#8a8a87; font-size:13px;">
+      <div style="font-weight:700; color:#c8c8c4;">Demo reel coming soon</div>
+      <div>Only visible in edit mode. Add the reel's YouTube link to REEL in this page's logic to show it to visitors.</div>
     </div>
   </section>
   </sc-if>
+
+  <!-- SELECTED WORK: favourite examples, each with its video (from data/video.js, the same
+       list as the Productions section) and its on-set photos (from data/photography.js). -->
+  <section style="max-width:900px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px);">
+    <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:8px;">SELECTED WORK</div>
+    <p style="font-size:13px; line-height:1.6; color:#999; margin:0 0 26px; max-width:640px;">My favorite examples from each category. More professional and educational work is in the Productions section of the main site, through the <strong style="color:#c8c8c4; font-weight:700;">Explore xRobot Media</strong> link at the bottom of this page.</p>
+    <sc-for list="{{ workGroups }}" as="g" hint-placeholder-count="2">
+      <div style="margin-bottom:32px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+          <div aria-hidden="true" style="width:28px; height:3px; background:#5B8DEF;"></div>
+          <div style="font-size:13px; font-weight:800; letter-spacing:0.1em; color:#f2f2f0;">{{ g.label }}</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px;">
+          <sc-for list="{{ g.items }}" as="p" hint-placeholder-count="2">
+            <div style="border:1px solid rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; background:#141416; display:flex; flex-direction:column;">
+              <button type="button" onClick="{{ p.openMain }}" aria-label="{{ p.mainAria }}" style="position:relative; display:block; width:100%; padding:0; border:0; background:#0f0f11; cursor:pointer; aspect-ratio:16/9; overflow:hidden;">
+                <img src="{{ p.cover }}" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;">
+                <sc-if value="{{ p.hasVideo }}" hint-placeholder-val="{{ true }}">
+                  <span aria-hidden="true" style="position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; background:rgba(10,10,12,0.7); border:2px solid #fff; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; padding-left:4px; box-sizing:border-box;">▶</span>
+                </sc-if>
+              </button>
+              <div style="padding:16px 18px 18px; display:flex; flex-direction:column; gap:6px; flex:1;">
+                <div style="font-weight:700; font-size:14px; color:#f2f2f0;">{{ p.name }}</div>
+                <div style="font-size:12px; font-weight:600; color:#9fb6ef; line-height:1.5;">{{ p.roles }}</div>
+                <div style="font-size:12px; color:#999; line-height:1.55;">{{ p.text }}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:10px;">
+                  <sc-if value="{{ p.hasVideo }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" onClick="{{ p.openVideo }}" style="padding:8px 12px; font:inherit; font-size:12px; font-weight:700; letter-spacing:0.03em; color:#0a0a0c; background:#5B8DEF; border:0; border-radius:3px; cursor:pointer; text-align:left;">▶ {{ p.videoLabel }}</button>
+                  </sc-if>
+                  <sc-if value="{{ p.hasPhotos }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" onClick="{{ p.openPhotos }}" style="padding:8px 12px; font:inherit; font-size:12px; font-weight:700; letter-spacing:0.03em; color:#dfe6ff; background:transparent; border:1px solid rgba(91,141,239,0.5); border-radius:3px; cursor:pointer;">{{ p.photosLabel }}</button>
+                  </sc-if>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </section>
 
   <!-- EDUCATION -->
   <section style="max-width:800px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px);">
@@ -206,7 +221,7 @@
     <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:10px;">BEYOND THE RÉSUMÉ</div>
     <div style="font-weight:700; font-size:16px; color:#f2f2f0; margin-bottom:6px;">Take a look at the wider world of xRobot Media</div>
     <p style="font-size:13px; line-height:1.6; color:#999; margin:0 0 16px;">Production videos, photography collections, the Tech Room, the shop and more.</p>
-    <a href="xRobot Media.dc.html?motion=reduced" style="text-decoration:none; padding:11px 20px; border:1px solid rgba(255,255,255,0.3); color:#f2f2f0; font-weight:700; font-size:12px; letter-spacing:0.06em; border-radius:2px; display:inline-block;">EXPLORE xROBOT MEDIA →</a>
+    <a href="xRobot Media.dc.html?motion=reduced#productions" style="text-decoration:none; padding:11px 20px; border:1px solid rgba(255,255,255,0.3); color:#f2f2f0; font-weight:700; font-size:12px; letter-spacing:0.06em; border-radius:2px; display:inline-block;">EXPLORE xROBOT MEDIA →</a>
   </section>
 
   <footer style="border-top:1px solid rgba(255,255,255,0.08); padding:clamp(32px,4vw,52px) clamp(20px,6vw,64px); max-width:1280px; margin:0 auto; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:center;">
@@ -266,25 +281,23 @@ const VERSIONS = {
   }
 };
 
-// Notable projects. "gallery" is an On Set event id in data/photography.js, so the photos are the
-// same files the Photography page uses (nothing is uploaded twice). Leave gallery out for a card
-// that has no photos yet. "cover" overrides the gallery's first photo as the card image.
-const PROJECTS = [
-  { name: 'JMP Studios', gallery: 'jmp-studios', cover: 'assets/jmp-studios-team.jpg',
-    text: 'Studio Engineer, 2021–2024 — filmed, produced, and edited content for academic and promotional projects at MSU Denver.' },
-  { name: 'Duffle Bag Boy — Feature Film', gallery: 'duffle-bag-boy',
-    text: '2nd Assistant Camera, 1st AD, Sound Recordist, Production Assistant.' },
-  { name: 'The Solution Studio — Educational Series', gallery: 'jmp-studios', cta: 'See the JMP Studios photos',
-    text: '1st AC, 1st AD, Master Control Operator, Post-Production Editor. Produced at JMP Studios.' },
-  { name: 'PillowFight — Ad Campaign',
-    text: '1st Assistant Director of Photography.' }
+// Selected work, grouped Professional / Educational. "video" is a YouTube id from data/video.js
+// (the Productions list), so title and description stay in one place. "gallery" is an On Set
+// event id in data/photography.js (the Photography page's photos). Either can be left out.
+const WORK = [
+  { group: 'PROFESSIONAL', name: 'Duffle Bag Boy — Feature Film', video: 'MzB27-UU1QU', gallery: 'duffle-bag-boy',
+    roles: '2nd Assistant Camera · 1st AD · Sound Recordist · Production Assistant' },
+  { group: 'PROFESSIONAL', name: 'PillowFight — Ad Campaign', video: 'K2AO5BDujNE',
+    roles: '1st Assistant Director of Photography' },
+  { group: 'EDUCATIONAL', name: 'The Solution Studio — Educational Series', video: 'lH3i8vCVXNQ', gallery: 'jmp-studios',
+    roles: '1st AC · 1st AD · Master Control Operator · Post-Production Editor · JMP Studios, MSU Denver' },
+  { group: 'EDUCATIONAL', name: 'Fentanyl: The Faces of Recovery', video: 'tZhL0vzoHyg',
+    roles: 'College capstone · Post Editor · Motion Graphics' }
 ];
 
-// Video work: add entries and the VIDEO WORK section appears. Each plays in a viewer on this page.
-//   { name: 'Project name', text: 'Role / one line', youtube: 'https://youtu.be/VIDEO_ID' }
-const VIDEOS = [];
+// Demo reel: put its YouTube link here to show the DEMO REEL section to visitors.
+const REEL = '';
 
-const CARD = 'display:block; width:100%; padding:0; margin:0; text-align:left; font:inherit; color:inherit; border:1px solid rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; background:#141416;';
 const RAW_NAME = /^(IMG|DSC|DSCF|MVI|GOPR|A\d{5,})[\s_-]*\d*$/i;   // camera file names aren't captions
 
 function ytId(u) {
@@ -299,6 +312,10 @@ function onsetEvent(id) {
     return (cat.placeholderEvents || []).find(e => e.id === id) || null;
   } catch (e) { return null; }
 }
+function videoOf(id) {
+  try { return (window.XR_DATA.video.items || []).find(v => v.yt === id) || null; } catch (e) { return null; }
+}
+function videoTitle(v) { return v ? v.title + (v.subtitle ? ': ' + v.subtitle : '') : ''; }
 function framesOf(ev) {
   return ((ev && ev.frames) || []).map(f => typeof f === 'string' ? { src: f } : f).filter(f => f && f.src);
 }
@@ -332,9 +349,9 @@ class Component extends DCLogic {
   }
   openGallery(p) {
     const frames = framesOf(onsetEvent(p.gallery));
-    if (frames.length) this.show({ kind: 'photo', title: p.name, frames, i: 0 });
+    if (frames.length) this.show({ kind: 'photo', title: p.name + ' · photos', frames, i: 0 });
   }
-  openVideo(v) { this.show({ kind: 'video', title: v.name, id: ytId(v.youtube) }); }
+  openVideo(id, title) { if (ytId(id)) this.show({ kind: 'video', title, id: ytId(id) }); }
   close = () => {
     this.lock(false);
     this.setState({ box: null });
@@ -365,24 +382,28 @@ class Component extends DCLogic {
   }
   renderVals() {
     const v = VERSIONS[this.state.version];
-    const projects = PROJECTS.map(p => {
-      const ev = p.gallery ? onsetEvent(p.gallery) : null;
-      const frames = framesOf(ev);
-      const has = frames.length > 0;
-      const cover = p.cover || (frames[0] && frames[0].src) || '';
-      return {
-        name: p.name, text: p.text, cover, hasCover: !!cover,
-        hasBadge: has, badge: frames.length + (frames.length === 1 ? ' PHOTO' : ' PHOTOS'),
-        hasCta: has, cta: (p.cta || 'View the photos') + ' →',
-        disabled: !has, aria: has ? p.name + ': view ' + frames.length + ' photos' : p.name,
-        cardStyle: CARD + (has ? ' cursor:pointer;' : ' cursor:default;'),
-        open: () => this.openGallery(p)
+    const groups = [];
+    WORK.forEach(p => {
+      const vid = p.video ? videoOf(p.video) : null;
+      const id = vid ? vid.yt : '';
+      const frames = p.gallery ? framesOf(onsetEvent(p.gallery)) : [];
+      const vt = videoTitle(vid);
+      const item = {
+        name: p.name, roles: p.roles, text: (vid && vid.blurb) || p.text || '',
+        cover: id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : ((frames[0] && frames[0].src) || ''),
+        hasVideo: !!id, videoLabel: 'Watch: ' + (vid ? vid.title : ''),
+        hasPhotos: frames.length > 0, photosLabel: 'On-set photos (' + frames.length + ')',
+        mainAria: id ? 'Play video: ' + vt : 'View photos: ' + p.name,
+        openVideo: () => this.openVideo(id, vt),
+        openPhotos: () => this.openGallery(p),
+        openMain: () => id ? this.openVideo(id, vt) : this.openGallery(p)
       };
+      if (!item.hasVideo && !item.hasPhotos) return;
+      let g = groups.find(x => x.label === p.group);
+      if (!g) groups.push(g = { label: p.group, items: [] });
+      g.items.push(item);
     });
-    const videos = VIDEOS.filter(x => ytId(x.youtube)).map(x => ({
-      name: x.name, text: x.text || '', thumb: 'https://i.ytimg.com/vi/' + ytId(x.youtube) + '/hqdefault.jpg',
-      aria: 'Play video: ' + x.name, cardStyle: CARD + ' cursor:pointer;', open: () => this.openVideo(x)
-    }));
+    const reel = ytId(REEL);
     const b = this.state.box;
     const f = b && b.kind === 'photo' ? b.frames[b.i] : null;
     const cap = f ? (f.caption || f.title || '') : '';
@@ -398,7 +419,10 @@ class Component extends DCLogic {
       producerTabStyle: this.tabStyle(this.state.version === 'producer'),
       itTabStyle: this.tabStyle(this.state.version === 'it'),
       toTop: this.toTop,
-      projects, videos, hasVideos: videos.length > 0,
+      workGroups: groups,
+      hasReel: !!reel, noReel: !reel,
+      reelThumb: reel ? 'https://i.ytimg.com/vi/' + reel + '/hqdefault.jpg' : '',
+      reelAria: 'Play demo reel', openReel: () => this.openVideo(reel, 'Demo Reel'),
       boxOpen: !!b, boxTitle: b ? b.title : '',
       boxIsPhoto: !!f, boxIsVideo: !!(b && b.kind === 'video'),
       boxVideoSrc: b && b.kind === 'video' ? 'https://www.youtube-nocookie.com/embed/' + b.id + '?autoplay=1&rel=0&playsinline=1' : '',
