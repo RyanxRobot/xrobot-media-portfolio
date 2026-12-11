@@ -284,10 +284,14 @@
   var busy = false;
   function apply() {
     if (busy) return; busy = true;
-    var target = compute();
     obs.disconnect();
-    document.querySelectorAll('[data-xr-hidden]').forEach(function (n) { if (!target.has(n)) n.removeAttribute('data-xr-hidden'); });
-    target.forEach(function (n) { if (!n.hasAttribute('data-xr-hidden')) n.setAttribute('data-xr-hidden', ''); });
+    // Measure with everything un-hidden: a grid we hid last time reads as display:none,
+    // which made the next pass think it wasn't a grid and show the empty section again.
+    // This all runs in one go, so nothing flashes on screen.
+    var was = Array.prototype.slice.call(document.querySelectorAll('[data-xr-hidden]'));
+    was.forEach(function (n) { n.removeAttribute('data-xr-hidden'); });
+    var target = compute();
+    target.forEach(function (n) { n.setAttribute('data-xr-hidden', ''); });
     observe();
     busy = false;
   }
