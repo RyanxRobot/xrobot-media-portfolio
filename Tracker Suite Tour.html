@@ -794,7 +794,7 @@ footer strong { color: var(--fg); font-weight: 500; }
     { key: "coverage", app: "Live Tracker", view: "lt", target: "#coverageBtn",
       text: function () { return 'The show is about to start. Click <b>Start event coverage</b>.'; } },
     { key: "timer", app: "Live Tracker", view: "lt", target: '[data-start="r1"]',
-      text: function () { return 'First break: click <b>Start 0:30</b> on <b>Local weather insert</b>. At zero it fires the hub gang roll (about 3 seconds here).'; } },
+      text: function () { return 'First break: click <b>Start 0:30</b> on <b>Local weather insert</b>. At zero it fires the hub gang roll. It\'s a 30-second timer, sped up 10× for the demo, so it fires in about 3 seconds.'; } },
     { key: "miss", app: "Live Tracker", view: "lt", target: '[data-log="r1|KXHB|MISS"]',
       text: function () { return 'KXHB never took that break. Tap the pulsing <b>red bar</b> under KXHB on the weather insert row to log it as missed.'; } },
     { key: "export", app: "Live Tracker", view: "lt", target: "#sendBtn",
@@ -1086,4 +1086,6 @@ footer strong { color: var(--fg); font-weight: 500; }
 })();
 </script>
 
+<script>/* Shown inside the résumé (?embed=1): drop links that would leave it. */
+(function(){if(!/[?&]embed=1/.test(location.search))return;function go(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href')||'';if(!/^(#|https?:)/.test(h))a.remove();});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
 </body></html>

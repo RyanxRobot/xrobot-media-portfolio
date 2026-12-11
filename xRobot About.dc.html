@@ -154,7 +154,12 @@
        list as the Productions section) and its on-set photos (from data/photography.js). -->
   <section style="max-width:900px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(40px,5vw,56px);">
     <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; color:#8a8a87; margin-bottom:8px;">SELECTED WORK</div>
-    <p style="font-size:13px; line-height:1.6; color:#999; margin:0 0 26px; max-width:640px;">My favorite examples from each category. More professional and educational work is in the Productions section of the main site, through the <strong style="color:#c8c8c4; font-weight:700;">Explore xRobot Media</strong> link at the bottom of this page.</p>
+    <sc-if value="{{ isProducer }}" hint-placeholder-val="{{ true }}">
+      <p style="font-size:13px; line-height:1.6; color:#999; margin:0 0 26px; max-width:640px;">My favorite examples from each category. More professional and educational work is in the Productions section of the main site, through the <strong style="color:#c8c8c4; font-weight:700;">Explore xRobot Media</strong> link at the bottom of this page.</p>
+    </sc-if>
+    <sc-if value="{{ isIT }}" hint-placeholder-val="{{ false }}">
+      <p style="font-size:13px; line-height:1.6; color:#999; margin:0 0 26px; max-width:640px;">The systems side of my work: a studio infrastructure upgrade I researched and proposed, and software I designed and built for broadcast operations.</p>
+    </sc-if>
     <sc-for list="{{ workGroups }}" as="g" hint-placeholder-count="2">
       <div style="margin-bottom:32px;">
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
@@ -175,8 +180,8 @@
                 <div style="font-size:12px; font-weight:600; color:#9fb6ef; line-height:1.5;">{{ p.roles }}</div>
                 <div style="font-size:12px; color:#999; line-height:1.55;">{{ p.text }}</div>
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:10px;">
-                  <sc-if value="{{ p.hasVideo }}" hint-placeholder-val="{{ true }}">
-                    <button type="button" onClick="{{ p.openVideo }}" style="padding:8px 12px; font:inherit; font-size:12px; font-weight:700; letter-spacing:0.03em; color:#0a0a0c; background:#5B8DEF; border:0; border-radius:3px; cursor:pointer; text-align:left;">▶ {{ p.videoLabel }}</button>
+                  <sc-if value="{{ p.hasPrimary }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" onClick="{{ p.openPrimary }}" style="padding:8px 12px; font:inherit; font-size:12px; font-weight:700; letter-spacing:0.03em; color:#0a0a0c; background:#5B8DEF; border:0; border-radius:3px; cursor:pointer; text-align:left;">{{ p.primaryLabel }}</button>
                   </sc-if>
                   <sc-if value="{{ p.hasPhotos }}" hint-placeholder-val="{{ true }}">
                     <button type="button" onClick="{{ p.openPhotos }}" style="padding:8px 12px; font:inherit; font-size:12px; font-weight:700; letter-spacing:0.03em; color:#dfe6ff; background:transparent; border:1px solid rgba(91,141,239,0.5); border-radius:3px; cursor:pointer;">{{ p.photosLabel }}</button>
@@ -248,13 +253,67 @@
   <sc-if value="{{ boxOpen }}" hint-placeholder-val="{{ false }}">
     <div role="dialog" aria-modal="true" aria-label="{{ boxTitle }}" onClick="{{ backdrop }}" onTouchStart="{{ touchStart }}" onTouchEnd="{{ touchEnd }}" style="position:fixed; inset:0; z-index:200; background:rgba(5,5,7,0.95); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:72px clamp(12px,4vw,80px) 24px; box-sizing:border-box;">
       <div style="position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px clamp(14px,3vw,28px);">
-        <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; color:#c8c8c4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ boxTitle }}</div>
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+          <sc-if value="{{ boxHasBack }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ close }}" style="flex-shrink:0; padding:9px 14px; font:inherit; font-size:11px; font-weight:700; letter-spacing:0.08em; color:#dfe6ff; background:rgba(91,141,239,0.15); border:1px solid rgba(91,141,239,0.5); border-radius:20px; cursor:pointer;">‹ CASE STUDY</button>
+          </sc-if>
+          <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; color:#c8c8c4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ boxTitle }}</div>
+        </div>
         <button type="button" data-xr-close onClick="{{ close }}" aria-label="Close" style="flex-shrink:0; width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.25); color:#fff; font-size:20px; line-height:1; cursor:pointer;">✕</button>
       </div>
       <sc-if value="{{ boxIsVideo }}" hint-placeholder-val="{{ false }}">
         <div style="width:min(100%, calc((100vh - 140px) * 16 / 9)); aspect-ratio:16/9; background:#000;">
           <iframe src="{{ boxVideoSrc }}" title="{{ boxTitle }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%; height:100%; border:0; display:block;"></iframe>
         </div>
+      </sc-if>
+      <sc-if value="{{ boxIsDemo }}" hint-placeholder-val="{{ false }}">
+        <iframe src="{{ boxDemoSrc }}" title="{{ boxTitle }}" style="width:min(100%,1440px); height:calc(100vh - 96px); border:1px solid rgba(255,255,255,0.12); border-radius:8px; background:#0a0f1c; display:block;"></iframe>
+      </sc-if>
+      <sc-if value="{{ boxIsStory }}" hint-placeholder-val="{{ false }}">
+        <article data-xr-story style="width:min(100%,780px); max-height:calc(100vh - 96px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:#111113; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:clamp(22px,4vw,44px); box-sizing:border-box; text-align:left;">
+          <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B8DEF; margin-bottom:10px;">{{ story.kicker }}</div>
+          <h2 style="margin:0 0 6px; font-size:clamp(22px,3.4vw,30px); line-height:1.15; color:#f2f2f0;">{{ story.title }}</h2>
+          <div style="font-size:13px; color:#8a8a87; margin-bottom:26px;">{{ story.where }}</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:30px;">
+            <sc-for list="{{ story.stats }}" as="s" hint-placeholder-count="3">
+              <div style="padding:16px 18px; background:#18181b; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
+                <div style="{{ s.style }}">{{ s.n }}</div>
+                <div style="font-size:12px; line-height:1.45; color:#999; margin-top:8px;">{{ s.l }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-for list="{{ story.sections }}" as="sec" hint-placeholder-count="4">
+            <div style="margin-bottom:24px;">
+              <div style="font-size:12px; font-weight:800; letter-spacing:0.1em; color:#f2f2f0; margin-bottom:8px;">{{ sec.h }}</div>
+              <p style="margin:0; font-size:14px; line-height:1.7; color:#c8c8c4;">{{ sec.p }}</p>
+              <sc-if value="{{ sec.hasFig }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ sec.openFig }}" aria-label="{{ sec.figAria }}" style="display:block; width:100%; margin:16px 0 0; padding:0; border:1px solid rgba(255,255,255,0.1); border-radius:6px; overflow:hidden; background:#0a0a0c; cursor:zoom-in;">
+                  <img src="{{ sec.fig }}" alt="{{ sec.figAlt }}" loading="lazy" decoding="async" style="width:100%; display:block;">
+                </button>
+                <div style="font-size:12px; color:#8a8a87; margin-top:8px;">{{ sec.figCaption }} · Tap to enlarge</div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <div style="font-size:12px; font-weight:800; letter-spacing:0.1em; color:#f2f2f0; margin:6px 0 12px;">{{ story.tableTitle }}</div>
+          <div role="table" aria-label="{{ story.tableTitle }}" style="border:1px solid rgba(255,255,255,0.1); border-radius:6px; overflow:hidden; font-size:13px; line-height:1.5;">
+            <div role="row" style="display:grid; grid-template-columns:minmax(90px,0.8fr) 1fr 1fr; background:#18181b; font-size:11px; font-weight:800; letter-spacing:0.08em;">
+              <div role="columnheader" style="padding:10px 12px; color:#8a8a87;"></div>
+              <div role="columnheader" style="padding:10px 12px; color:#ff8a7a;">{{ story.colA }}</div>
+              <div role="columnheader" style="padding:10px 12px; color:#9fb6ef;">{{ story.colB }}</div>
+            </div>
+            <sc-for list="{{ story.rows }}" as="r" hint-placeholder-count="5">
+              <div role="row" style="display:grid; grid-template-columns:minmax(90px,0.8fr) 1fr 1fr; border-top:1px solid rgba(255,255,255,0.07);">
+                <div role="rowheader" style="padding:10px 12px; font-weight:700; color:#c8c8c4;">{{ r.k }}</div>
+                <div role="cell" style="padding:10px 12px; color:#b9b9b6;">{{ r.a }}</div>
+                <div role="cell" style="padding:10px 12px; color:#f2f2f0;">{{ r.b }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="font-size:11px; color:#8a8a87; margin-top:10px;">{{ story.note }}</div>
+          <sc-if value="{{ story.hasPhotos }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ story.openPhotos }}" style="margin-top:24px; padding:10px 16px; font:inherit; font-size:12px; font-weight:700; letter-spacing:0.04em; color:#dfe6ff; background:transparent; border:1px solid rgba(91,141,239,0.5); border-radius:3px; cursor:pointer;">{{ story.photosLabel }}</button>
+          </sc-if>
+        </article>
       </sc-if>
       <sc-if value="{{ boxIsPhoto }}" hint-placeholder-val="{{ false }}">
         <img src="{{ boxSrc }}" alt="{{ boxAlt }}" style="max-width:100%; max-height:calc(100vh - 200px); object-fit:contain; display:block; box-shadow:0 20px 60px rgba(0,0,0,0.6);">
@@ -297,19 +356,74 @@ const VERSIONS = {
   }
 };
 
-// Selected work, grouped Professional / Educational. "video" is a YouTube id from data/video.js
-// (the Productions list), so title and description stay in one place. "gallery" is an On Set
-// event id in data/photography.js (the Photography page's photos). Either can be left out.
+// Selected work. "tab" picks which résumé version shows it (producer / it).
+// "video" is a YouTube id from data/video.js (the Productions list), so title and description
+// stay in one place. "gallery" is an On Set event id in data/photography.js (the Photography
+// page's photos). "story" is a case study from STORIES below; "shots" a screenshot set from SHOTS.
 const WORK = [
-  { group: 'PROFESSIONAL', name: 'Duffle Bag Boy — Feature Film', video: 'MzB27-UU1QU', gallery: 'duffle-bag-boy',
+  { tab: 'producer', group: 'PROFESSIONAL', name: 'Duffle Bag Boy — Feature Film', video: 'MzB27-UU1QU', gallery: 'duffle-bag-boy',
     roles: '2nd Assistant Camera · 1st AD · Sound Recordist · Production Assistant' },
-  { group: 'PROFESSIONAL', name: 'PillowFight — Ad Campaign', video: 'K2AO5BDujNE',
+  { tab: 'producer', group: 'PROFESSIONAL', name: 'PillowFight — Ad Campaign', video: 'K2AO5BDujNE',
     roles: '1st Assistant Director of Photography' },
-  { group: 'EDUCATIONAL', name: 'The Solution Studio — Educational Series', video: 'lH3i8vCVXNQ', gallery: 'jmp-studios',
+  { tab: 'producer', group: 'EDUCATIONAL', name: 'The Solution Studio — Educational Series', video: 'lH3i8vCVXNQ', gallery: 'jmp-studios',
     roles: '1st AC · 1st AD · Master Control Operator · Post-Production Editor · JMP Studios, MSU Denver' },
-  { group: 'EDUCATIONAL', name: 'Fentanyl: The Faces of Recovery', video: 'tZhL0vzoHyg',
-    roles: 'College capstone · Post Editor · Motion Graphics' }
+  { tab: 'producer', group: 'EDUCATIONAL', name: 'Fentanyl: The Faces of Recovery', video: 'tZhL0vzoHyg',
+    roles: 'College capstone · Post Editor · Motion Graphics' },
+
+  { tab: 'it', group: 'SYSTEMS & SOFTWARE', name: 'JMP Studios HD Upgrade Proposal', story: 'jmp-upgrade',
+    cover: 'assets/resume/jmp-upgrade-proposal.jpg',
+    roles: 'Systems audit · Vendor research · Upgrade proposal · JMP Studios, MSU Denver',
+    text: 'Ross Video wanted about $1M just to restore lapsed support. I audited the studio, rebuilt the upgrade from Ross\'s own trade-show specs, and found a full Blackmagic path: about $50K instead of $2.5M.' },
+  { tab: 'it', group: 'SYSTEMS & SOFTWARE', name: 'Tracker Suite — Broadcast Operations Software', demo: 'Tracker Suite Tour.html', shots: 'tracker',
+    cover: 'assets/tracker-suite-card.png',
+    roles: 'Designed & built · Workflow software for broadcast master control',
+    text: 'In master control, most on-air discrepancies went unreported because a full write-up took longer than operators had during a shift. I designed and built Tracker Suite to make reporting fast: four connected tools behind one login, with standard wording so a complete report takes seconds, not minutes.' }
 ];
+
+// Case studies that open in the on-page viewer. A section can carry a figure ("fig").
+const STORIES = {
+  'jmp-upgrade': {
+    kicker: 'SYSTEMS AUDIT · VENDOR RESEARCH · UPGRADE PROPOSAL',
+    title: 'JMP Studios HD Upgrade Proposal',
+    where: 'JMP Studios · Metropolitan State University of Denver',
+    stats: [
+      { n: '~$1M', l: 'Ross required just to backdate lapsed support', tone: 'warn' },
+      { n: '~$2.5M', l: 'Estimated full-studio upgrade with Ross, including required vendor services', tone: 'warn' },
+      { n: '~$50K', l: 'Estimated full-studio Blackmagic hardware, installed in-house', tone: 'good' }
+    ],
+    sections: [
+      { h: 'THE PROBLEM', p: 'The JMP Studios HD control room was built around Ross Video equipment: a Carbonite production switcher, an OpenGear router and XPression graphics. The support contract had lapsed, and Ross required roughly a $1 million payment to backdate support before they would even walk through upgrade options.' },
+      { h: 'THE AUDIT', p: 'I mapped the studio\'s entire HD signal chain (timecode, sync, video, graphics and control) and flagged the status of every device. Most of the core was no longer supported by its manufacturer, the switcher was held to 1080i for compatibility, and newer recorders couldn\'t lock to the studio\'s aging timecode and sync system.',
+        fig: 'assets/resume/jmp-upgrade-proposal.jpg', figCaption: 'Current studio HD video workflow, with each device\'s support status',
+        figAlt: 'Diagram of the JMP Studios HD video workflow: timecode and sync, cameras, switcher, router, graphics and recorders, with manufacturer support warnings on each device' },
+      { h: 'WORKING WITHOUT THE VENDOR', p: 'With no help from Ross, I rebuilt their current hardware configurations from their NAB trade-show materials and priced a like-for-like upgrade. The switcher alone started at $45.7K in hardware and licenses, but Ross requires its own commissioning, training and travel packages and discourages upgrading one piece at a time. The switcher package came to $103K.' },
+      { h: 'FINDING THE ALTERNATIVE', p: 'I compared replacement paths from Blackmagic Design, NewTek TriCaster and AJA spec by spec, building out a solution for each subsystem as I went. Blackmagic\'s ATEM Television Studio 4K8 switcher costs $4,595 and matched or beat the Ross package on outputs, 12G-SDI, audio and built-in format conversion, and the same family covered cameras (URSA Broadcast G2), recording (HyperDeck), multiview and IP conversion. Across every subsystem, the full studio came to an estimated $2.5 million with Ross versus about $50K in Blackmagic hardware.' },
+      { h: 'THE RECOMMENDATION', p: 'A full Blackmagic Design upgrade, installed in-house by me instead of through a mandatory vendor install package: one flexible, open system for about 2% of the cost.' }
+    ],
+    tableTitle: 'ROSS VS. BLACKMAGIC AT A GLANCE',
+    colA: 'ROSS VIDEO', colB: 'BLACKMAGIC DESIGN',
+    rows: [
+      { k: 'Before any upgrade', a: '~$1M to backdate lapsed support', b: 'Nothing: buy direct' },
+      { k: 'Switcher', a: 'Carbonite Ultra + TouchDrive TD2S panel', b: 'ATEM Television Studio 4K8' },
+      { k: 'Switcher package', a: '$103,270, incl. required commissioning, training & travel', b: '$4,595' },
+      { k: 'SDI video', a: '24 in · 10 out · MultiDefinition', b: '8 in · 12 out · 12G-SDI up to 2160p60' },
+      { k: 'Format conversion', a: 'Assignable frame sync & format converters', b: 'Built into every input, with re-sync' },
+      { k: 'Installation', a: 'Required Ross commissioning package ($50,335)', b: 'In-house, installed by me' },
+      { k: 'Full studio, all subsystems', a: '~$2.5M est., equipment + required services', b: '~$50K est., hardware, self-installed' }
+    ],
+    note: 'Ross pricing from their NAB materials and published list prices at the time; Blackmagic from published list prices.'
+  }
+};
+
+// Screenshot sets that open in the photo viewer.
+const SHOTS = {
+  tracker: [
+    { src: 'assets/tracker/show-builder-shot.png', caption: 'Show Builder', description: 'Lays out the day\'s format before air: segments, timing and breaks assembled into the show that Live Tracker runs against.' },
+    { src: 'assets/tracker/live-tracker-shot.png', caption: 'Live Tracker', description: 'The on-air operating view. Tracks the show in real time against the built format, keeping the desk a beat ahead of what\'s airing.' },
+    { src: 'assets/tracker/shift-tracker-shot.png', caption: 'Shift Tracker', description: 'Turns what went wrong on air into filed discrepancy reports, then closes out the shift with a clean handoff for the next operator.' },
+    { src: 'assets/tracker/dr-editor-shot.png', caption: 'DR Editor', description: 'The admin side of DR filing. Maintains the discrepancy types and wording, so every report reads the same no matter who files it.' }
+  ]
+};
 
 // Demo reel: put its YouTube link here to show the DEMO REEL section to visitors.
 const REEL = '';
@@ -401,8 +515,29 @@ class Component extends DCLogic {
     const frames = framesOf(onsetEvent(p.gallery));
     if (frames.length) this.show({ kind: 'photo', title: p.name + ' · photos', frames, i: 0 });
   }
+  openShots(p) {
+    const frames = SHOTS[p.shots] || [];
+    if (frames.length) this.show({ kind: 'photo', title: p.name, frames, i: 0 });
+  }
+  openDemo(p) { this.show({ kind: 'demo', title: p.name + ' · live demo', src: p.demo + '?embed=1' }); }
+  openStory(key) { if (STORIES[key]) this.show({ kind: 'story', title: STORIES[key].title, key }); }
+  // From inside a case study, open photos and keep a way back (✕, Esc and the back button return to it).
+  fromStory(box) {
+    const cur = this.state.box;
+    const panel = document.querySelector('[data-xr-story]');
+    const back = { ...cur, scroll: panel ? panel.scrollTop : 0 };
+    this.setState({ box: { ...box, back } }, () => setTimeout(() => { const c = document.querySelector('[data-xr-close]'); if (c) c.focus(); }, 30));
+  }
   openVideo(id, title) { if (ytId(id)) this.show({ kind: 'video', title, id: ytId(id) }); }
   close = () => {
+    const back = this.state.box && this.state.box.back;
+    if (back) {
+      this.setState({ box: back }, () => setTimeout(() => {
+        const panel = document.querySelector('[data-xr-story]');
+        if (panel) panel.scrollTop = back.scroll || 0;
+      }, 20));
+      return;
+    }
     this.lock(false);
     this.setState({ box: null });
     const o = this.opener; this.opener = null;
@@ -433,22 +568,31 @@ class Component extends DCLogic {
   renderVals() {
     const v = VERSIONS[this.state.version];
     const groups = [];
-    WORK.forEach(p => {
+    WORK.filter(p => (p.tab || 'producer') === this.state.version).forEach(p => {
       const vid = p.video ? videoOf(p.video) : null;
       const id = vid ? vid.yt : '';
       const frames = p.gallery ? framesOf(onsetEvent(p.gallery)) : [];
+      const shots = p.shots ? (SHOTS[p.shots] || []) : [];
+      const story = p.story && STORIES[p.story] ? p.story : '';
       const vt = videoTitle(vid);
+      // The blue button: watch the video, else read the case study, else see the screenshots.
+      let primaryLabel = '', openPrimary = null, mainAria = '';
+      if (id) { primaryLabel = '▶ Watch: ' + vid.title; openPrimary = () => this.openVideo(id, vt); mainAria = 'Play video: ' + vt; }
+      else if (p.demo) { primaryLabel = '▶ Try the live demo'; openPrimary = () => this.openDemo(p); mainAria = 'Open the live demo: ' + p.name; }
+      else if (story) { primaryLabel = 'Read the case study →'; openPrimary = () => this.openStory(story); mainAria = 'Read the case study: ' + p.name; }
+      else if (shots.length) { primaryLabel = 'Screenshots (' + shots.length + ')'; openPrimary = () => this.openShots(p); mainAria = 'View screenshots: ' + p.name; }
       const item = {
         name: p.name, roles: p.roles, text: (vid && vid.blurb) || p.text || '',
-        cover: id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : ((frames[0] && frames[0].src) || ''),
-        hasVideo: !!id, videoLabel: 'Watch: ' + (vid ? vid.title : ''),
-        hasPhotos: frames.length > 0, photosLabel: 'On-set photos (' + frames.length + ')',
-        mainAria: id ? 'Play video: ' + vt : 'View photos: ' + p.name,
-        openVideo: () => this.openVideo(id, vt),
-        openPhotos: () => this.openGallery(p),
-        openMain: () => id ? this.openVideo(id, vt) : this.openGallery(p)
+        cover: p.cover || (id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : ((frames[0] && frames[0].src) || '')),
+        hasVideo: !!id,
+        hasPrimary: !!openPrimary, primaryLabel, openPrimary,
+        hasPhotos: frames.length > 0 || (!!p.demo && shots.length > 0),
+        photosLabel: frames.length ? (p.photosName || 'On-set photos') + ' (' + frames.length + ')' : 'Screenshots (' + shots.length + ')',
+        mainAria: mainAria || 'View photos: ' + p.name,
+        openPhotos: () => frames.length ? this.openGallery(p) : this.openShots(p),
+        openMain: openPrimary || (() => this.openGallery(p))
       };
-      if (!item.hasVideo && !item.hasPhotos) return;
+      if (!item.hasPrimary && !item.hasPhotos) return;
       let g = groups.find(x => x.label === p.group);
       if (!g) groups.push(g = { label: p.group, items: [] });
       g.items.push(item);
@@ -458,7 +602,23 @@ class Component extends DCLogic {
     const f = b && b.kind === 'photo' ? b.frames[b.i] : null;
     const cap = f ? (f.caption || f.title || '') : '';
     const caption = RAW_NAME.test(cap) ? '' : cap;
+    let story = {};
+    const st = b && b.kind === 'story' ? STORIES[b.key] : null;
+    if (st) {
+      const sf = st.gallery ? framesOf(onsetEvent(st.gallery)) : [];
+      story = { ...st,
+        stats: st.stats.map(s => ({ ...s, style: 'font-size:clamp(24px,3.6vw,32px); font-weight:800; line-height:1; color:' + (s.tone === 'good' ? '#7CFFB2' : '#ff8a7a') + ';' })),
+        sections: st.sections.map(s => ({ ...s, hasFig: !!s.fig, fig: s.fig || '', figAlt: s.figAlt || '', figCaption: s.figCaption || '',
+          figAria: 'Enlarge: ' + (s.figCaption || 'figure'),
+          openFig: () => this.fromStory({ kind: 'photo', title: st.title, frames: [{ src: s.fig, caption: s.figCaption, description: '' }], i: 0 }) })),
+        hasPhotos: sf.length > 0, photosLabel: (st.photosName || 'Photos') + ' (' + sf.length + ')',
+        openPhotos: () => this.fromStory({ kind: 'photo', title: st.title + ' · ' + (st.photosName || 'photos').toLowerCase(), frames: sf, i: 0 })
+      };
+    }
     return {
+      isProducer: this.state.version === 'producer', isIT: this.state.version === 'it',
+      boxIsStory: !!st, story,
+      boxIsDemo: !!(b && b.kind === 'demo'), boxDemoSrc: b && b.kind === 'demo' ? encodeURI(b.src) : '', boxHasBack: !!(b && b.back),
       versionTitle: v.title,
       resumePdf: v.pdf,
       roleTitle: v.roleTitle,
