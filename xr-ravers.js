@@ -3,13 +3,15 @@
 
    data/ravers.js holds the shows ("events", newest first) and the older aftermovies. Edit the shows in
    edit mode on the Ravers home page (✎ EDIT CONTENT), or by hand. Per show:
-     id          gallery address: coloradoravers.xrobot.media/galleries/<id>
+     id          event page address: coloradoravers.xrobot.media/events/<id>
      name        e.g. "Decadence 26-27"
      nights      [{ start, end }], Denver time with the offset written in ("2026-12-30T18:00:00-07:00").
                  A show with nights gets the home page countdown, the stages and the footage windows.
      date        the dates as shown (optional; made from the nights when empty)
      place, blurb, about
-     note        where the aftermovie is at, shown with the show's status (home page and upload page)
+     note        where the aftermovie is at, shown with the show's status (home, event and upload pages)
+     pageOpen    true once the show's event page is open (edit mode switch). While it's closed, links go
+                 to the countdown before the show; after it, the event page says it's coming soon.
      aftermovie  YouTube video id, once the aftermovie is out ("Watch the aftermovie now")
      photos, cover, credit, photographyEvent   the gallery (see below)
    Footage windows count from the last night's end: editing begins after 1 week, the late window opens
@@ -21,15 +23,18 @@
    Which show the pages feature:
      home "Next show"   the soonest show that isn't over yet; with none coming up, the latest show
                         (its footage stage, or "Watch the aftermovie now" once it has one)
-     countdown bar      (home and galleries, under the banner) a show within the next 90 days counts
+     countdown bar      (every Ravers page, under the banner) a show within the next 90 days counts
                         down, its name and dates taking turns beside the clock; with none that close,
                         a "share your footage" prompt while uploads are open; after that, no bar
      upload page        the show whose footage window is open; otherwise the same show as the home page
+     Share your footage the nav button, from 90 days before a show until its aftermovie uploads close
 
    Addresses on the Ravers site (see netlify.toml):
      /                      home        (xRobot Ravers.dc.html)
-     /galleries/<event id>  a gallery   (xRobot Ravers Gallery.dc.html)
-     /upload                share your footage (xRobot Ravers Upload.html) */
+     /events/<event id>     a show's event page: aftermovie (or its progress), gallery, add photos
+                            (xRobot Ravers Event.dc.html; old /galleries/<id> addresses redirect here)
+     /upload                share your footage (xRobot Ravers Upload.html); /upload?e=<event id> sends
+                            photos to that show's gallery (past shows always take gallery photos) */
 (function () {
   'use strict';
   var DAY = 86400000, WEEK = 7 * DAY, TZ = 'America/Denver';
@@ -116,9 +121,10 @@
         aftermovie: ytId(e.aftermovie),
         sched: sched,
         upcoming: !!(sched && now < sched.lastEnd),
+        pageOpen: !!e.pageOpen,
         cover: e.cover || (photos[0] && photos[0].src) || '',
         photos: photos,
-        href: '/galleries/' + encodeURIComponent(String(e.id))
+        href: '/events/' + encodeURIComponent(String(e.id))
       };
     }).filter(Boolean);
   }
@@ -147,6 +153,30 @@
     if (open) return open;
     var f = featured(now);
     return f ? f.event : null;
+  }
+
+  // A link to a show: its event page once open. Until then, the home page countdown while the show is
+  // the one counting down there (or on now); otherwise the event page, which shows its own countdown
+  // before the show and "coming soon" after it. homeHash: '#next-show' on the home page.
+  function eventLink(e, now, homeHash) {
+    if (e.pageOpen) return e.href;
+    var f = featured(now);
+    if (e.sched && now < e.sched.lastEnd && f && f.event.id === e.id) return homeHash || '/#next-show';
+    return e.href;
+  }
+  // Footage for the aftermovie is being taken: from the first night until the cutoff.
+  function footageOpen(e, now) { return !!(e && e.sched && e.sched.firstStart <= now && now < e.sched.aftermovieCloses); }
+  // The nav's "Share your footage" button: from 90 days before the show until aftermovie uploads close.
+  function shareOn(now) {
+    var up = uploadProject(now);
+    return !!(up && up.sched && now < up.sched.aftermovieCloses && up.sched.firstStart - now <= BAR_DAYS * DAY);
+  }
+  // The nav's first tab (to the home page's Next Show section): its label, or '' with no scheduled show.
+  function nextTab(now) {
+    var f = featured(now);
+    if (!f) return '';
+    if (f.kind === 'latest') return 'Latest show';
+    return stageAt(now, f.event.sched).phase === 'live' ? 'Happening now' : 'Next show';
   }
 
   // The galleries' order and the home page's photo-less "share your footage" card.
@@ -257,18 +287,19 @@
     var md = function (t) { return new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' }).format(t).toUpperCase(); };
     var name = (e.name || '').toUpperCase(), when = (e.date || datesLabel(s)).toUpperCase();
     if (b.kind === 'show' && st.phase === 'live') {
-      return { kind: 'show', live: true, labels: [name, st.label.toUpperCase()], clock: "IT'S PARTY TIME!", aria: e.name + ': ' + st.label + '. It’s party time!' };
+      return { kind: 'show', event: e, live: true, labels: [name, st.label.toUpperCase()], clock: "IT'S PARTY TIME!", aria: e.name + ': ' + st.label + '. It’s party time!' };
     }
     if (b.kind === 'show') {
-      return { kind: 'show', live: false, labels: [name, when], clock: clock(st.target), aria: e.name + ', ' + (e.date || datesLabel(s)) + '. ' + st.countdownLabel + ' (countdown).' };
+      return { kind: 'show', event: e, live: false, labels: [name, when], clock: clock(st.target), aria: e.name + ', ' + (e.date || datesLabel(s)) + '. ' + st.countdownLabel + ' (countdown).' };
     }
-    return { kind: 'upload', live: false, labels: ['SHARE YOUR FOOTAGE', name, 'UPLOADS CLOSE ' + md(s.aftermovieCloses)], clock: clock(s.aftermovieCloses),
+    return { kind: 'upload', event: e, live: false, labels: ['SHARE YOUR FOOTAGE', name, 'UPLOADS CLOSE ' + md(s.aftermovieCloses)], clock: clock(s.aftermovieCloses),
       aria: 'Share your ' + e.name + ' footage. Uploads close ' + md(s.aftermovieCloses) + '.' };
   }
 
-  // The current gallery page's show: /galleries/<id>, or ?e=<id> when the page is opened by file name.
+  // The show a page is about: /events/<id> (or an old /galleries/<id>), else ?e=<id> (the upload page,
+  // or a page opened by file name).
   function currentId() {
-    var m = /\/galleries\/([^\/?#]+)/.exec(location.pathname);
+    var m = /\/(?:events|galleries)\/([^\/?#]+)/.exec(location.pathname);
     if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
     try { return new URLSearchParams(location.search).get('e') || ''; } catch (e) { return ''; }
   }
@@ -276,6 +307,7 @@
   window.XR_RAVERS = {
     events: events, find: find, currentId: currentId,
     featured: featured, uploadProject: uploadProject, aftermovies: aftermovies, bar: bar, barView: barView,
+    eventLink: eventLink, footageOpen: footageOpen, shareOn: shareOn, nextTab: nextTab,
     scheduleOf: scheduleOf, datesLabel: datesLabel, stageAt: stageAt, countdownParts: countdownParts,
     ytId: ytId, timeZone: TZ
   };

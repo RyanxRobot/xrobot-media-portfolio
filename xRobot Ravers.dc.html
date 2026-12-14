@@ -45,6 +45,15 @@
     /* Countdown bar: the labels cross-fade; instantly when motion is reduced. */
     [data-xr-motion="reduced"] [data-cr-bar] * { transition: none !important; }
     @media (prefers-reduced-motion: reduce) { [data-cr-bar] * { transition: none !important; } }
+    /* Nav: the tabs scroll without a scrollbar; on phones the share button gets smaller so the next
+       tab peeks out from under the fade at the tabs' right edge. */
+    [data-cr-tabs]::-webkit-scrollbar { display: none; }
+    [data-cr-share-short] { display: none; }
+    @media (max-width: 520px) {
+      [data-cr-share-long], [data-cr-share-arrow] { display: none; }
+      [data-cr-share-short] { display: inline; }
+      [data-cr-share] { padding: 7px 10px !important; }
+    }
   </style>
   <script src="./xr-transition.js"></script>
   <script src="./xr-notify.js"></script>
@@ -77,29 +86,32 @@
         <span aria-hidden="true" style="font-size:12px; font-weight:800; color:#39FF14;">→</span>
       </a>
     </sc-if>
-    <div style="max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,64px); display:flex; align-items:center; gap:clamp(14px,2.4vw,28px); overflow-x:auto; scrollbar-width:none;">
-      <sc-if value="{{ nsOn }}" hint-placeholder-val="{{ true }}">
-        <a href="#next-show" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
-          <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#c4a0ff;" style-hover="color:#fff;">{{ nsTab }}</span>
-          <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#a46aff,#39FF14); opacity:0.6;"></span>
+    <!-- The tabs scroll sideways on small screens; "Share your footage" stays at the right end, from
+         90 days before a show until its aftermovie uploads close (xr-ravers.js shareOn). -->
+    <div style="max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,64px); display:flex; align-items:center; gap:14px;">
+      <div data-cr-tabs style="flex:1; min-width:0; display:flex; align-items:center; gap:clamp(12px,2.4vw,28px); padding-right:20px; overflow-x:auto; scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);">
+        <sc-if value="{{ tabOn }}" hint-placeholder-val="{{ true }}">
+          <a href="#next-show" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
+            <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#c4a0ff;" style-hover="color:#fff;">{{ tabLabel }}</span>
+            <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#a46aff,#39FF14); opacity:0.6;"></span>
+          </a>
+        </sc-if>
+        <a href="#galleries" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Galleries</span>
+          <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#39FF14,#8A2BFF); opacity:0.3;"></span>
         </a>
+        <a href="#aftermovies" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Aftermovies</span>
+          <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#8A2BFF,#ff2ec4); opacity:0.3;"></span>
+        </a>
+        <a href="#merch" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Merch</span>
+          <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#ff2ec4,#FF7A18); opacity:0.3;"></span>
+        </a>
+      </div>
+      <sc-if value="{{ navShareOn }}" hint-placeholder-val="{{ true }}">
+        <a href="/upload" data-cr-share style="flex-shrink:0; display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:#39FF14; color:#0a0a0c; font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; text-decoration:none; border-radius:2px; white-space:nowrap;" style-hover="background:#fff; color:#0a0a0c;"><span data-cr-share-long>Share your footage</span><span data-cr-share-short>Share footage</span><span data-cr-share-arrow aria-hidden="true">→</span></a>
       </sc-if>
-      <a href="#galleries" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
-        <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Galleries</span>
-        <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#39FF14,#8A2BFF); opacity:0.3;"></span>
-      </a>
-      <a href="#aftermovies" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
-        <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Aftermovies</span>
-        <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#8A2BFF,#ff2ec4); opacity:0.3;"></span>
-      </a>
-      <a href="#merch" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
-        <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Merch</span>
-        <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#ff2ec4,#FF7A18); opacity:0.3;"></span>
-      </a>
-      <a href="/upload" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
-        <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#39FF14;" style-hover="color:#fff;">Share your footage</span>
-        <span aria-hidden="true" style="height:3px; background:#39FF14; opacity:0.6;"></span>
-      </a>
     </div>
   </nav>
 
@@ -184,9 +196,14 @@
         </div>
       </sc-if>
 
-      <sc-if value="{{ nsHasCta }}" hint-placeholder-val="{{ true }}">
-        <div style="margin-top:clamp(24px,3vw,34px);">
-          <a href="/upload" style="display:inline-block; text-decoration:none; padding:15px 26px; background:#39FF14; color:#0a0a0c; font-weight:800; font-size:13px; letter-spacing:0.06em; border-radius:2px;" style-hover="background:#fff;">{{ nsCta }}</a>
+      <sc-if value="{{ nsHasActions }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top:clamp(24px,3vw,34px); display:flex; flex-wrap:wrap; gap:12px;">
+          <sc-if value="{{ nsHasCta }}" hint-placeholder-val="{{ true }}">
+            <a href="{{ nsCtaHref }}" style="display:inline-block; text-decoration:none; padding:15px 26px; background:#39FF14; color:#0a0a0c; font-weight:800; font-size:13px; letter-spacing:0.06em; border-radius:2px;" style-hover="background:#fff;">{{ nsCta }}</a>
+          </sc-if>
+          <sc-if value="{{ nsHasPage }}" hint-placeholder-val="{{ false }}">
+            <a href="{{ nsPageHref }}" style="display:inline-block; text-decoration:none; padding:14px 24px; border:1px solid rgba(196,160,255,0.6); color:#e5d6ff; font-weight:800; font-size:13px; letter-spacing:0.06em; border-radius:2px;" style-hover="border-color:#fff; color:#fff;">EVENT PAGE →</a>
+          </sc-if>
         </div>
       </sc-if>
     </div>
@@ -220,27 +237,27 @@
       <div style="display:flex; align-items:baseline; gap:16px; margin-bottom:clamp(24px,3vw,36px); flex-wrap:wrap;">
         <div aria-hidden="true" style="width:48px; height:4px; background:linear-gradient(90deg,#39FF14,#8A2BFF);"></div>
         <h2 style="font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(22px,2.6vw,32px); text-transform:uppercase; color:#fff; margin:0;">Festival Galleries</h2>
-        <div style="font-size:13px; color:#8f8f8c;">Each box is its own show. Click in for the full set.</div>
+        <div style="font-size:13px; color:#8f8f8c;">Each box is its own show: the photos, the aftermovie and more.</div>
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); gap:14px;">
         <sc-for list="{{ galleries }}" as="g" hint-placeholder-count="3">
           <div>
-            <sc-if value="{{ g.isPast }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ g.isPhoto }}" hint-placeholder-val="{{ true }}">
               <a href="{{ g.href }}" aria-label="{{ g.aria }}" style="position:relative; display:block; text-decoration:none; color:#fff; border:1px solid rgba(57,255,20,0.22); background:#0d0d10; overflow:hidden;" style-hover="border-color:#39FF14;">
                 <img src="{{ g.cover }}" alt="" loading="lazy" decoding="async" style="width:100%; aspect-ratio:4/5; object-fit:cover; display:block;">
                 <div style="position:absolute; left:0; right:0; bottom:0; padding:56px 16px 16px; background:linear-gradient(transparent, rgba(5,5,7,0.94));">
                   <div style="font-family:'Anton',sans-serif; font-size:24px; line-height:1.05; text-transform:uppercase;">{{ g.name }}</div>
                   <div style="font-size:12px; color:#c7c7c4; margin-top:6px;">{{ g.date }}</div>
-                  <div style="font-size:11px; font-weight:800; letter-spacing:0.12em; color:#39FF14; margin-top:10px;">{{ g.countLabel }}</div>
+                  <div style="font-size:11px; font-weight:800; letter-spacing:0.12em; color:#39FF14; margin-top:10px;">{{ g.tag }}</div>
                 </div>
               </a>
             </sc-if>
-            <sc-if value="{{ g.isShare }}" hint-placeholder-val="{{ false }}">
-              <a href="/upload" aria-label="{{ g.aria }}" style="box-sizing:border-box; display:flex; flex-direction:column; justify-content:flex-end; gap:8px; aspect-ratio:4/5; padding:18px 16px; text-decoration:none; color:#fff; border:1px dashed rgba(57,255,20,0.5); background:rgba(57,255,20,0.04);" style-hover="border-color:#39FF14; background:rgba(57,255,20,0.08);">
+            <sc-if value="{{ g.isDash }}" hint-placeholder-val="{{ false }}">
+              <a href="{{ g.href }}" aria-label="{{ g.aria }}" style="box-sizing:border-box; display:flex; flex-direction:column; justify-content:flex-end; gap:8px; aspect-ratio:4/5; padding:18px 16px; text-decoration:none; color:#fff; border:1px dashed rgba(57,255,20,0.5); background:rgba(57,255,20,0.04);" style-hover="border-color:#39FF14; background:rgba(57,255,20,0.08);">
                 <div style="font-size:11px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff;">{{ g.kicker }}</div>
                 <div style="font-family:'Anton',sans-serif; font-size:24px; line-height:1.05; text-transform:uppercase;">{{ g.name }}</div>
                 <div style="font-size:12px; color:#c7c7c4;">{{ g.date }}</div>
-                <div style="font-size:11px; font-weight:800; letter-spacing:0.12em; color:#39FF14; margin-top:4px;">YOUR PHOTOS HERE · SHARE YOUR FOOTAGE →</div>
+                <div style="font-size:11px; font-weight:800; letter-spacing:0.12em; color:#39FF14; margin-top:4px;">{{ g.action }}</div>
               </a>
             </sc-if>
           </div>
@@ -355,10 +372,10 @@ class Component extends DCLogic {
     if (!movie && st.phase === 'footage') accept = { on: true, text: 'Accepting footage until ' + closeDate };
     if (!movie && st.phase === 'closed') accept = { on: false, text: 'Not accepting aftermovie footage · gallery photos still welcome' };
     const cta = movie ? '' : st.phase === 'closed' ? 'SEND GALLERY PHOTOS →' : 'SHARE YOUR FOOTAGE →';
+    const page = ev.pageOpen ? ev.href : '';
     return {
       nsOn: true,
       nsRef: 'events/' + ev.index,
-      nsTab: f.kind === 'next' ? (st.phase === 'live' ? 'Happening now' : 'Next show') : 'Latest show',
       nsHeading: heading,
       nsStageLabel: stageLabel || '',
       nsName: ev.name,
@@ -380,49 +397,69 @@ class Component extends DCLogic {
       nsAcceptStyle: 'display:inline-flex; align-items:center; gap:8px; margin-top:20px; padding:8px 14px; font-size:12px; font-weight:800; letter-spacing:0.1em; border:1px solid ' +
         (accept && accept.on ? 'rgba(57,255,20,0.55); color:#39FF14; background:rgba(57,255,20,0.07);' : 'rgba(255,255,255,0.18); color:#a9a9a6; background:rgba(255,255,255,0.03);'),
       nsHasNote: !!ev.note, nsNote: ev.note,
-      nsHasCta: !!cta, nsCta: cta
+      nsHasCta: !!cta, nsCta: cta, nsCtaHref: '/upload?e=' + encodeURIComponent(ev.id),
+      nsHasPage: !!page, nsPageHref: page,
+      nsHasActions: !!(cta || page)
     };
   }
 
-  // The countdown bar under the banner (xr-ravers.js barView). homeHref: where a show countdown leads.
-  barVals(R, now, homeHref) {
-    const bv = R && R.barView ? R.barView(now) : null;
-    if (!bv) return { barOn: false, barLabels: [] };
+  // The nav: the countdown bar under the banner (xr-ravers.js barView), the first tab and the
+  // Share your footage button. homeHash: where a countdown leads while the event page isn't open.
+  navVals(R, now, homeHash) {
+    const bv = R ? R.barView(now) : null;
+    const tab = R ? R.nextTab(now) : '';
+    const out = { tabOn: !!tab, tabLabel: tab, navShareOn: !!(R && R.shareOn(now)), barOn: !!bv, barLabels: [] };
+    if (!bv) return out;
     const active = Math.floor(now / 3500) % bv.labels.length;
-    return {
-      barOn: true,
-      barHref: bv.kind === 'upload' ? '/upload' : homeHref,
+    return Object.assign(out, {
+      barHref: bv.kind === 'upload' ? '/upload' : R.eventLink(bv.event, now, homeHash),
       barAria: bv.aria,
       barLabels: bv.labels.map((text, i) => ({ text, style: 'grid-area:1/1; justify-self:end; min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:10px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff; transition:opacity .45s ease; opacity:' + (i === active ? 1 : 0) + ';' })),
       barClock: bv.clock,
       barClockStyle: "font-family:'Anton',sans-serif; font-size:15px; letter-spacing:0.05em; font-variant-numeric:tabular-nums; color:" + (bv.live ? '#39FF14' : '#e5ffdf') + ';'
-    };
+    });
   }
 
   renderVals() {
     // If xr-ravers.js didn't load (or an older copy did), leave out what needs it rather than break the page.
-    const R = window.XR_RAVERS && window.XR_RAVERS.featured && window.XR_RAVERS.uploadProject ? window.XR_RAVERS : null;
+    const X = window.XR_RAVERS;
+    const R = X && X.featured && X.uploadProject && X.eventLink && X.shareOn && X.nextTab && X.barView ? X : null;
     const now = this.state.now;
     const events = R ? R.events() : [];
-    // Galleries: a "share your footage" card for the upload page's show while it has no photos yet,
-    // then every show that has photos (newest first, the order in data/ravers.js).
-    const up = R ? R.uploadProject(now) : null;
-    const upStage = up && up.sched ? R.stageAt(now, up.sched) : null;
-    const share = up && !up.photos.length && upStage && upStage.phase !== 'closed' ? [{
-      ...up, isShare: true, isPast: false,
-      kicker: upStage.phase === 'countdown' ? 'NEXT UP' : upStage.phase === 'live' ? 'HAPPENING NOW' : 'PHOTOS COMING SOON',
-      aria: 'Share your footage from ' + up.name
-    }] : [];
-    const galleries = share.concat(events.filter(e => e.photos.length).map(e => ({
-      ...e, isShare: false, isPast: true,
-      countLabel: e.photos.length + (e.photos.length === 1 ? ' PHOTO' : ' PHOTOS') + ' →',
-      aria: 'Open the ' + e.name + ' gallery'
-    })));
+    // Galleries: one box per show (newest first, the order in data/ravers.js). An open event page with
+    // photos gets its cover; otherwise a dashed box says where the show is at and where to go.
+    const f = R ? R.featured(now) : null;
+    const galleries = events.map(e => {
+      const st = e.sched ? R.stageAt(now, e.sched) : null;
+      const phase = st ? st.phase : 'past';
+      const up = '/upload?e=' + encodeURIComponent(e.id);
+      const n = e.photos.length;
+      if (e.pageOpen && e.cover) return {
+        ...e, isPhoto: true, isDash: false, href: e.href,
+        tag: ([e.aftermovie ? 'AFTERMOVIE' : '', n ? n + (n === 1 ? ' PHOTO' : ' PHOTOS') : ''].filter(Boolean).join(' · ') || 'EVENT PAGE') + ' →',
+        aria: 'Open the ' + e.name + ' event page', kicker: '', action: ''
+      };
+      let href = e.href, kicker, action;
+      if (phase === 'countdown') {
+        href = R.eventLink(e, now, '#next-show');
+        kicker = f && f.kind === 'next' && f.event.id === e.id ? 'NEXT UP' : 'COMING UP';
+        action = e.pageOpen ? 'EVENT PAGE →' : 'SEE THE COUNTDOWN →';
+      } else if (phase === 'live' || phase === 'footage') {
+        if (!e.pageOpen) href = up;
+        kicker = phase === 'live' ? 'HAPPENING NOW' : 'NOW ACCEPTING FOOTAGE';
+        action = e.pageOpen ? 'EVENT PAGE →' : 'SHARE YOUR FOOTAGE →';
+      } else {
+        kicker = !e.pageOpen ? 'EVENT PAGE COMING SOON' : e.aftermovie ? 'AFTERMOVIE OUT' : phase === 'closed' ? 'AFTERMOVIE IN THE WORKS' : 'EVENT';
+        action = e.pageOpen ? 'EVENT PAGE →' : 'STAY POSTED →';
+      }
+      return { ...e, isPhoto: false, isDash: true, href, kicker, action, tag: '',
+        aria: e.name + ', ' + kicker.toLowerCase() + ': ' + action.replace(' →', '').toLowerCase() };
+    });
     const movies = R ? R.aftermovies() : [];
     const cur = this.state.movieYt;
     const curMovie = cur ? (movies.filter(m => m.yt === cur)[0] || { title: 'Aftermovie', yt: cur }) : null;
     return {
-      ...this.barVals(R, now, '#next-show'),
+      ...this.navVals(R, now, '#next-show'),
       ...this.nextShow(R, now),
       galleries,
       movies: movies.map(m => ({

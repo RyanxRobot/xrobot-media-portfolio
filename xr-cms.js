@@ -979,10 +979,11 @@
   function showStatus(e) {
     var R = window.XR_RAVERS, s = R && R.scheduleOf(e);
     var photos = (e.photos || []).length ? (e.photos.length + ' photo' + (e.photos.length === 1 ? '' : 's')) : '';
-    if (!s) return [photos || 'No nights set yet', e.date].filter(Boolean).join(' · ');
+    var page = e.pageOpen ? 'page open' : 'page closed';
+    if (!s) return [photos || 'No nights set yet', e.date, page].filter(Boolean).join(' · ');
     var st = R.stageAt(Date.now(), s);
     var word = st.phase === 'countdown' ? 'Coming up' : st.phase === 'live' ? 'Happening now' : st.phase === 'footage' ? 'Taking footage' : e.aftermovie ? 'Aftermovie out' : 'Footage closed';
-    return [word, R.datesLabel(s), photos].filter(Boolean).join(' · ');
+    return [word, R.datesLabel(s), photos, page].filter(Boolean).join(' · ');
   }
   function nightTime(label, night, key, onChange) {
     var input = h('input', { type: 'datetime-local', value: toLocalInput(night[key]) });
@@ -1051,13 +1052,13 @@
     setTimeout(apply, 0);
     return h('div', { class: 'xc-sec' },
       h('div', { class: 'xc-h' }, 'Aftermovie'),
-      h('label', { class: 'xc-f' }, input, h('small', { text: 'When it’s out, the home page says “Watch the aftermovie now” (once the show is over and no other show is coming up), and it joins the Aftermovies row.' })),
+      h('label', { class: 'xc-f' }, input, h('small', { text: 'When it’s out, it plays on the show’s event page (once open), the home page says “Watch the aftermovie now” (once the show is over and no other show is coming up), and it joins the Aftermovies row.' })),
       status, thumb);
   }
 
   ADAPTERS.ravers = listAdapter({
     title: 'Colorado Ravers', listKey: 'events', noun: 'show', plural: 'Shows', addAtEnd: false,
-    tip: 'Shows, newest first. The home page’s Next Show section counts down to the soonest show that isn’t over yet; with none coming up it shows the latest show’s status. Click that section on the page to edit its show.',
+    tip: 'Shows, newest first. The home page’s Next Show section counts down to the soonest show that isn’t over yet; with none coming up it shows the latest show’s status. Each show’s event page opens with its “Event page is open” switch. Click the Next Show section (or a show’s title on its event page) to edit that show.',
     rowTitle: function (e) { return e.name; },
     rowSub: showStatus,
     rowThumb: function (e) { var c = e.cover || (e.photos && e.photos[0] && (e.photos[0].src || e.photos[0])); return c ? previewOf(c) : (e.aftermovie ? 'https://i.ytimg.com/vi/' + e.aftermovie + '/mqdefault.jpg' : ''); },
@@ -1071,8 +1072,8 @@
       (S.data.events || []).forEach(function (e, i) {
         var nm = e.name || 'Show ' + (i + 1);
         if (!e.name) probs.push('• Show ' + (i + 1) + ' has no name.');
-        if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(e.id || '')) probs.push('• ' + nm + ': the gallery address can only use lowercase letters, numbers and dashes.');
-        else if (ids[e.id]) probs.push('• ' + nm + ': another show already uses the gallery address “' + e.id + '”.');
+        if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(e.id || '')) probs.push('• ' + nm + ': the page address can only use lowercase letters, numbers and dashes.');
+        else if (ids[e.id]) probs.push('• ' + nm + ': another show already uses the page address “' + e.id + '”.');
         else ids[e.id] = 1;
         (e.nights || []).forEach(function (n, k) {
           var a = Date.parse(n.start), b = Date.parse(n.end);
@@ -1086,10 +1087,10 @@
       return probs;
     },
     fields: function (e) {
-      // A new show's gallery address follows its name until it has photos.
-      var autoId = !(e.photos && e.photos.length) && (/^new-show(-\d+)?$/.test(e.id || '') || e.id === showSlug(e.name));
+      // A new show's page address follows its name until it has photos or its page is open.
+      var autoId = !(e.photos && e.photos.length) && !e.pageOpen && (/^new-show(-\d+)?$/.test(e.id || '') || e.id === showSlug(e.name));
       var idInput;
-      var idField = field('Gallery address', e, 'id', { keepEmpty: true, hint: 'coloradoravers.xrobot.media/galleries/… · lowercase letters, numbers and dashes. Changing it breaks links to an existing gallery.' });
+      var idField = field('Event page address', e, 'id', { keepEmpty: true, hint: 'coloradoravers.xrobot.media/events/… · lowercase letters, numbers and dashes. Changing it breaks links to an existing page.' });
       idInput = idField.querySelector('input');
       idInput.addEventListener('input', function () { autoId = false; });
       return [
@@ -1101,10 +1102,16 @@
           field('Venue', e, 'place', { ph: 'e.g. Colorado Convention Center · Denver, CO' }),
           field('Dates as shown', e, 'date', { ph: 'Leave empty to use the nights’ dates', hint: 'Optional, e.g. Dec 30 – 31, 2026.' }),
           field('About this show', e, 'blurb', { area: true, rows: 3 })),
+        h('div', { class: 'xc-sec' },
+          h('div', { class: 'xc-h' }, 'Event page'),
+          check('Event page is open', e, 'pageOpen'),
+          h('p', { class: 'xc-note', text: e.pageOpen
+            ? 'Open: links to this show go to its page (the aftermovie or its progress, the gallery, “Add your photos”).'
+            : 'Closed: before the show, links to it go to the countdown; after it, its page says “Event page coming soon. Stay posted.” with the upload link. Switch it on when the page is ready, then Publish.' })),
         nightsBlock(e),
         h('div', { class: 'xc-sec' },
           h('div', { class: 'xc-h' }, 'Project status'),
-          field('Project notes', e, 'note', { area: true, rows: 3, ph: 'Where the aftermovie is at, e.g. “Sorting clips this week, first cut next week.”', hint: 'Shown with this show’s status on the home page and the upload page. Leave empty for none.' })),
+          field('Project notes', e, 'note', { area: true, rows: 3, ph: 'Where the aftermovie is at, e.g. “Sorting clips this week, first cut next week.”', hint: 'Shown with this show’s status on the home, event and upload pages. Leave empty for none.' })),
         aftermovieBlock(e),
         h('p', { class: 'xc-note', text: 'Gallery photos for a show are added by hand for now (data/ravers.js).' })
       ];

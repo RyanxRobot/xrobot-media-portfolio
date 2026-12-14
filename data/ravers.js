@@ -24,6 +24,7 @@ window.XR_DATA["ravers"] = {
     {
       "id": "decadence-25-26",
       "name": "Decadence 25-26",
+      "pageOpen": true,
       "date": "Dec 30 – 31, 2025",
       "blurb": "Frames from Decadence 25-26, from Gareth Emery through the first hours of 2026.",
       "photographyEvent": "Decadence 25-26",
@@ -104,6 +105,7 @@ window.XR_DATA["ravers"] = {
     {
       "id": "decadence-24-25",
       "name": "Decadence 24-25",
+      "pageOpen": true,
       "photographyEvent": "Decadence 24-25",
       "credit": "Ryan Wilson",
       "cover": "assets/photos/concerts/decadence-24-25/decadence-24-25-04.jpg",

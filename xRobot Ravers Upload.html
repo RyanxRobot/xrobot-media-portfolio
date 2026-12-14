@@ -58,13 +58,34 @@
     .cr-rainbow { height:4px; flex-shrink:0; background:linear-gradient(90deg,#ff2ec4,#2b46ff,#39FF14,#8A2BFF,#a51cff,#FF7A18,#ff1436,#8A94A6,#1F3A93,#fff200); }
     .cr-spacer { height:76px; }
     .cr-nav { position:sticky; top:76px; z-index:50; background:rgba(10,10,12,.28); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-top:1px solid rgba(0,0,0,.7); border-bottom:1px solid rgba(0,0,0,.7); }
-    .cr-nav-row { max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,64px); display:flex; align-items:center; gap:clamp(14px,2.4vw,28px); overflow-x:auto; scrollbar-width:none; }
+    .cr-nav-row { max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,64px); display:flex; align-items:center; gap:14px; }
+    .cr-tabs { flex:1; min-width:0; display:flex; align-items:center; gap:clamp(12px,2.4vw,28px); padding-right:20px; overflow-x:auto; scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent); }
+    .cr-tabs::-webkit-scrollbar { display:none; }
     .cr-tab { flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; white-space:nowrap; line-height:normal; }
     .cr-tab-label { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6); color:#9a9a97; }
     .cr-tab:hover .cr-tab-label { color:#fff; }
     .cr-tab-bar { height:3px; opacity:.3; }
     .cr-tab[aria-current="page"] .cr-tab-label { color:#fff; }
     .cr-tab[aria-current="page"] .cr-tab-bar { opacity:1; }
+    .cr-tab-next .cr-tab-label { color:#c4a0ff; }
+    .cr-tab-next:hover .cr-tab-label { color:#fff; }
+    .cr-tab-next .cr-tab-bar { opacity:.6; }
+    /* "Share your footage": a button at the right end of the nav (here it marks the current page). */
+    .cr-share { flex-shrink:0; display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:#39FF14; color:#0a0a0c; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; border-radius:2px; white-space:nowrap; line-height:normal; }
+    .cr-share:hover { background:#fff; color:#0a0a0c; }
+    .cr-share[aria-current="page"] { background:transparent; color:#39FF14; box-shadow:inset 0 0 0 1px #39FF14; }
+    .cr-share[aria-current="page"]:hover { background:rgba(57,255,20,.1); color:#39FF14; }
+    .cr-share-short { display:none; }
+    @media (max-width:520px) { .cr-share-long,.cr-share-arrow { display:none; } .cr-share-short { display:inline; } .cr-share { padding:7px 10px; } }
+    /* Countdown bar under the banner: labels take turns beside a clock that always stays. */
+    .cr-bar { display:flex; justify-content:center; align-items:center; gap:10px; padding:6px 16px; background:linear-gradient(90deg,#1b1023,#141018 50%,#1b1023); border-bottom:1px solid rgba(164,106,255,.35); white-space:nowrap; overflow:hidden; font-family:Inter,sans-serif; line-height:normal; }
+    .cr-bar-labels { display:grid; min-width:0; max-width:52vw; }
+    .cr-bar-label { grid-area:1/1; justify-self:end; min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:10px; font-weight:800; letter-spacing:.14em; color:#c4a0ff; transition:opacity .45s ease; opacity:0; }
+    .cr-bar-label.on { opacity:1; }
+    .cr-bar-clock { font-family:Anton,sans-serif; font-size:15px; letter-spacing:.05em; font-variant-numeric:tabular-nums; color:#e5ffdf; }
+    .cr-bar[data-live] .cr-bar-clock { color:#39FF14; }
+    .cr-bar-arrow { font-size:12px; font-weight:800; color:#39FF14; }
+    [data-xr-motion="reduced"] .cr-bar * { transition:none!important; }
     .cr-footer { border-top:1px solid rgba(255,255,255,.08); padding:clamp(32px,4vw,52px) clamp(20px,6vw,64px); max-width:1280px; margin:0 auto; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:center; line-height:normal; }
     .cr-footer-copy { font-size:12px; color:#6e6e6b; letter-spacing:.06em; }
     .cr-footer-copy [data-xr-updated] { display:block; margin-top:6px; font-size:11px; letter-spacing:.06em; opacity:.75; }
@@ -199,11 +220,17 @@
   </header>
   <div class="cr-spacer"></div>
   <nav class="cr-nav" aria-label="Colorado Ravers" data-xr-avoid>
+    <!-- The countdown bar, the "Next show" tab and the "Share your footage" button work as on the other
+         Ravers pages (xr-ravers.js); the script below fills them in and keeps them current. -->
+    <a class="cr-bar" id="cr-bar" href="/" hidden><span class="cr-bar-labels" aria-hidden="true"></span><span class="cr-bar-clock" aria-hidden="true"></span><span class="cr-bar-arrow" aria-hidden="true">→</span></a>
     <div class="cr-nav-row">
-      <a class="cr-tab" href="/#galleries"><span class="cr-tab-label">Galleries</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#39FF14,#8A2BFF)"></span></a>
-      <a class="cr-tab" href="/#aftermovies"><span class="cr-tab-label">Aftermovies</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#8A2BFF,#ff2ec4)"></span></a>
-      <a class="cr-tab" href="/#merch"><span class="cr-tab-label">Merch</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#ff2ec4,#FF7A18)"></span></a>
-      <a class="cr-tab" href="/upload" aria-current="page"><span class="cr-tab-label" style="color:#39FF14">Share your footage</span><span class="cr-tab-bar" aria-hidden="true" style="background:#39FF14"></span></a>
+      <div class="cr-tabs">
+        <a class="cr-tab cr-tab-next" id="cr-next-tab" href="/#next-show" hidden><span class="cr-tab-label">Next show</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#a46aff,#39FF14)"></span></a>
+        <a class="cr-tab" href="/#galleries"><span class="cr-tab-label">Galleries</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#39FF14,#8A2BFF)"></span></a>
+        <a class="cr-tab" href="/#aftermovies"><span class="cr-tab-label">Aftermovies</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#8A2BFF,#ff2ec4)"></span></a>
+        <a class="cr-tab" href="/#merch"><span class="cr-tab-label">Merch</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#ff2ec4,#FF7A18)"></span></a>
+      </div>
+      <a class="cr-share" id="cr-share" href="/upload" aria-current="page" hidden><span class="cr-share-long">Share your footage</span><span class="cr-share-short">Share footage</span><span class="cr-share-arrow" aria-hidden="true">→</span></a>
     </div>
   </nav>
 
@@ -234,15 +261,17 @@
     <div class="wrap hero">
       <section class="story" aria-labelledby="hero-title">
         <div class="eyebrow purple" id="show-eyebrow">Decadence · Community aftermovie</div>
-        <h1 id="hero-title">Your night.<br>Our <span>aftermovie.</span></h1>
-        <p class="intro">The drops. The countdown. Your favorite people. Share your <span id="show-name">Decadence</span> photos and videos, and help Colorado Ravers tell the story from the crowd.</p>
+        <h1 id="hero-title">Your night.<br>Our <span id="hero-word">aftermovie.</span></h1>
+        <p class="intro" data-cr-mode="aftermovie">The drops. The countdown. Your favorite people. Share your <span class="show-name">Decadence</span> photos and videos, and help Colorado Ravers tell the story from the crowd.</p>
+        <p class="intro" data-cr-mode="gallery" hidden>Were you there? Share your best <span class="show-name">Decadence</span> photos for the Colorado Ravers event gallery. Every photo is credited with the name you give.</p>
         <a class="mobile-jump" id="mobile-jump" href="upload#upload-title">Share your footage</a>
         <figure class="photo"><img src="assets/decadence/01.jpg" alt="Decadence stage lights and visuals above a crowd of festivalgoers"><figcaption>From the crowd. <span>For the community.</span></figcaption></figure>
       </section>
       <section class="upload-card" id="upload-card" aria-labelledby="upload-title">
-        <div class="card-top"><div class="eyebrow">Colorado Ravers</div><span class="tag">Footage drop</span></div>
+        <div class="card-top"><div class="eyebrow">Colorado Ravers</div><span class="tag" id="card-tag">Footage drop</span></div>
         <h2 id="upload-title">Share your moments</h2>
-        <p class="card-copy">Welcome to the City of Dreams. Share your footage and help tell our community's story.</p>
+        <p class="card-copy" data-cr-mode="aftermovie">Welcome to the City of Dreams. Share your footage and help tell our community's story.</p>
+        <p class="card-copy" data-cr-mode="gallery" hidden>Send your photos from the show for the event gallery.</p>
         <p class="opening-soon" id="opening-soon"><strong>Uploads open soon.</strong> The uploader is being connected. Check back closer to the show; this page and its address stay the same.</p>
         <form id="upload-form" novalidate>
           <fieldset class="form-fields" id="upload-fields">
@@ -278,10 +307,15 @@
         </form>
       </section>
     </div>
-    <section class="wrap details" aria-label="Before you upload">
+    <section class="wrap details" aria-label="Before you upload" data-cr-mode="aftermovie">
       <div class="detail"><h3>Videos preferred. Photos welcome.</h3><p>Send original files from your camera roll. Both vertical and horizontal footage are welcome. Original audio isn't essential; music may be added during editing.</p></div>
       <div class="detail"><h3>Your footage. Your credit.</h3><p>All featured footage will be credited using the name you provide. Tell us who was performing if you know, and choose the night it was captured.</p></div>
       <div class="detail"><h3>Be part of the story.</h3><p>We can't promise every clip will make the final edit, but we'll include as much of the magic as possible. Thank you for helping us capture the weekend.</p></div>
+    </section>
+    <section class="wrap details" aria-label="Before you send photos" data-cr-mode="gallery" hidden>
+      <div class="detail"><h3>Photos for the gallery.</h3><p>Send original photos from your camera roll. Videos went to the aftermovie, and that window has closed.</p></div>
+      <div class="detail"><h3>Your photos. Your credit.</h3><p>Every photo in the gallery is credited with the name you provide.</p></div>
+      <div class="detail"><h3>Part of the memory.</h3><p>Not every photo makes the gallery, but we'll share as many as we can. Thank you for helping the community remember the night.</p></div>
     </section>
   </main>
   <footer class="cr-footer">
@@ -290,11 +324,14 @@
   </footer>
 
 <script>
-// The show's schedule and stages come from the upcoming event in data/ravers.js (read by
-// xr-ravers.js), so this page and the home page countdown always agree. Official hours for
-// Decadence 26-27: 6 PM–2 AM Denver time, Dec 30 and 31, 2026. The show is the one whose footage
-// window is open, otherwise the next show (xr-ravers.js uploadProject).
-const PROJECT = window.XR_RAVERS && window.XR_RAVERS.uploadProject ? window.XR_RAVERS.uploadProject(Date.now()) : null;
+// Which show this page is for: /upload?e=<event id> (an event page's "Add your photos"), otherwise
+// the show whose footage window is open, otherwise the next show (xr-ravers.js uploadProject). Its
+// schedule and stages come from data/ravers.js, so this page and the home page countdown always agree.
+// Official hours for Decadence 26-27: 6 PM–2 AM Denver time, Dec 30 and 31, 2026. A show without nights
+// (an older show) takes photos for its gallery only; so does any show once its aftermovie window closes.
+const XR = window.XR_RAVERS && window.XR_RAVERS.uploadProject ? window.XR_RAVERS : null;
+const ASKED = XR && XR.find && XR.currentId ? XR.find(XR.currentId()) : null;
+const PROJECT = ASKED || (XR ? XR.uploadProject(Date.now()) : null);
 const PROJECT_SCHEDULE = PROJECT ? PROJECT.sched : null;
 function projectStageAt(now) { return window.XR_RAVERS.stageAt(now, PROJECT_SCHEDULE); }
 function countdownParts(target, now) { return window.XR_RAVERS.countdownParts(target, now); }
@@ -351,15 +388,17 @@ function updateProjectStatus() {
 
 // The night choices (form and per-clip), the show's name in the copy, and Ryan's project notes.
 function nightChoices() {
-  if (!PROJECT_SCHEDULE) return [['day1', 'Night 1 · 12/30'], ['day2', 'Night 2 · 12/31']];
+  if (!PROJECT) return [['day1', 'Night 1 · 12/30'], ['day2', 'Night 2 · 12/31']];
+  if (!PROJECT_SCHEDULE) return [];   // an older show: no nights to pick
   const md = t => new Intl.DateTimeFormat('en-US', { timeZone: PROJECT_SCHEDULE.timeZone, month: 'numeric', day: 'numeric' }).format(t);
   const n = PROJECT_SCHEDULE.nights.length;
   return PROJECT_SCHEDULE.nights.map((night, k) => ['day' + (k + 1), (n > 1 ? 'Night ' + (k + 1) : 'The show') + ' · ' + md(night.start)]);
 }
 function applyShow() {
-  document.getElementById('show-eyebrow').textContent = PROJECT.name + ' · Community aftermovie';
-  document.getElementById('show-name').textContent = PROJECT.name;
+  document.querySelectorAll('.show-name').forEach(el => { el.textContent = PROJECT.name; });
+  if (PROJECT.cover) { const img = document.querySelector('.photo img'); img.src = PROJECT.cover; img.alt = 'A photo from ' + PROJECT.name; }
   const choices = nightChoices(), box = document.getElementById('night-options');
+  document.querySelector('.night-group').hidden = !choices.length;
   box.replaceChildren(...choices.map(([value, label]) => {
     const input = document.createElement('input'); input.type = 'radio'; input.name = 'night'; input.value = value; input.required = true;
     if (choices.length === 1) input.checked = true;
@@ -370,10 +409,21 @@ function applyShow() {
   }));
   if (PROJECT.note) { document.getElementById('project-note').textContent = PROJECT.note; document.getElementById('project-note-wrap').hidden = false; }
 }
+// The page's wording: aftermovie footage, or photos for the event gallery.
+function setHeroMode(gallery) {
+  const name = PROJECT ? PROJECT.name : 'Decadence';
+  document.getElementById('show-eyebrow').textContent = name + (gallery ? ' · Event gallery' : ' · Community aftermovie');
+  document.getElementById('hero-word').textContent = gallery ? 'gallery.' : 'aftermovie.';
+  document.getElementById('card-tag').textContent = gallery ? 'Gallery photos' : 'Footage drop';
+  document.getElementById('mobile-jump').textContent = gallery ? 'Send your photos' : 'Share your footage';
+  document.querySelectorAll('[data-cr-mode]').forEach(el => { el.hidden = el.dataset.crMode !== (gallery ? 'gallery' : 'aftermovie'); });
+  document.title = (gallery ? 'Send gallery photos' : 'Share your footage') + ' · Colorado Ravers';
+}
 
 function initializeProjectStatus() {
-  if (!PROJECT_SCHEDULE) { document.getElementById('process-card').hidden = true; return; }
+  if (!PROJECT) { document.getElementById('process-card').hidden = true; return; }
   applyShow();
+  if (!PROJECT_SCHEDULE) { document.getElementById('process-card').hidden = true; setGalleryOnlyPolicy(true); return; }
   // Edit mode only: preview how the page reads at each stage. Visitors always get the real time.
   document.getElementById('preview-stage').addEventListener('change',event => {
     const day = 86400_000, nights = PROJECT_SCHEDULE.nights, last = nights[nights.length - 1];
@@ -395,6 +445,54 @@ function initializeProjectStatus() {
   setInterval(updateProjectStatus,1000);
   document.addEventListener('visibilitychange',() => { if (!document.hidden) updateProjectStatus(); });
 }
+
+// The nav: the countdown bar, the "Next show" tab and the "Share your footage" button, kept in step
+// with the other Ravers pages (xr-ravers.js barView, nextTab, shareOn, eventLink).
+(function () {
+  const R = window.XR_RAVERS;
+  if (!R || !R.barView || !R.eventLink || !R.shareOn || !R.nextTab) return;
+  const bar = document.getElementById('cr-bar'), labels = bar.querySelector('.cr-bar-labels'), clock = bar.querySelector('.cr-bar-clock');
+  const tab = document.getElementById('cr-next-tab'), share = document.getElementById('cr-share');
+  const here = location.pathname + location.search + '#upload-card';
+  // This page's own form, unless the page is open for another show's gallery (then the main upload page).
+  const isThisForm = ev => !ASKED || !!(ev && PROJECT && ev.id === PROJECT.id);
+  const toForm = e => { e.preventDefault(); document.getElementById('upload-card').scrollIntoView({ behavior:'smooth', block:'start' }); };
+  let shown = '';
+  function update() {
+    const now = Date.now();
+    const bv = R.barView(now);
+    bar.hidden = !bv;
+    if (bv) {
+      const mine = bv.kind === 'upload' && isThisForm(bv.event);
+      bar.href = bv.kind === 'upload' ? (mine ? here : '/upload') : R.eventLink(bv.event, now, '/#next-show');
+      bar.onclick = mine ? toForm : null;
+      bar.setAttribute('aria-label', bv.aria);
+      bar.toggleAttribute('data-live', !!bv.live);
+      const key = bv.labels.join('\n');
+      if (key !== shown) {
+        shown = key;
+        labels.replaceChildren(...bv.labels.map(text => { const s = document.createElement('span'); s.className = 'cr-bar-label'; s.textContent = text; return s; }));
+      }
+      const active = Math.floor(now / 3500) % bv.labels.length;
+      Array.from(labels.children).forEach((s, i) => s.classList.toggle('on', i === active));
+      if (clock.textContent !== bv.clock) clock.textContent = bv.clock;
+    }
+    const label = R.nextTab(now);
+    tab.hidden = !label;
+    if (label && tab.firstElementChild.textContent !== label) tab.firstElementChild.textContent = label;
+    const on = R.shareOn(now);
+    share.hidden = !on;
+    if (on) {
+      const mine = isThisForm(R.uploadProject(now));
+      share.href = mine ? here : '/upload';
+      share.onclick = mine ? toForm : null;
+      if (mine) share.setAttribute('aria-current', 'page'); else share.removeAttribute('aria-current');
+    }
+  }
+  update();
+  setInterval(update, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
+})();
 </script>
 <script>
 // The uploader. Files go to Ryan's private Google Drive through the site's own server connection,
@@ -412,10 +510,13 @@ function filenameFor(entry, metadata) {
   const originalExtension = entry.file.name.match(/\.([a-zA-Z0-9]{1,10})$/)?.[1].toLowerCase();
   const mimeExtensions = { 'image/jpeg':'jpg', 'image/png':'png', 'image/heic':'heic', 'image/heif':'heif', 'image/webp':'webp', 'video/mp4':'mp4', 'video/quicktime':'mov', 'video/webm':'webm' };
   const extension = originalExtension || mimeExtensions[entry.file.type] || 'bin';
-  const night = entry.nightOverride || metadata.night || 'day1';
+  const night = entry.nightOverride || metadata.night || defaultNight();
   const artist = entry.artistOverride || metadata.artist;
   return `${safeSegment(metadata.credit, 'RaverName')}_${night}_${safeSegment(artist, 'UnknownArtist', 64)}_${String(entry.sequence).padStart(3, '0')}.${extension}`;
 }
+
+// A show without nights to pick (an older show) files its photos under "gallery".
+function defaultNight() { return nightChoices().length ? 'day1' : 'gallery'; }
 
 function aggregateProgress(entries) {
   const total = entries.reduce((sum, entry) => sum + entry.file.size, 0);
@@ -457,6 +558,7 @@ function setGalleryOnlyPolicy(enabled) {
   document.querySelector('#permission-copy').textContent = enabled ? 'These are my photos, and I have permission to share them.' : 'These are my photos or videos, and Colorado Ravers may include them in the community aftermovie.';
   document.querySelector('#gallery-consent-help').textContent = enabled ? 'Required for gallery photo submissions now that the aftermovie window is closed.' : 'Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.';
   document.querySelector('#file-help').textContent = enabled ? 'Gallery photos only. Up to 10 files, 10 GB each. Choose original photos from your camera roll.' : 'Videos preferred. Photos welcome. Up to 10 files, 10 GB each. Choose originals from your camera roll.';
+  if (PROJECT) setHeroMode(enabled);
   submitButton.textContent = submitLabel();
   if (changed) {
     render();
@@ -486,7 +588,7 @@ function updateNames() {
   document.querySelector('#filename-label').textContent = selected.length ? 'First file will be saved as' : 'Example filename';
   document.querySelector('#filename-example').textContent = selected.length ? filenameFor(selected[0], meta) : filenameFor(
     { file:{name:galleryOnlyMode ? 'example.jpg' : 'example.mov'}, sequence:1 },
-    { credit:meta.credit || 'xRobot', night:meta.night || 'day1', artist:meta.artist || 'Subtronics' }
+    { credit:meta.credit || 'xRobot', night:meta.night || defaultNight(), artist:meta.artist || 'Subtronics' }
   );
 }
 
@@ -533,7 +635,8 @@ function render() {
     const value = document.createElement('span'); value.className = 'clip-percent'; value.textContent = '0%';
     progressState.append(state, value);
     const details = document.createElement('details'); details.className = 'clip-edit';
-    const summary = document.createElement('summary'); summary.textContent = 'Different night or artist for this clip?';
+    const manyNights = nightChoices().length > 1;
+    const summary = document.createElement('summary'); summary.textContent = manyNights ? 'Different night or artist for this clip?' : 'Different artist for this clip?';
     const fields = document.createElement('div'); fields.className = 'clip-fields';
     const nightLabel = document.createElement('label'); nightLabel.className = 'field'; nightLabel.textContent = 'Night for this clip';
     const nightSelect = document.createElement('select'); nightSelect.setAttribute('aria-label', 'Night for ' + entry.file.name);
@@ -546,7 +649,7 @@ function render() {
     const artistLabel = document.createElement('label'); artistLabel.className = 'field'; artistLabel.textContent = 'Artist for this clip';
     const artistInput = document.createElement('input'); artistInput.type = 'text'; artistInput.maxLength = 120; artistInput.placeholder = 'Use artist above'; artistInput.value = entry.artistOverride; artistInput.setAttribute('aria-label', 'Artist for ' + entry.file.name);
     artistInput.addEventListener('input', () => { entry.artistOverride = artistInput.value.trim(); updateNames(); });
-    artistLabel.append(artistInput); fields.append(nightLabel, artistLabel); details.append(summary, fields);
+    artistLabel.append(artistInput); if (manyNights) fields.append(nightLabel); fields.append(artistLabel); details.append(summary, fields);
     row.append(top, savedName, bar, progressState, details); list.append(row);
   });
   updateNames();

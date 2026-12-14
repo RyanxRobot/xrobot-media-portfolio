@@ -13,7 +13,8 @@
 # Netlify either way. The address bar keeps the clean address.
 #   /                    the Colorado Ravers home page
 #   /upload              share your footage (printed on the shirt QR: keep this address working)
-#   /galleries/<event>   a festival gallery (events are listed in data/ravers.js)
+#   /events/<event>      a show's event page: aftermovie, gallery and more (shows are in data/ravers.js)
+#   /galleries/<event>   the old gallery address: redirects to /events/<event>
 [[redirects]]
   from = "https://coloradoravers.xrobot.media/"
   to = "/xRobot%20Ravers.dc.html"
@@ -39,15 +40,27 @@
   force = true
 
 [[redirects]]
+  from = "https://coloradoravers.xrobot.media/events/*"
+  to = "/xRobot%20Ravers%20Event.dc.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "https://coloradoravers.xrobot.media/galleries/*"
-  to = "/xRobot%20Ravers%20Gallery.dc.html"
+  to = "https://coloradoravers.xrobot.media/events/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://coloradoravers.xrobot.media/events/*"
+  to = "/xRobot%20Ravers%20Event.dc.html"
   status = 200
   force = true
 
 [[redirects]]
   from = "http://coloradoravers.xrobot.media/galleries/*"
-  to = "/xRobot%20Ravers%20Gallery.dc.html"
-  status = 200
+  to = "https://coloradoravers.xrobot.media/events/:splat"
+  status = 301
   force = true
 
 # The old Colorado Ravers pages on xrobot.media now live on the subdomain. Both spellings: Netlify
@@ -78,25 +91,25 @@
 
 [[redirects]]
   from = "https://xrobot.media/xRobot%20Ravers%20-%20Decadence%2025-26.dc.html"
-  to = "https://coloradoravers.xrobot.media/galleries/decadence-25-26"
+  to = "https://coloradoravers.xrobot.media/events/decadence-25-26"
   status = 301
   force = true
 
 [[redirects]]
   from = "http://xrobot.media/xRobot%20Ravers%20-%20Decadence%2025-26.dc.html"
-  to = "https://coloradoravers.xrobot.media/galleries/decadence-25-26"
+  to = "https://coloradoravers.xrobot.media/events/decadence-25-26"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://xrobot.media/xrobot%20ravers%20-%20decadence%2025-26.dc"
-  to = "https://coloradoravers.xrobot.media/galleries/decadence-25-26"
+  to = "https://coloradoravers.xrobot.media/events/decadence-25-26"
   status = 301
   force = true
 
 [[redirects]]
   from = "http://xrobot.media/xrobot%20ravers%20-%20decadence%2025-26.dc"
-  to = "https://coloradoravers.xrobot.media/galleries/decadence-25-26"
+  to = "https://coloradoravers.xrobot.media/events/decadence-25-26"
   status = 301
   force = true
 
