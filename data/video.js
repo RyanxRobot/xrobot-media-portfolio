@@ -116,8 +116,8 @@ window.XR_DATA["video"] = {
         "Sound Edit"
       ],
       "yt": "Aha9Fe_qQHg",
-      "link": "xRobot Ravers.dc.html",
-      "linkLabel": "MORE AFTERMOVIES →"
+      "link": "https://coloradoravers.xrobot.media/#aftermovies",
+      "linkLabel": "MORE AFTERMOVIES ↗"
     },
     {
       "title": "HallowFreakinWeen",
@@ -133,8 +133,8 @@ window.XR_DATA["video"] = {
         "Sound Edit"
       ],
       "yt": "8GURJU39970",
-      "link": "xRobot Ravers.dc.html",
-      "linkLabel": "MORE AFTERMOVIES →"
+      "link": "https://coloradoravers.xrobot.media/#aftermovies",
+      "linkLabel": "MORE AFTERMOVIES ↗"
     },
     {
       "title": "Closed for COVID",

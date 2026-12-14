@@ -67,7 +67,10 @@ export async function unsign(token: string): Promise<any | null> {
 
 // ---- where requests come from ----
 // Passkeys belong to one web address. Allowed: the Netlify address (and its deploy previews),
-// xrobot.media, and localhost only when XR_ALLOW_LOCALHOST=1 (tests).
+// xrobot.media, the Colorado Ravers subdomain, and localhost only when XR_ALLOW_LOCALHOST=1 (tests).
+// A subdomain may use its parent domain's passkeys (WebAuthn allows an rpID that the address ends
+// with), so coloradoravers.xrobot.media signs in with the passkeys made on xrobot.media.
+const PARENT_RP: Record<string, string> = { "coloradoravers.xrobot.media": "xrobot.media" };
 export function siteOrigin(req: Request): { origin: string; rpID: string } | null {
   const origin = req.headers.get("origin") || "";
   let u: URL;
@@ -75,12 +78,12 @@ export function siteOrigin(req: Request): { origin: string; rpID: string } | nul
   const host = u.hostname;
   const ok =
     (u.protocol === "https:" && (host === "xrobot-media.netlify.app" || host.endsWith("--xrobot-media.netlify.app") ||
-      host === "xrobot.media" || host === "www.xrobot.media")) ||
+      host === "xrobot.media" || host === "www.xrobot.media" || Object.hasOwn(PARENT_RP, host))) ||
     (env("XR_ALLOW_LOCALHOST") === "1" && host === "localhost");
   if (!ok) return null;
   // The request must be for the same site it came from.
   try { if (new URL(req.url).hostname !== host && env("XR_ALLOW_LOCALHOST") !== "1") return null; } catch { return null; }
-  return { origin: u.origin, rpID: host };
+  return { origin: u.origin, rpID: (Object.hasOwn(PARENT_RP, host) ? PARENT_RP[host] : host) };
 }
 
 // ---- saved passkeys (public keys only) in Netlify Blobs ----

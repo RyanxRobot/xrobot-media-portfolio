@@ -7,6 +7,9 @@
 //   data-limit       most cards to show (default 8).
 //   data-accent      hover / price colour (default #39FF14).
 //   data-align       "center" to centre the cards when there are only a few.
+//   data-collection-prefix  instead of data-collection: one titled row per collection whose address
+//                    starts with this (e.g. "colorado-ravers"), so a new collection made in Fourthwall
+//                    shows up on its own. Rows follow the collection order in the Fourthwall dashboard.
 //
 // Products, prices, photos and "sold out" come straight from Fourthwall each visit, so adding or
 // editing a product in the Fourthwall dashboard updates the site with no deploy. Checkout happens on
@@ -54,6 +57,31 @@
       throw e;
     }).finally(function () { if (timer) clearTimeout(timer); });
     return cache[slug];
+  }
+
+  // Every collection in the store (name, address, description), for data-collection-prefix.
+  var collectionsP = null;
+  function collections() {
+    if (collectionsP) return collectionsP;
+    var key = 'xr-shop:~collections', hit = store(key);
+    if (hit && hit.t > Date.now() - CACHE_MS && Array.isArray(hit.c)) return (collectionsP = Promise.resolve(hit.c));
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl && setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
+    collectionsP = fetch(API + '/collections?storefront_token=' + encodeURIComponent(TOKEN), ctl ? { signal: ctl.signal } : {}).then(function (r) {
+      if (!r.ok) throw new Error('shop ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var list = (Array.isArray(d) ? d : (d && d.results) || []).filter(function (c) { return c && c.slug; }).map(function (c) {
+        return { slug: c.slug, name: decode(c.name || c.slug), about: decode(c.description || '') };
+      });
+      store(key, { t: Date.now(), c: list });
+      return list;
+    }).catch(function (e) {
+      collectionsP = null;
+      if (hit && Array.isArray(hit.c)) return hit.c;
+      throw e;
+    }).finally(function () { if (timer) clearTimeout(timer); });
+    return collectionsP;
   }
 
   function money(v, cur) {
@@ -108,7 +136,15 @@
       '@keyframes xrShopSkel{0%{background-position:100% 0}100%{background-position:0 0}}' +
       '@media (prefers-reduced-motion:reduce){.xr-shop-skel{animation:none}.xr-shop-card,.xr-shop-img img{transition:none}}' +
       '.xr-shop-note{grid-column:1/-1;font-size:14px;color:#9a9a97;padding:8px 0}' +
-      '.xr-shop-note a{color:var(--xr-shop-accent,#39FF14);font-weight:700;text-decoration:none}';
+      '.xr-shop-note a{color:var(--xr-shop-accent,#39FF14);font-weight:700;text-decoration:none}' +
+      // data-collection-prefix: a titled row per collection
+      '.xr-shop-grid.xr-shop-rows{display:block}' +
+      '.xr-shop-row+.xr-shop-row{margin-top:40px}' +
+      '.xr-shop-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:0 0 16px}' +
+      '.xr-shop-title{font-family:Anton,"Arial Narrow",sans-serif;font-size:22px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#fff;text-decoration:none}' +
+      '.xr-shop-title:hover,.xr-shop-title:focus-visible{color:var(--xr-shop-accent,#39FF14)}' +
+      '.xr-shop-count{font-size:12px;font-weight:700;letter-spacing:0.1em;color:#8f8f8c}' +
+      '.xr-shop-about{flex-basis:100%;font-size:13px;line-height:1.6;color:#9a9a97;margin:0}';
 
   function card(p) {
     var imgs = p.imgs.map(function (u, i) {
@@ -136,6 +172,8 @@
     var limit = parseInt(el.getAttribute('data-limit'), 10) || 8;
     el.setAttribute('aria-busy', 'true');
     paint(el, new Array(Math.min(limit, 4) + 1).join('<div class="xr-shop-skel" aria-hidden="true"></div>'));
+    var prefix = (el.getAttribute('data-collection-prefix') || '').trim();
+    if (prefix) return fillRows(el, prefix, limit);
     var i = 0;
     (function next() {
       var slug = slugs[i++];
@@ -152,6 +190,40 @@
         el.removeAttribute('aria-busy');
       });
     })();
+  }
+
+  // One titled row per collection whose address starts with `prefix`; empty collections are skipped.
+  // The row title drops a leading brand name ("Colorado Ravers Legacy Remix" -> "Legacy Remix").
+  function fillRows(el, prefix, limit) {
+    var brand = prefix.replace(/-+$/, '').replace(/-/g, ' ');
+    var done = function () { el.removeAttribute('aria-busy'); };
+    collections().then(function (all) {
+      var mine = all.filter(function (c) { return c.slug !== 'all' && c.slug.indexOf(prefix) === 0; });
+      return Promise.all(mine.map(function (c) {
+        return load(c.slug).then(function (list) { return { c: c, list: list }; }, function () { return { c: c, list: [] }; });
+      }));
+    }).then(function (rows) {
+      rows = rows.filter(function (r) { return r.list.length; });
+      if (!rows.length) {
+        paint(el, note('New merch is on the way. <a href="' + SHOP + '" target="_blank" rel="noopener">Visit the shop ↗</a>'));
+        return done();
+      }
+      el.__xrShop.grid.className = 'xr-shop-grid xr-shop-rows';
+      paint(el, rows.map(function (r) {
+        var title = r.c.name;
+        if (title.toLowerCase().indexOf(brand.toLowerCase()) === 0 && title.length > brand.length + 1) title = title.slice(brand.length).replace(/^[\s:·|–—-]+/, '');
+        var n = r.list.length;
+        return '<section class="xr-shop-row" aria-label="' + esc(r.c.name) + '"><div class="xr-shop-head">' +
+          '<a class="xr-shop-title" href="' + SHOP + '/collections/' + encodeURIComponent(r.c.slug) + '" target="_blank" rel="noopener">' + esc(title) + ' ↗</a>' +
+          '<span class="xr-shop-count">' + n + (n === 1 ? ' ITEM' : ' ITEMS') + '</span>' +
+          (r.c.about ? '<p class="xr-shop-about">' + esc(r.c.about) + '</p>' : '') +
+          '</div><div class="xr-shop-grid">' + r.list.slice(0, limit).map(card).join('') + '</div></section>';
+      }).join(''));
+      done();
+    }, function () {
+      paint(el, note('The shop couldn’t be loaded right now. <a href="' + SHOP + '" target="_blank" rel="noopener">Open the shop ↗</a>'));
+      done();
+    });
   }
 
   // Only fill boxes the page framework has already drawn (data-dc-tpl). The raw template inside

@@ -6,6 +6,113 @@
   command = "node netlify/site-info.mjs"
   functions = "netlify/functions"
 
+# ---------- Colorado Ravers: coloradoravers.xrobot.media ----------
+# The subdomain is a domain alias of this site (Netlify > Domain management) and, like xrobot.media,
+# sits behind Cloudflare's proxy, which supplies its HTTPS certificate. These rules only match that
+# host, so xrobot.media is unaffected. Each is listed for https and http because Cloudflare may reach
+# Netlify either way. The address bar keeps the clean address.
+#   /                    the Colorado Ravers home page
+#   /upload              share your footage (printed on the shirt QR: keep this address working)
+#   /galleries/<event>   a festival gallery (events are listed in data/ravers.js)
+[[redirects]]
+  from = "https://coloradoravers.xrobot.media/"
+  to = "/xRobot%20Ravers.dc.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "http://coloradoravers.xrobot.media/"
+  to = "/xRobot%20Ravers.dc.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://coloradoravers.xrobot.media/upload"
+  to = "/xRobot%20Ravers%20Upload.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "http://coloradoravers.xrobot.media/upload"
+  to = "/xRobot%20Ravers%20Upload.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://coloradoravers.xrobot.media/galleries/*"
+  to = "/xRobot%20Ravers%20Gallery.dc.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "http://coloradoravers.xrobot.media/galleries/*"
+  to = "/xRobot%20Ravers%20Gallery.dc.html"
+  status = 200
+  force = true
+
+# The old Colorado Ravers pages on xrobot.media now live on the subdomain. Both spellings: Netlify
+# turns "xRobot Ravers.dc.html" into "xrobot ravers.dc" before some requests reach these rules.
+[[redirects]]
+  from = "https://xrobot.media/xRobot%20Ravers.dc.html"
+  to = "https://coloradoravers.xrobot.media/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://xrobot.media/xRobot%20Ravers.dc.html"
+  to = "https://coloradoravers.xrobot.media/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://xrobot.media/xrobot%20ravers.dc"
+  to = "https://coloradoravers.xrobot.media/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://xrobot.media/xrobot%20ravers.dc"
+  to = "https://coloradoravers.xrobot.media/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://xrobot.media/xRobot%20Ravers%20-%20Decadence%2025-26.dc.html"
+  to = "https://coloradoravers.xrobot.media/galleries/decadence-25-26"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://xrobot.media/xRobot%20Ravers%20-%20Decadence%2025-26.dc.html"
+  to = "https://coloradoravers.xrobot.media/galleries/decadence-25-26"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://xrobot.media/xrobot%20ravers%20-%20decadence%2025-26.dc"
+  to = "https://coloradoravers.xrobot.media/galleries/decadence-25-26"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://xrobot.media/xrobot%20ravers%20-%20decadence%2025-26.dc"
+  to = "https://coloradoravers.xrobot.media/galleries/decadence-25-26"
+  status = 301
+  force = true
+
+# Someone typing the shirt address on the main domain still lands on the upload page.
+[[redirects]]
+  from = "https://xrobot.media/upload"
+  to = "https://coloradoravers.xrobot.media/upload"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://xrobot.media/upload"
+  to = "https://coloradoravers.xrobot.media/upload"
+  status = 301
+  force = true
+
 # Clean résumé address for job applications: xrobot.media/resume shows the About page
 # (the address bar keeps /resume). xr-transition.js opens it in reduced motion.
 # Netlify matches this with or without a trailing slash; the About page's <base href="/">

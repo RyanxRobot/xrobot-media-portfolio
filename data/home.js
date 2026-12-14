@@ -72,7 +72,7 @@ window.XR_DATA["home"] = {
       "c2": "#8A2BFF",
       "blurb": "A Colorado rave community brand — aftermovies, events and the people on the floor.",
       "card": "assets/ravers-square.png",
-      "href": "xRobot Ravers.dc.html",
+      "href": "https://coloradoravers.xrobot.media/",
       "cta": "ENTER COLORADO RAVERS →",
       "altHref": "https://www.youtube.com/@coloradoravers",
       "altCta": "YOUTUBE ↗",

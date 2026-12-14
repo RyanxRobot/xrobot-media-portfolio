@@ -782,8 +782,8 @@
           check(cfg.wideLabel || 'Full-width card (when no filter is selected)', it, 'wide'),
           (cfg.flags || []).map(function (f) { return check(f[1], it, f[0]); }),
           cfg.videoFile ? field('Looping video file', it, 'video', { ph: 'assets/….mp4', hint: 'Path to an .mp4 already in the repo. Plays instead of the image.' }) : null,
-          field('Link', it, 'link', { list: 'xc-pages', ph: 'e.g. xRobot Ravers.dc.html or https://…' }),
-          h('datalist', { id: 'xc-pages' }, ['xRobot Media.dc.html', 'xRobot Photography.dc.html', 'xRobot Video.dc.html', 'xRobot Design.dc.html', 'xRobot Print.dc.html', 'xRobot Tech Room.dc.html', 'xRobot Ravers.dc.html', 'xRobot About.dc.html', 'Tracker Suite Tour.html'].map(function (p) { return h('option', { value: p }); })),
+          field('Link', it, 'link', { list: 'xc-pages', ph: 'e.g. xRobot Video.dc.html or https://…' }),
+          h('datalist', { id: 'xc-pages' }, ['xRobot Media.dc.html', 'xRobot Photography.dc.html', 'xRobot Video.dc.html', 'xRobot Design.dc.html', 'xRobot Print.dc.html', 'xRobot Tech Room.dc.html', 'https://coloradoravers.xrobot.media/', 'xRobot About.dc.html', 'Tracker Suite Tour.html'].map(function (p) { return h('option', { value: p }); })),
           field('Link label', it, 'linkLabel', { ph: 'e.g. ON-SET PHOTOS →' })),
         h('button', { type: 'button', class: 'xc-btn xc-danger', onclick: function () {
           if (!confirm('Delete "' + (it.title || 'this card') + '"?')) return;
@@ -886,7 +886,7 @@
     txt.addEventListener('input', function () { if (/^#[0-9a-f]{6}$/i.test(txt.value)) { pick.value = txt.value; set(txt.value); } });
     return h('label', { class: 'xc-f' }, h('span', { text: label }), h('div', { style: { display: 'flex', gap: '8px' } }, pick, txt));
   }
-  var PAGE_LINKS = ['xRobot Media.dc.html', 'xRobot Photography.dc.html', 'xRobot Video.dc.html', 'xRobot Design.dc.html', 'xRobot Print.dc.html', 'xRobot Tech Room.dc.html', 'xRobot Ravers.dc.html', 'xRobot About.dc.html', 'Tracker Suite Tour.html'];
+  var PAGE_LINKS = ['xRobot Media.dc.html', 'xRobot Photography.dc.html', 'xRobot Video.dc.html', 'xRobot Design.dc.html', 'xRobot Print.dc.html', 'xRobot Tech Room.dc.html', 'https://coloradoravers.xrobot.media/', 'xRobot About.dc.html', 'Tracker Suite Tour.html'];
   function pageList(id) { return h('datalist', { id: id }, PAGE_LINKS.map(function (p) { return h('option', { value: p }); })); }
 
   ADAPTERS.home = listAdapter({

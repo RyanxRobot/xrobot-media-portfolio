@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Share your footage · Colorado Ravers</title>
+  <meta name="description" content="Share your Decadence photos and videos with Colorado Ravers and help make the community aftermovie.">
+  <meta property="og:title" content="Your night. Our aftermovie.">
+  <meta property="og:description" content="Share your Decadence photos and videos with Colorado Ravers and help make the community aftermovie.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://coloradoravers.xrobot.media/upload">
+  <meta property="og:image" content="https://coloradoravers.xrobot.media/assets/decadence/01.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://coloradoravers.xrobot.media/upload">
+  <!-- coloradoravers.xrobot.media/upload (netlify.toml). This exact address is printed on the shirt QR:
+       keep it working, including after the aftermovie window closes (it then takes gallery photos). -->
+  <base href="/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root { color-scheme:dark; --bg:#09090c; --surface:#121215; --line:#2a2a31; --text:#f6f5f8; --muted:#b4b2bf; --green:#39ff14; --purple:#a46aff; --pink:#ff35bf; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--text); font:400 16px/1.65 Inter,Arial,sans-serif; }
+    a { color:inherit; text-decoration:none; }
+    button,input,select,textarea { font:inherit; }
+    button,a,input { -webkit-tap-highlight-color:transparent; }
+    button { cursor:pointer; }
+    :focus-visible { outline:3px solid var(--purple); outline-offset:5px; }
+    [hidden] { display:none!important; }
+    .wrap { width:min(1240px,calc(100% - 80px)); margin:auto; }
+
+    /* Colorado Ravers header, nav and footer: the same as the other Ravers pages. */
+    .cr-header { position:fixed; top:0; left:0; right:0; z-index:60; height:76px; display:flex; flex-direction:column; justify-content:center; padding:0 clamp(20px,4vw,48px); background:#0a0a0c; }
+    .cr-row { display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+    .cr-brand-wrap { position:relative; display:inline-flex; align-items:center; }
+    .cr-brand { font-family:Anton,sans-serif; font-size:clamp(18px,2.4vw,24px); line-height:1; letter-spacing:.04em; color:#fff; }
+    .cr-brand span { color:#39FF14; }
+    .cr-cue { position:absolute; display:flex; align-items:center; gap:8px; white-space:nowrap; font-family:Anton,sans-serif; font-size:clamp(11px,1.3vw,14px); line-height:1; letter-spacing:.12em; color:#39FF14; pointer-events:none; }
+    .cr-cue.l { right:100%; margin-right:14px; }
+    .cr-cue.r { left:100%; margin-left:14px; }
+    .cr-cue-text { position:relative; opacity:0; animation:backLabel 15s linear infinite; }
+    .cr-cue-text::before, .cr-cue-text::after { content:attr(data-text); position:absolute; left:0; top:0; opacity:0; animation:backLabelGlitch 15s steps(1) infinite; }
+    .cr-cue-text::before { color:#6fe8ff; clip-path:inset(0 0 55% 0); }
+    .cr-cue-text::after { color:#fff; clip-path:inset(55% 0 0 0); animation-delay:.1s; }
+    .cr-chev { display:inline-flex; gap:2px; }
+    .cr-chev span { animation:backChevFade 15s linear infinite; }
+    .cr-chev span:nth-child(2) { animation-delay:.35s; }
+    .cr-chev span:nth-child(3) { animation-delay:.7s; }
+    @media (max-width:680px) { .cr-cue { display:none; } }
+    @keyframes backChevFade { 0%, 4% { opacity:0; } 9%, 45% { opacity:1; } 49%, 100% { opacity:0; } }
+    @keyframes backLabel { 0%, 8% { opacity:0; } 11%, 45% { opacity:1; } 49%, 100% { opacity:0; } }
+    @keyframes backLabelGlitch {
+      0%, 10%, 12%, 14%, 16%, 18%, 100% { opacity:0; transform:translate(0,0); }
+      11% { opacity:1; transform:translate(-4px,1px); } 13% { opacity:1; transform:translate(4px,-1px); }
+      15% { opacity:1; transform:translate(-3px,1px); } 17% { opacity:1; transform:translate(3px,-1px); }
+    }
+    .cr-rainbow { height:4px; flex-shrink:0; background:linear-gradient(90deg,#ff2ec4,#2b46ff,#39FF14,#8A2BFF,#a51cff,#FF7A18,#ff1436,#8A94A6,#1F3A93,#fff200); }
+    .cr-spacer { height:76px; }
+    .cr-nav { position:sticky; top:76px; z-index:50; background:rgba(10,10,12,.28); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-top:1px solid rgba(0,0,0,.7); border-bottom:1px solid rgba(0,0,0,.7); }
+    .cr-nav-row { max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,64px); display:flex; align-items:center; gap:clamp(14px,2.4vw,28px); overflow-x:auto; scrollbar-width:none; }
+    .cr-tab { flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; white-space:nowrap; line-height:normal; }
+    .cr-tab-label { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6); color:#9a9a97; }
+    .cr-tab:hover .cr-tab-label { color:#fff; }
+    .cr-tab-bar { height:3px; opacity:.3; }
+    .cr-tab[aria-current="page"] .cr-tab-label { color:#fff; }
+    .cr-tab[aria-current="page"] .cr-tab-bar { opacity:1; }
+    .cr-footer { border-top:1px solid rgba(255,255,255,.08); padding:clamp(32px,4vw,52px) clamp(20px,6vw,64px); max-width:1280px; margin:0 auto; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:center; line-height:normal; }
+    .cr-footer-copy { font-size:12px; color:#6e6e6b; letter-spacing:.06em; }
+    .cr-footer-copy [data-xr-updated] { display:block; margin-top:6px; font-size:11px; letter-spacing:.06em; opacity:.75; }
+    .cr-footer-link { font-size:12px; font-weight:700; letter-spacing:.1em; color:#9a9a97; }
+    .cr-footer-link:hover { color:#fff; }
+
+    .eyebrow { text-transform:uppercase; font-size:14px; font-weight:800; letter-spacing:.15em; line-height:1.55; }
+    .eyebrow.purple { color:#c4a0ff; }
+    .process-card { margin-top:34px; padding:28px 32px; border:1px solid #51355e; background:linear-gradient(115deg,#1b1023,#101014 72%); position:relative; }
+    .process-card:before { content:""; height:3px; position:absolute; top:-1px; left:-1px; right:-1px; background:linear-gradient(90deg,var(--purple),var(--green)); }
+    .process-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .process-phase { font-size:14px; font-weight:700; color:#d9c4ed; border:1px solid #77518f; padding:4px 10px; }
+    .process-card h2 { font-size:clamp(28px,3.2vw,44px); margin:17px 0 10px; line-height:1.14; }
+    .process-card[data-party=true] h2 { color:var(--green); font-size:clamp(38px,5vw,68px); }
+    .process-copy { color:#cfc6d8; font-size:16px; max-width:940px; margin:0; }
+    .countdown-area { margin-top:20px; }
+    .countdown-label { font-size:14px; color:#cfc1dc; margin:0 0 10px; }
+    .countdown-digits { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); max-width:650px; gap:12px; }
+    .countdown-unit { border:1px solid #564163; background:#0c0a10; text-align:center; padding:13px 8px; }
+    .countdown-unit strong { font:400 clamp(36px,5vw,68px)/1.06 Anton,Impact,sans-serif; display:block; color:#e5ffdf; font-variant-numeric:tabular-nums; }
+    .countdown-unit span { font-size:14px; color:#bea9cf; }
+    .process-schedule { color:#baaac7; font-size:14px; margin:12px 0 0; }
+    .project-note { border-top:1px solid #45334f; padding-top:17px; margin-top:21px; }
+    .project-note strong { color:#d8b5f3; font-size:14px; }
+    .project-note p { margin:6px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:16px; color:#e5ddeb; }
+    .owner-preview { margin-top:20px; border-top:1px dashed #4c3b58; padding-top:14px; max-width:420px; }
+    .gallery-consent { margin-top:14px; border:1px solid #493355; background:#a46aff0d; padding:13px; }
+    .gallery-consent small { display:block; color:#b5a4c3; font-size:14px; margin-top:4px; }
+    .gallery-policy { padding:12px 14px; color:#ddffd5; border-left:2px solid var(--green); background:#39ff140b; font-size:14px; margin:0 0 18px; }
+    main { overflow:hidden; }
+    .hero { display:grid; grid-template-columns:1.08fr 1fr; gap:70px; align-items:start; padding-top:62px; padding-bottom:60px; }
+    .story { min-width:0; }
+    h1 { font-family:Anton,Impact,sans-serif; font-weight:400; font-size:clamp(68px,7.2vw,102px); line-height:1.01; letter-spacing:-.015em; text-transform:uppercase; margin:26px 0 28px; }
+    h1 span { display:block; color:var(--green); }
+    .intro { color:#c2bfce; max-width:480px; font-size:18px; line-height:1.7; margin:0 0 32px; }
+    .mobile-jump { display:none; }
+    .photo { margin:0; position:relative; aspect-ratio:1.82; border:1px solid #39333f; overflow:hidden; background:#20152c; }
+    .photo img { width:100%; height:100%; object-fit:cover; display:block; }
+    .photo:after { content:""; position:absolute; inset:45% 0 0; background:linear-gradient(transparent,rgba(4,4,6,.88)); }
+    .photo figcaption { position:absolute; bottom:16px; left:20px; right:20px; z-index:1; font-size:14px; font-weight:700; color:#fff; }
+    .photo figcaption span { color:var(--green); }
+    .upload-card { position:relative; background:linear-gradient(145deg,#19151f,var(--surface) 45%); border:1px solid #38313f; padding:30px; margin-top:4px; box-shadow:0 18px 70px #0004; scroll-margin-top:140px; }
+    .upload-card:before { content:""; position:absolute; height:3px; top:-1px; left:-1px; right:-1px; background:linear-gradient(90deg,var(--green),#8a2bff,var(--pink)); }
+    .card-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+    .tag { font-size:14px; font-weight:700; color:#d8c1ff; background:#ab6bff16; padding:4px 10px; border:1px solid #a46aff42; }
+    h2 { margin:0 0 8px; font-family:Anton,Impact,sans-serif; font-size:34px; font-weight:400; line-height:1.2; text-transform:uppercase; }
+    .card-copy { color:var(--muted); margin:0 0 22px; }
+    .opening-soon { margin:0 0 22px; padding:14px 16px; border:1px solid #765a97; background:#38264b; color:#f4e9ff; font-size:15px; line-height:1.6; }
+    .opening-soon strong { color:#fff; }
+    .form-fields { border:0; margin:0; padding:0; min-width:0; }
+    .form-fields:disabled { opacity:.55; }
+    .form-fields:disabled .drop { cursor:not-allowed; }
+    .drop { width:100%; background:#0d0c11; border:1px dashed #8b739f; min-height:174px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:20px; color:#fff; text-align:center; transition:background .15s,border-color .15s; }
+    .drop:not(:disabled):hover,.drop.dragging { background:#24172f; border-color:#c29bff; }
+    .drop svg { width:34px; height:34px; color:var(--purple); margin-bottom:5px; }
+    .drop strong { font-size:17px; font-weight:700; }
+    .drop small { color:#aaa6b6; font-size:14px; }
+    .picker-hint { display:block; margin:9px 0 20px; font-size:14px; color:#c5c2cc; }
+    .picker-hint b { color:#fff; font-weight:600; }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    label.field { display:block; font-size:14px; font-weight:600; }
+    .optional { color:#9993a6; font-weight:400; }
+    input[type=text],select { display:block; width:100%; background:#0b0b0e; border:1px solid #39343e; border-radius:0; color:#fff; padding:12px; margin-top:7px; font-size:16px; }
+    select { appearance:none; padding-right:34px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23cbb9e0' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; }
+    .required { color:#c5a0ff; }
+    .field-help { display:block; font-size:14px; color:#b0a7bc; margin-top:6px; font-weight:400; }
+    .night-group { padding:0; margin:20px 0; border:0; }
+    .night-group legend { padding:0; font-size:14px; font-weight:600; margin-bottom:9px; }
+    .night-options { display:flex; gap:10px; }
+    .night-option { display:flex; align-items:center; gap:9px; flex:1; border:1px solid #3c3445; padding:11px 12px; font-size:14px; cursor:pointer; background:#0d0c10; }
+    .night-option:has(input:checked) { border-color:var(--purple); background:#ab6aff18; }
+    input[type=radio] { accent-color:var(--green); width:18px; height:18px; margin:0; flex:0 0 18px; }
+    .filename-preview { padding:13px 14px; margin:0 0 18px; border-left:2px solid var(--purple); background:#21182b; font-size:14px; }
+    .filename-preview code { display:block; color:#decaff; margin-top:5px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
+    .filename-preview p { margin:5px 0 0; color:#b5a6c3; font-size:14px; }
+    input::placeholder { color:#8f8999; opacity:1; }
+    .permission { display:flex; gap:11px; align-items:flex-start; font-size:14px; color:#c2becc; margin:22px 0; line-height:1.6; }
+    input[type=checkbox] { accent-color:var(--green); width:19px; height:19px; flex:0 0 19px; margin:2px 0 0; }
+    .submit { width:100%; padding:15px 20px; background:var(--green); border:1px solid var(--green); color:#080a06; font-weight:800; font-size:16px; text-transform:uppercase; letter-spacing:.04em; }
+    .submit:not(:disabled):hover { background:#82ff6a; }
+    .submit:disabled { background:#1d2a1a; border-color:#3a5a33; color:#9bc490; cursor:not-allowed; }
+    .transfer-note { font-size:14px; text-align:center; color:#aca7b6; margin:12px 0 0; }
+    .message { border:1px solid #765a97; background:#38264b; padding:12px 14px; margin-top:15px; font-size:14px; color:#f4e9ff; }
+    .queue { list-style:none; padding:0; margin:14px 0 20px; display:grid; gap:8px; }
+    .queue li { display:block; padding:12px; background:#201b28; border:1px solid #3c3347; }
+    .file-top { display:flex; align-items:center; gap:12px; }
+    .saved-name { display:block; color:#d1b4f4; font-size:14px; overflow-wrap:anywhere; margin:8px 0; }
+    .clip-edit { margin-top:10px; font-size:14px; }
+    .clip-edit summary { cursor:pointer; color:#d2c4e0; padding:4px 0; }
+    .clip-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-top:9px; }
+    .file-state { font-size:14px; color:#bdb0ca; display:flex; justify-content:space-between; gap:10px; margin:6px 0 0; }
+    .progress-panel { border:1px solid #45354f; background:#100c16; margin-top:22px; padding:16px; }
+    .progress-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .progress-heading strong { font-size:16px; }
+    .progress-heading output { font:400 24px/1 Anton,Impact,sans-serif; color:var(--green); }
+    progress { display:block; appearance:none; -webkit-appearance:none; width:100%; height:8px; border:0; background:#342a40; overflow:hidden; }
+    progress::-webkit-progress-bar { background:#342a40; }
+    progress::-webkit-progress-value { background:linear-gradient(90deg,#8a2bff,var(--green)); }
+    progress::-moz-progress-bar { background:linear-gradient(90deg,#8a2bff,var(--green)); }
+    .queue progress { height:5px; }
+    .progress-copy { font-size:14px; color:#bcb0c7; margin:9px 0 0; }
+    button:disabled { cursor:default; }
+    .file-mark { font-size:14px; font-weight:800; color:var(--green); border:1px solid #39ff1433; padding:6px; }
+    .file-info { min-width:0; flex:1; line-height:1.4; }
+    .file-name { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+    .file-size { color:#b3a9c1; font-size:14px; }
+    .remove { width:34px; height:34px; background:transparent; border:0; color:#c4bbd0; font-size:23px; }
+    .details { border-top:1px solid #28242f; padding-top:32px; padding-bottom:46px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:44px; }
+    .detail h3 { margin:0 0 8px; font-size:16px; font-weight:800; }
+    .detail p { margin:0; font-size:15px; color:var(--muted); }
+    @media(max-width:1000px) { .hero { gap:34px; } .wrap { width:calc(100% - 48px); } h1 { font-size:76px; } .upload-card { padding:24px; } .fields { grid-template-columns:1fr; } }
+    @media(max-width:760px) { .process-card { padding:22px 20px; margin-top:24px; } .countdown-digits { gap:7px; } .countdown-unit { padding:11px 3px; } .hero { grid-template-columns:1fr; padding-top:36px; gap:32px; } h1 { font-size:clamp(65px,13vw,96px); } .intro { max-width:100%; margin-bottom:20px; } .mobile-jump { display:block; width:100%; text-align:center; padding:12px 18px; margin-bottom:28px; border:1px solid var(--green); color:var(--green); font-weight:800; } .photo { aspect-ratio:2.1; } .upload-card { margin:0; } .fields { grid-template-columns:1fr 1fr; } .details { gap:28px; grid-template-columns:1fr; } }
+    @media(max-width:430px) { .wrap { width:calc(100% - 36px); } .hero { padding-top:30px; } h1 { font-size:clamp(54px,17.4vw,68px); } .upload-card { padding:22px 18px; } .fields,.clip-fields { grid-template-columns:1fr; } h2 { font-size:32px; } .night-option { padding:10px 8px; gap:6px; } .night-options { gap:8px; } }
+    @media(prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
+  </style>
+  <!-- Reduced motion switch and the site's motion preference (same as the other pages). -->
+  <script src="./xr-transition.js"></script>
+</head>
+<body>
+  <header class="cr-header">
+    <div class="cr-row">
+      <div class="cr-brand-wrap">
+        <span class="cr-cue l" aria-hidden="true" data-back-cue="1"><span class="cr-cue-text" data-text="BACK TO RAVERS HOME">BACK TO RAVERS HOME</span><span class="cr-chev"><span>›</span><span>›</span><span>›</span></span></span>
+        <a class="cr-brand" href="/" aria-label="Back to the Colorado Ravers home page">COLORADO <span>RAVERS</span></a>
+        <span class="cr-cue r" aria-hidden="true" data-back-cue="1"><span class="cr-chev"><span>‹</span><span>‹</span><span>‹</span></span><span class="cr-cue-text" data-text="BACK TO RAVERS HOME">BACK TO RAVERS HOME</span></span>
+      </div>
+    </div>
+    <div class="cr-rainbow" aria-hidden="true"></div>
+  </header>
+  <div class="cr-spacer"></div>
+  <nav class="cr-nav" aria-label="Colorado Ravers" data-xr-avoid>
+    <div class="cr-nav-row">
+      <a class="cr-tab" href="/#galleries"><span class="cr-tab-label">Galleries</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#39FF14,#8A2BFF)"></span></a>
+      <a class="cr-tab" href="/#aftermovies"><span class="cr-tab-label">Aftermovies</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#8A2BFF,#ff2ec4)"></span></a>
+      <a class="cr-tab" href="/#merch"><span class="cr-tab-label">Merch</span><span class="cr-tab-bar" aria-hidden="true" style="background:linear-gradient(90deg,#ff2ec4,#FF7A18)"></span></a>
+      <a class="cr-tab" href="/upload" aria-current="page"><span class="cr-tab-label" style="color:#39FF14">Share your footage</span><span class="cr-tab-bar" aria-hidden="true" style="background:#39FF14"></span></a>
+    </div>
+  </nav>
+
+  <main>
+    <section class="wrap process-card" id="process-card" aria-labelledby="process-headline">
+      <div class="process-top"><div class="eyebrow purple">Community aftermovie · Project status</div><span class="process-phase" id="process-phase">Before the show</span></div>
+      <h2 id="process-headline" aria-live="polite">The countdown is on.</h2>
+      <p class="process-copy" id="process-copy">Decadence starts soon. Bring your favorite moments back to the community.</p>
+      <div class="countdown-area" id="countdown-area">
+        <p class="countdown-label" id="countdown-label">Night 1 starts in</p>
+        <div class="countdown-digits" aria-label="Countdown to the next project milestone">
+          <div class="countdown-unit"><strong id="count-days">00</strong><span>Days</span></div>
+          <div class="countdown-unit"><strong id="count-hours">00</strong><span>Hours</span></div>
+          <div class="countdown-unit"><strong id="count-minutes">00</strong><span>Minutes</span></div>
+          <div class="countdown-unit"><strong id="count-seconds">00</strong><span>Seconds</span></div>
+        </div>
+      </div>
+      <p class="process-schedule" id="process-schedule">All project milestones follow Denver time.</p>
+      <!-- Shared project notes from Ryan: connected with the uploader (owner-only editor). Hidden while empty. -->
+      <div class="project-note" id="project-note-wrap" hidden><strong>Project notes</strong><p id="project-note"></p></div>
+      <!-- Only in edit mode (data-xr-ph): see how the page looks at each stage. -->
+      <div class="owner-preview" data-xr-ph>
+        <label class="field">Preview a stage <span class="optional">(edit mode only)</span><select id="preview-stage">
+          <option value="live">Use the current date and time</option><option value="before-night1">Before Night 1</option><option value="night1">Night 1 · It's party time!</option><option value="between-nights">Day 2 coming up!</option><option value="night2">Night 2 · It's party time!</option><option value="collecting">Week 1 · Accepting footage</option><option value="editing">Week 2 · Editing has begun</option><option value="late">Weeks 3–4 · Late footage</option><option value="gallery-only">Aftermovie closed · Gallery photos</option>
+        </select></label>
+      </div>
+    </section>
+    <div class="wrap hero">
+      <section class="story" aria-labelledby="hero-title">
+        <div class="eyebrow purple">Decadence · Community aftermovie</div>
+        <h1 id="hero-title">Your night.<br>Our <span>aftermovie.</span></h1>
+        <p class="intro">The drops. The countdown. Your favorite people. Share your Decadence photos and videos, and help Colorado Ravers tell the story from the crowd.</p>
+        <a class="mobile-jump" id="mobile-jump" href="upload#upload-title">Share your footage</a>
+        <figure class="photo"><img src="assets/decadence/01.jpg" alt="Decadence stage lights and visuals above a crowd of festivalgoers"><figcaption>From the crowd. <span>For the community.</span></figcaption></figure>
+      </section>
+      <section class="upload-card" id="upload-card" aria-labelledby="upload-title">
+        <div class="card-top"><div class="eyebrow">Colorado Ravers</div><span class="tag">Footage drop</span></div>
+        <h2 id="upload-title">Share your moments</h2>
+        <p class="card-copy">Welcome to the City of Dreams. Share your footage and help tell our community's story.</p>
+        <p class="opening-soon" id="opening-soon"><strong>Uploads open soon.</strong> The uploader is being connected. Check back closer to the show; this page and its address stay the same.</p>
+        <form id="upload-form" novalidate>
+          <fieldset class="form-fields" id="upload-fields">
+            <div class="fields">
+              <label class="field">Your first name / rave name <span class="required">*</span><input id="credit" type="text" placeholder="e.g. Ryan (xRobot)" maxlength="120" autocomplete="nickname" required><span class="field-help">How should we credit your featured footage?</span></label>
+              <label class="field">Who was performing? <span class="optional">(optional)</span><input id="artist" type="text" placeholder="Artist or set name" maxlength="120"><span class="field-help">Not sure? Leave this blank.</span></label>
+            </div>
+            <fieldset class="night-group"><legend>Which night was this captured? <span class="required">*</span></legend><div class="night-options">
+              <label class="night-option"><input type="radio" name="night" value="day1" required><span>Night 1 · 12/30</span></label>
+              <label class="night-option"><input type="radio" name="night" value="day2" required><span>Night 2 · 12/31</span></label>
+            </div></fieldset>
+            <input id="files" type="file" accept="image/*,video/*" multiple hidden aria-label="Choose photos and videos">
+            <button class="drop" id="drop" type="button" aria-describedby="file-help">
+              <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="7" width="26" height="22" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M11 7V3h10v4M3 14h26M13 20h6M16 17v6" stroke="currentColor" stroke-width="1.7"/></svg>
+              <strong id="picker-title">Choose photos &amp; videos</strong><small>or drop your files here</small>
+            </button>
+            <span class="picker-hint" id="file-help"><b>Videos preferred. Photos welcome.</b> Up to 10 files, 10 GB each. Choose originals from your camera roll.</span>
+            <p class="gallery-policy" id="gallery-policy" hidden>Aftermovie submissions are closed. You can still send photos for the event gallery with gallery permission checked.</p>
+            <ul class="queue" id="queue" aria-label="Selected files" hidden></ul>
+            <div class="filename-preview"><strong id="filename-label">Example filename</strong><code id="filename-example">xRobot_day1_Subtronics_001.mov</code><p>The uploaded copy gets this name. Your original stays unchanged.</p></div>
+            <label class="permission"><input id="permission" type="checkbox"><span id="permission-copy">These are my photos or videos, and Colorado Ravers may include them in the community aftermovie.</span></label>
+            <label class="permission gallery-consent"><input id="gallery-permission" type="checkbox" name="galleryConsent"><span>I'd like my photos included in the Colorado Ravers event gallery.<span class="required" id="gallery-required" hidden> *</span><small id="gallery-consent-help">Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.</small></span></label>
+          </fieldset>
+          <button class="submit" id="submit" type="submit">Upload files</button>
+          <p class="transfer-note" id="transfer-note">Stay on this page until your uploads finish.</p>
+          <p class="message" id="message" role="status" aria-live="polite" hidden></p>
+          <section class="progress-panel" id="progress-panel" aria-labelledby="progress-title">
+            <div class="progress-heading"><strong id="progress-title">Upload status</strong><output id="overall-percent" aria-label="Overall upload percentage">0%</output></div>
+            <progress id="overall-progress" max="100" value="0" aria-label="Overall upload progress"></progress>
+            <p class="progress-copy" id="transfer-status" aria-live="polite">Choose your files to build your upload queue.</p>
+            <p class="progress-copy" id="transfer-bytes">0 B of 0 B</p>
+          </section>
+        </form>
+      </section>
+    </div>
+    <section class="wrap details" aria-label="Before you upload">
+      <div class="detail"><h3>Videos preferred. Photos welcome.</h3><p>Send original files from your camera roll. Both vertical and horizontal footage are welcome. Original audio isn't essential; music may be added during editing.</p></div>
+      <div class="detail"><h3>Your footage. Your credit.</h3><p>All featured footage will be credited using the name you provide. Tell us who was performing if you know, and choose the night it was captured.</p></div>
+      <div class="detail"><h3>Be part of the story.</h3><p>We can't promise every clip will make the final edit, but we'll include as much of the magic as possible. Thank you for helping us capture the weekend.</p></div>
+    </section>
+  </main>
+  <footer class="cr-footer">
+    <div class="cr-footer-copy"><span data-xr-admin>©</span> 2026 COLORADO RAVERS<span data-xr-updated></span></div>
+    <a class="cr-footer-link" href="https://xrobot.media/">SITE BY xROBOT MEDIA ↗</a>
+  </footer>
+
+<script>
+// Official Decadence Colorado 2026 event hours: 6 p.m.–2 a.m., America/Denver.
+// All boundaries are explicit instants. Week windows begin after the final night.
+const PROJECT_SCHEDULE = Object.freeze({
+  timeZone:'America/Denver',
+  night1Start:Date.parse('2026-12-30T18:00:00-07:00'),
+  night1End:Date.parse('2026-12-31T02:00:00-07:00'),
+  night2Start:Date.parse('2026-12-31T18:00:00-07:00'),
+  night2End:Date.parse('2027-01-01T02:00:00-07:00'),
+  editingStarts:Date.parse('2027-01-08T02:00:00-07:00'),
+  lateWindowStarts:Date.parse('2027-01-15T02:00:00-07:00'),
+  aftermovieCloses:Date.parse('2027-01-29T02:00:00-07:00')
+});
+
+function projectStageAt(now, schedule = PROJECT_SCHEDULE) {
+  if (!Number.isFinite(now)) throw new TypeError('A valid timestamp is required.');
+  if (now < schedule.night1Start) return {
+    id:'before-night1',label:'Before the show',headline:'The countdown is on.',
+    copy:'Decadence is almost here. Get ready to capture the moments that make our community.',
+    countdownLabel:'Night 1 starts in',target:schedule.night1Start,targetLabel:'Night 1 starts',galleryOnly:false,party:false
+  };
+  if (now < schedule.night1End) return {
+    id:'night1',label:'Night 1 is live',headline:"It's party time!",
+    copy:'Night 1 is here. Enjoy the music, look out for each other, and bring your favorite moments back to Colorado Ravers.',
+    target:null,targetLabel:'Night 1 ends',milestone:schedule.night1End,galleryOnly:false,party:true
+  };
+  if (now < schedule.night2Start) return {
+    id:'between-nights',label:'Between the nights',headline:'Day 2 coming up!',
+    copy:'Night 1 was just the beginning. Rest up, save your clips, and get ready to do it all again.',
+    countdownLabel:'Night 2 starts in',target:schedule.night2Start,targetLabel:'Night 2 starts',galleryOnly:false,party:false
+  };
+  if (now < schedule.night2End) return {
+    id:'night2',label:'Night 2 is live',headline:"It's party time!",
+    copy:'Night 2 is here. Celebrate the countdown and capture the moments you want the community to remember.',
+    target:null,targetLabel:'Night 2 ends',milestone:schedule.night2End,galleryOnly:false,party:true
+  };
+  if (now < schedule.editingStarts) return {
+    id:'collecting',label:'Week 1 · Gathering footage',headline:'Now accepting footage!',
+    copy:'Send us your favorite clips from both nights. This first week is dedicated to gathering footage before editing begins.',
+    countdownLabel:'Editing begins in',target:schedule.editingStarts,targetLabel:'Editing begins',galleryOnly:false,party:false
+  };
+  if (now < schedule.lateWindowStarts) return {
+    id:'editing',label:'Week 2 · In the edit',headline:'Still accepting footage. Editing has begun.',
+    copy:'The community aftermovie is taking shape. You can still send your photos and videos while the edit is underway.',
+    countdownLabel:'Late submission window begins in',target:schedule.lateWindowStarts,targetLabel:'Late window begins',galleryOnly:false,party:false
+  };
+  if (now < schedule.aftermovieCloses) return {
+    id:'late',label:'Weeks 3–4 · Late submissions',headline:'Late footage is still welcome.',
+    copy:'Editing is underway. Footage can still be submitted, but inclusion in the aftermovie cannot be confirmed.',
+    countdownLabel:'Aftermovie submissions close in',target:schedule.aftermovieCloses,targetLabel:'Aftermovie submissions close',galleryOnly:false,party:false
+  };
+  return {
+    id:'gallery-only',label:'Gallery photos welcome',headline:'Aftermovie submissions are closed.',
+    copy:'Photo submissions are still welcome for hosting in the Colorado Ravers event gallery. Thank you for being part of the Colorado Ravers community. Aftermovie coming soon!',
+    target:null,targetLabel:'Aftermovie submissions closed',milestone:schedule.aftermovieCloses,galleryOnly:true,party:false
+  };
+}
+
+function countdownParts(target, now) {
+  let seconds = Math.max(0, Math.ceil((target - now) / 1000));
+  const days = Math.floor(seconds / 86400); seconds %= 86400;
+  const hours = Math.floor(seconds / 3600); seconds %= 3600;
+  const minutes = Math.floor(seconds / 60); seconds %= 60;
+  return {days,hours,minutes,seconds};
+}
+
+function isPhotoFile(file) {
+  const mime = String(file.type || '').toLowerCase();
+  if (mime.startsWith('image/')) return true;
+  if (mime && mime !== 'application/octet-stream') return false;
+  return /\.(heic|heif|jpg|jpeg|png|webp|gif|avif|tif|tiff|dng)$/i.test(file.name);
+}
+
+let projectPreviewEpoch = null;
+let projectPreviewStarted = null;
+let previousProjectPhase = null;
+
+function projectNow() {
+  return projectPreviewEpoch === null ? Date.now() : projectPreviewEpoch + Date.now() - projectPreviewStarted;
+}
+
+function setProjectText(id, text) {
+  const element = document.getElementById(id);
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function denverDate(timestamp) {
+  return new Intl.DateTimeFormat('en-US',{
+    timeZone:PROJECT_SCHEDULE.timeZone,month:'short',day:'numeric',year:'numeric',
+    hour:'numeric',minute:'2-digit',timeZoneName:'short'
+  }).format(timestamp);
+}
+
+function updateProjectStatus() {
+  const now = projectNow();
+  const stage = projectStageAt(now);
+  const card = document.getElementById('process-card');
+  card.dataset.phase = stage.id;
+  card.dataset.party = String(stage.party);
+  setProjectText('process-phase',stage.label);
+  setProjectText('process-headline',stage.headline);
+  setProjectText('process-copy',stage.copy);
+  document.getElementById('countdown-area').hidden = stage.target === null;
+  if (stage.target !== null) {
+    setProjectText('countdown-label',stage.countdownLabel);
+    const parts = countdownParts(stage.target,now);
+    for (const name of ['days','hours','minutes','seconds']) setProjectText('count-' + name,String(parts[name]).padStart(2,'0'));
+  }
+  const clockMode = projectPreviewEpoch === null ? 'Denver time' : 'Preview time (edit mode)';
+  setProjectText('process-schedule',`${clockMode} · ${stage.targetLabel}: ${denverDate(stage.target ?? stage.milestone)}`);
+  if (previousProjectPhase !== stage.id) {
+    previousProjectPhase = stage.id;
+    setGalleryOnlyPolicy(stage.galleryOnly);
+  }
+}
+
+function initializeProjectStatus() {
+  // Edit mode only: preview how the page reads at each stage. Visitors always get the real time.
+  document.getElementById('preview-stage').addEventListener('change',event => {
+    const day = 86400_000;
+    const samples = {
+      'before-night1':PROJECT_SCHEDULE.night1Start - 2 * day,
+      'night1':PROJECT_SCHEDULE.night1Start + 3600_000,
+      'between-nights':PROJECT_SCHEDULE.night1End + 3600_000,
+      'night2':PROJECT_SCHEDULE.night2Start + 3600_000,
+      'collecting':PROJECT_SCHEDULE.night2End + day,
+      'editing':PROJECT_SCHEDULE.editingStarts + day,
+      'late':PROJECT_SCHEDULE.lateWindowStarts + day,
+      'gallery-only':PROJECT_SCHEDULE.aftermovieCloses + day
+    };
+    projectPreviewEpoch = Object.hasOwn(samples,event.target.value) ? samples[event.target.value] : null;
+    projectPreviewStarted = Date.now();
+    updateProjectStatus();
+  });
+  updateProjectStatus();
+  setInterval(updateProjectStatus,1000);
+  document.addEventListener('visibilitychange',() => { if (!document.hidden) updateProjectStatus(); });
+}
+</script>
+<script>
+// The uploader. Files go to Ryan's private Google Drive through the site's own server connection,
+// so contributors never sign in to Google. Until that connection is live, UPLOADS_OPEN stays false:
+// the form is shown but switched off, with an "Uploads open soon" note. Nothing is sent anywhere.
+const UPLOADS_OPEN = false;
+
+function safeSegment(value, fallback, limit = 48) {
+  const clean = String(value || '').normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, limit).replace(/-$/, '');
+  return clean || fallback;
+}
+
+function filenameFor(entry, metadata) {
+  const originalExtension = entry.file.name.match(/\.([a-zA-Z0-9]{1,10})$/)?.[1].toLowerCase();
+  const mimeExtensions = { 'image/jpeg':'jpg', 'image/png':'png', 'image/heic':'heic', 'image/heif':'heif', 'image/webp':'webp', 'video/mp4':'mp4', 'video/quicktime':'mov', 'video/webm':'webm' };
+  const extension = originalExtension || mimeExtensions[entry.file.type] || 'bin';
+  const night = entry.nightOverride || metadata.night || 'day1';
+  const artist = entry.artistOverride || metadata.artist;
+  return `${safeSegment(metadata.credit, 'RaverName')}_${night}_${safeSegment(artist, 'UnknownArtist', 64)}_${String(entry.sequence).padStart(3, '0')}.${extension}`;
+}
+
+function aggregateProgress(entries) {
+  const total = entries.reduce((sum, entry) => sum + entry.file.size, 0);
+  const sent = entries.reduce((sum, entry) => sum + Math.max(0, Math.min(entry.file.size, entry.sent || 0)), 0);
+  return { total, sent, percent:total ? Math.min(100, Math.floor(sent / total * 100)) : 0 };
+}
+
+const picker = document.querySelector('#files');
+const drop = document.querySelector('#drop');
+const list = document.querySelector('#queue');
+const form = document.querySelector('#upload-form');
+const credit = document.querySelector('#credit');
+const artist = document.querySelector('#artist');
+const message = document.querySelector('#message');
+const overall = document.querySelector('#overall-progress');
+const percent = document.querySelector('#overall-percent');
+const status = document.querySelector('#transfer-status');
+const byteStatus = document.querySelector('#transfer-bytes');
+const submitButton = document.querySelector('#submit');
+const MAX_FILES = 10;
+const MAX_BYTES = 10_000_000_000;
+let selected = [];
+let nextSequence = 1;
+let galleryOnlyMode = false;
+
+function submitLabel() {
+  if (!UPLOADS_OPEN) return 'Uploads open soon';
+  return galleryOnlyMode ? 'Submit gallery photos' : 'Upload files';
+}
+
+function setGalleryOnlyPolicy(enabled) {
+  const changed = galleryOnlyMode !== enabled;
+  galleryOnlyMode = enabled;
+  picker.accept = enabled ? 'image/*' : 'image/*,video/*';
+  document.querySelector('#gallery-permission').required = enabled;
+  document.querySelector('#gallery-required').hidden = !enabled;
+  document.querySelector('#gallery-policy').hidden = !enabled;
+  document.querySelector('#picker-title').textContent = enabled ? 'Choose photos for the gallery' : 'Choose photos & videos';
+  document.querySelector('#permission-copy').textContent = enabled ? 'These are my photos, and I have permission to share them.' : 'These are my photos or videos, and Colorado Ravers may include them in the community aftermovie.';
+  document.querySelector('#gallery-consent-help').textContent = enabled ? 'Required for gallery photo submissions now that the aftermovie window is closed.' : 'Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.';
+  document.querySelector('#file-help').textContent = enabled ? 'Gallery photos only. Up to 10 files, 10 GB each. Choose original photos from your camera roll.' : 'Videos preferred. Photos welcome. Up to 10 files, 10 GB each. Choose originals from your camera roll.';
+  submitButton.textContent = submitLabel();
+  if (changed) {
+    render();
+    if (enabled && selected.some(entry => !isPhotoFile(entry.file))) announce('Aftermovie submissions are closed. Remove videos from the queue to submit gallery photos.');
+  }
+}
+
+function bytes(value) {
+  if (value >= 1_000_000_000) return (value / 1_000_000_000).toFixed(2) + ' GB';
+  if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + ' MB';
+  if (value >= 1000) return (value / 1000).toFixed(0) + ' KB';
+  return Math.floor(value) + ' B';
+}
+
+function metadata() {
+  return { credit:credit.value.trim(), artist:artist.value.trim(), night:form.querySelector('input[name=night]:checked')?.value || '', galleryConsent:document.querySelector('#gallery-permission').checked, aftermovieEligible:!galleryOnlyMode, submissionPurpose:galleryOnlyMode ? 'gallery-only' : 'aftermovie' };
+}
+
+function announce(text) { message.textContent = text; message.hidden = false; }
+
+function updateNames() {
+  const meta = metadata();
+  for (const entry of selected) {
+    const row = list.querySelector(`[data-entry="${entry.sequence}"]`);
+    if (row) row.querySelector('.saved-name').textContent = 'Save as: ' + filenameFor(entry, meta);
+  }
+  document.querySelector('#filename-label').textContent = selected.length ? 'First file will be saved as' : 'Example filename';
+  document.querySelector('#filename-example').textContent = selected.length ? filenameFor(selected[0], meta) : filenameFor(
+    { file:{name:galleryOnlyMode ? 'example.jpg' : 'example.mov'}, sequence:1 },
+    { credit:meta.credit || 'xRobot', night:meta.night || 'day1', artist:meta.artist || 'Subtronics' }
+  );
+}
+
+function updateProgress(entries, label) {
+  const result = aggregateProgress(entries);
+  overall.value = result.percent;
+  percent.textContent = result.percent + '%';
+  byteStatus.textContent = bytes(result.sent) + ' of ' + bytes(result.total);
+  if (label) status.textContent = label;
+  for (const entry of selected) {
+    const row = list.querySelector(`[data-entry="${entry.sequence}"]`);
+    if (!row) continue;
+    const value = entry.file.size ? Math.floor((entry.sent || 0) / entry.file.size * 100) : 0;
+    row.querySelector('progress').value = value;
+    row.querySelector('.clip-percent').textContent = value + '%';
+    row.querySelector('.clip-state').textContent = galleryOnlyMode && !isPhotoFile(entry.file) ? 'Remove video: aftermovie submissions closed' : value === 100 ? 'Uploaded' : value > 0 ? 'Uploading' : 'Ready';
+  }
+}
+
+function resetProgress() {
+  selected.forEach(entry => entry.sent = 0);
+  updateProgress(selected, selected.length ? `${selected.length} file${selected.length === 1 ? '' : 's'} ready.` : 'Choose your files to build your upload queue.');
+}
+
+function render() {
+  list.replaceChildren();
+  list.hidden = !selected.length;
+  selected.forEach(entry => {
+    const row = document.createElement('li');
+    row.dataset.entry = entry.sequence;
+    const top = document.createElement('div'); top.className = 'file-top';
+    const mark = document.createElement('span'); mark.className = 'file-mark'; mark.textContent = entry.file.type.startsWith('video/') || /\.(mov|mp4|m4v|webm|avi|mkv)$/i.test(entry.file.name) ? 'VID' : 'IMG';
+    const info = document.createElement('span'); info.className = 'file-info';
+    const name = document.createElement('span'); name.className = 'file-name'; name.textContent = entry.file.name;
+    const size = document.createElement('span'); size.className = 'file-size'; size.textContent = bytes(entry.file.size);
+    info.append(name, size);
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove'; remove.textContent = '×'; remove.setAttribute('aria-label', 'Remove ' + entry.file.name);
+    remove.addEventListener('click', () => { selected = selected.filter(other => other !== entry); render(); resetProgress(); });
+    top.append(mark, info, remove);
+    const savedName = document.createElement('span'); savedName.className = 'saved-name';
+    const bar = document.createElement('progress'); bar.max = 100; bar.value = 0; bar.setAttribute('aria-label', 'Upload progress for ' + entry.file.name);
+    const progressState = document.createElement('div'); progressState.className = 'file-state';
+    const state = document.createElement('span'); state.className = 'clip-state'; state.textContent = 'Ready';
+    const value = document.createElement('span'); value.className = 'clip-percent'; value.textContent = '0%';
+    progressState.append(state, value);
+    const details = document.createElement('details'); details.className = 'clip-edit';
+    const summary = document.createElement('summary'); summary.textContent = 'Different night or artist for this clip?';
+    const fields = document.createElement('div'); fields.className = 'clip-fields';
+    const nightLabel = document.createElement('label'); nightLabel.className = 'field'; nightLabel.textContent = 'Night for this clip';
+    const nightSelect = document.createElement('select'); nightSelect.setAttribute('aria-label', 'Night for ' + entry.file.name);
+    for (const [value, text] of [['','Use selected night'],['day1','Night 1 · 12/30'],['day2','Night 2 · 12/31']]) {
+      const option = document.createElement('option'); option.value = value; option.textContent = text; nightSelect.append(option);
+    }
+    nightSelect.value = entry.nightOverride;
+    nightSelect.addEventListener('change', () => { entry.nightOverride = nightSelect.value; updateNames(); });
+    nightLabel.append(nightSelect);
+    const artistLabel = document.createElement('label'); artistLabel.className = 'field'; artistLabel.textContent = 'Artist for this clip';
+    const artistInput = document.createElement('input'); artistInput.type = 'text'; artistInput.maxLength = 120; artistInput.placeholder = 'Use artist above'; artistInput.value = entry.artistOverride; artistInput.setAttribute('aria-label', 'Artist for ' + entry.file.name);
+    artistInput.addEventListener('input', () => { entry.artistOverride = artistInput.value.trim(); updateNames(); });
+    artistLabel.append(artistInput); fields.append(nightLabel, artistLabel); details.append(summary, fields);
+    row.append(top, savedName, bar, progressState, details); list.append(row);
+  });
+  updateNames();
+  updateProgress(selected);
+}
+
+function addFiles(files) {
+  if (!UPLOADS_OPEN) return;
+  const errors = [];
+  for (const file of files) {
+    if (galleryOnlyMode && !isPhotoFile(file)) { errors.push('Aftermovie submissions are closed. Only gallery photos can be selected now.'); continue; }
+    if (!/^(image|video)\//.test(file.type) && !/\.(mp4|mov|m4v|webm|mkv|avi|heic|heif|jpg|jpeg|png|webp)$/i.test(file.name)) { errors.push('Only photos and videos can be selected.'); continue; }
+    if (!file.size || file.size > MAX_BYTES) { errors.push('Each file must contain data and be no larger than 10 GB.'); continue; }
+    if (selected.some(entry => entry.file.name === file.name && entry.file.size === file.size && entry.file.lastModified === file.lastModified)) continue;
+    if (selected.length >= MAX_FILES) { errors.push('Choose up to 10 files per batch.'); break; }
+    selected.push({ file, sequence:nextSequence++, nightOverride:'', artistOverride:'', sent:0 });
+  }
+  message.hidden = true;
+  render(); resetProgress();
+  if (errors.length) announce([...new Set(errors)].join(' '));
+}
+
+// Switch the form on or off to match UPLOADS_OPEN.
+function applyOpenState() {
+  document.querySelector('#upload-fields').disabled = !UPLOADS_OPEN;
+  document.querySelector('#opening-soon').hidden = UPLOADS_OPEN;
+  document.querySelector('#transfer-note').hidden = !UPLOADS_OPEN;
+  document.querySelector('#progress-panel').hidden = !UPLOADS_OPEN;
+  submitButton.disabled = !UPLOADS_OPEN;
+  submitButton.textContent = submitLabel();
+}
+
+drop.addEventListener('click', () => { if (UPLOADS_OPEN) picker.click(); });
+picker.addEventListener('change', () => { addFiles(picker.files); picker.value = ''; });
+for (const event of ['dragenter','dragover']) drop.addEventListener(event, e => { e.preventDefault(); if (UPLOADS_OPEN) drop.classList.add('dragging'); });
+for (const event of ['dragleave','drop']) drop.addEventListener(event, e => { e.preventDefault(); drop.classList.remove('dragging'); });
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+credit.addEventListener('input', () => { credit.setCustomValidity(''); updateNames(); });
+artist.addEventListener('input', updateNames);
+form.querySelectorAll('input[name=night]').forEach(control => control.addEventListener('change', updateNames));
+// "Share your footage" (phones): scroll to the form without leaving the page.
+document.querySelector('#mobile-jump').addEventListener('click', e => {
+  e.preventDefault();
+  document.querySelector('#upload-card').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!UPLOADS_OPEN) { announce('Uploads open soon. Check back closer to the show.'); return; }
+  if (!credit.value.trim()) { credit.setCustomValidity('Enter the name you want credited.'); credit.reportValidity(); return; }
+  if (!form.reportValidity()) return;
+  if (!selected.length) { announce('Choose at least one photo or video first.'); drop.focus(); return; }
+  if (!document.querySelector('#permission').checked) { announce(galleryOnlyMode ? 'Please confirm these are your photos and you have permission to share them.' : 'Please confirm permission to include your footage before uploading.'); document.querySelector('#permission').focus(); return; }
+  if (galleryOnlyMode && !document.querySelector('#gallery-permission').checked) { announce('Please check gallery permission to submit photos after the aftermovie window closes.'); document.querySelector('#gallery-permission').focus(); return; }
+  // The real transfer (resumable uploads into Google Drive, per-file progress) plugs in here.
+});
+applyOpenState();
+updateNames();
+resetProgress();
+initializeProjectStatus();
+</script>
+<script src="./xr-edit.js"></script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Festival Gallery · Colorado Ravers</title>
+<meta name="description" content="Festival photo galleries from Colorado's rave community.">
+<meta property="og:title" content="Festival Galleries · Colorado Ravers">
+<meta property="og:description" content="Festival photo galleries from Colorado's rave community.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://coloradoravers.xrobot.media/assets/ravers-square.png">
+<!-- One page for every gallery: coloradoravers.xrobot.media/galleries/<event id> (netlify.toml), or
+     ?e=<event id> when opened by file name. Served below /galleries/, so links resolve from the site root. -->
+<base href="/">
+<script src="./data/photography.js"></script>
+<script src="./data/ravers.js"></script>
+<script src="./xr-ravers.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #0a0a0c; }
+    a { color: #39FF14; }
+    a:hover { color: #A66BFF; }
+    @media (max-width: 680px) { [data-back-cue] { display: none; } }
+    @keyframes titleGlow {
+      0%, 100% { text-shadow: 0 0 10px rgba(57,255,20,0.35), 0 0 30px rgba(138,43,255,0.30); }
+      50% { text-shadow: 0 0 16px rgba(57,255,20,0.5), 0 0 48px rgba(138,43,255,0.42); }
+    }
+    @keyframes titleGlitch {
+      0%, 89%, 100% { opacity:0; transform:translate(0,0); }
+      90% { opacity:0.85; transform:translate(-3px,1px); } 91.5% { opacity:0.85; transform:translate(3px,-1px); }
+      93% { opacity:0; transform:translate(0,0); } 94.5% { opacity:0.7; transform:translate(-2px,1px); } 96% { opacity:0; transform:translate(0,0); }
+    }
+    @keyframes backChevFade { 0%, 4% { opacity:0; } 9%, 45% { opacity:1; } 49%, 100% { opacity:0; } }
+    @keyframes backLabel { 0%, 8% { opacity:0; } 11%, 45% { opacity:1; } 49%, 100% { opacity:0; } }
+    @keyframes backLabelGlitch {
+      0%, 10%, 12%, 14%, 16%, 18%, 100% { opacity:0; transform:translate(0,0); }
+      11% { opacity:1; transform:translate(-4px,1px); } 13% { opacity:1; transform:translate(4px,-1px); }
+      15% { opacity:1; transform:translate(-3px,1px); } 17% { opacity:1; transform:translate(3px,-1px); }
+    }
+  </style>
+  <script src="./xr-transition.js"></script>
+  <script src="./xr-notify.js"></script>
+  <script src="./xr-edit.js"></script>
+</helmet>
+
+<div style="background:#0a0a0c; color:#f2f2f0; font-family:'Inter',sans-serif; min-height:100vh;">
+
+  <header style="position:fixed; top:0; left:0; right:0; z-index:60; height:76px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; padding:0 clamp(20px,4vw,48px); background:#0a0a0c;">
+    <div style="display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
+      <div style="position:relative; display:inline-flex; align-items:center;">
+        <span aria-hidden="true" data-back-cue="1" style="position:absolute; right:100%; margin-right:14px; display:flex; align-items:center; gap:8px; white-space:nowrap; font-family:'Anton',sans-serif; font-size:clamp(11px,1.3vw,14px); letter-spacing:0.12em; color:#39FF14; pointer-events:none;"><span data-text="BACK TO RAVERS HOME" style="position:relative; opacity:0; animation:backLabel 15s linear infinite;" style-before="content:attr(data-text); position:absolute; left:0; top:0; color:#6fe8ff; clip-path:inset(0 0 55% 0); opacity:0; animation:backLabelGlitch 15s steps(1) infinite;" style-after="content:attr(data-text); position:absolute; left:0; top:0; color:#fff; clip-path:inset(55% 0 0 0); opacity:0; animation:backLabelGlitch 15s steps(1) infinite; animation-delay:0.1s;">BACK TO RAVERS HOME</span><span style="display:inline-flex; gap:2px;"><span style="color:#39FF14; animation:backChevFade 15s linear infinite;">›</span><span style="color:#39FF14; animation:backChevFade 15s linear infinite; animation-delay:0.35s;">›</span><span style="color:#39FF14; animation:backChevFade 15s linear infinite; animation-delay:0.7s;">›</span></span></span>
+        <a href="/" aria-label="Back to the Colorado Ravers home page" style="font-family:'Anton',sans-serif; font-size:clamp(18px,2.4vw,24px); line-height:1; letter-spacing:0.04em; color:#fff; text-decoration:none;">COLORADO <span style="color:#39FF14;">RAVERS</span></a>
+        <span aria-hidden="true" data-back-cue="1" style="position:absolute; left:100%; margin-left:14px; display:flex; align-items:center; gap:8px; white-space:nowrap; font-family:'Anton',sans-serif; font-size:clamp(11px,1.3vw,14px); letter-spacing:0.12em; color:#39FF14; pointer-events:none;"><span style="display:inline-flex; gap:2px;"><span style="color:#39FF14; animation:backChevFade 15s linear infinite;">‹</span><span style="color:#39FF14; animation:backChevFade 15s linear infinite; animation-delay:0.35s;">‹</span><span style="color:#39FF14; animation:backChevFade 15s linear infinite; animation-delay:0.7s;">‹</span></span><span data-text="BACK TO RAVERS HOME" style="position:relative; opacity:0; animation:backLabel 15s linear infinite;" style-before="content:attr(data-text); position:absolute; left:0; top:0; color:#6fe8ff; clip-path:inset(0 0 55% 0); opacity:0; animation:backLabelGlitch 15s steps(1) infinite;" style-after="content:attr(data-text); position:absolute; left:0; top:0; color:#fff; clip-path:inset(55% 0 0 0); opacity:0; animation:backLabelGlitch 15s steps(1) infinite; animation-delay:0.1s;">BACK TO RAVERS HOME</span></span>
+      </div>
+    </div>
+    <div aria-hidden="true" style="height:4px; flex-shrink:0; background:linear-gradient(90deg,#ff2ec4,#2b46ff,#39FF14,#8A2BFF,#a51cff,#FF7A18,#ff1436,#8A94A6,#1F3A93,#fff200);"></div>
+  </header>
+  <div style="height:76px;"></div>
+  <nav aria-label="Colorado Ravers" data-xr-avoid style="position:sticky; top:76px; z-index:50; background:rgba(10,10,12,0.28); backdrop-filter:blur(8px); border-top:1px solid rgba(0,0,0,0.7); border-bottom:1px solid rgba(0,0,0,0.7);">
+    <div style="max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,64px); display:flex; align-items:center; gap:clamp(14px,2.4vw,28px); overflow-x:auto; scrollbar-width:none;">
+      <a href="/#galleries" aria-current="page" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
+        <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#fff;">Galleries</span>
+        <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#39FF14,#8A2BFF); opacity:1;"></span>
+      </a>
+      <a href="/#aftermovies" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
+        <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Aftermovies</span>
+        <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#8A2BFF,#ff2ec4); opacity:0.3;"></span>
+      </a>
+      <a href="/#merch" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
+        <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Merch</span>
+        <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#ff2ec4,#FF7A18); opacity:0.3;"></span>
+      </a>
+      <a href="/upload" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
+        <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#39FF14;" style-hover="color:#fff;">Share your footage</span>
+        <span aria-hidden="true" style="height:3px; background:#39FF14; opacity:0.6;"></span>
+      </a>
+    </div>
+  </nav>
+
+  <sc-if value="{{ found }}" hint-placeholder-val="{{ true }}">
+  <section style="max-width:1200px; margin:0 auto; padding:clamp(48px,7vw,80px) clamp(20px,6vw,64px) clamp(28px,4vw,40px);">
+    <div style="font-size:12px; font-weight:700; letter-spacing:0.14em; color:#39FF14; margin-bottom:14px;">FESTIVAL GALLERY</div>
+    <h1 data-text="{{ name }}" style="position:relative; font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(34px,6vw,64px); line-height:0.95; text-transform:uppercase; color:#fff; margin:0 0 14px; animation:titleGlow 5.5s ease-in-out infinite;" style-before="content:attr(data-text); position:absolute; left:0; top:0; width:100%; color:#39FF14; clip-path:inset(0 0 56% 0); opacity:0; text-shadow:none; pointer-events:none; animation:titleGlitch 7s steps(1) infinite;" style-after="content:attr(data-text); position:absolute; left:0; top:0; width:100%; color:#8A2BFF; clip-path:inset(56% 0 0 0); opacity:0; text-shadow:none; pointer-events:none; animation:titleGlitch 7s steps(1) infinite; animation-delay:0.14s;">{{ name }}</h1>
+    <div style="font-size:13px; font-weight:700; letter-spacing:0.06em; color:#c4a0ff; margin-bottom:18px;">{{ metaLine }}</div>
+    <sc-if value="{{ hasBlurb }}" hint-placeholder-val="{{ true }}">
+      <p style="max-width:680px; font-size:15px; line-height:1.75; color:#c7c7c4; margin:0 0 12px;">{{ blurb }}</p>
+    </sc-if>
+    <sc-for list="{{ about }}" as="a" hint-placeholder-count="0">
+      <p style="max-width:680px; font-size:14px; line-height:1.7; color:#a9a9a6; margin:0 0 10px;">{{ a.text }}</p>
+    </sc-for>
+    <div style="margin-top:22px;">
+      <sc-if value="{{ isUpcoming }}" hint-placeholder-val="{{ false }}">
+        <a href="/upload" style="text-decoration:none; padding:13px 24px; background:#39FF14; color:#0a0a0c; font-weight:800; font-size:13px; letter-spacing:0.05em; display:inline-block;" style-hover="background:#fff;">SHARE YOUR FOOTAGE →</a>
+      </sc-if>
+      <sc-if value="{{ isPast }}" hint-placeholder-val="{{ true }}">
+        <a href="https://www.facebook.com/groups/coloradoravers" target="_blank" rel="noopener" style="text-decoration:none; padding:12px 22px; border:1px dashed rgba(57,255,20,0.5); color:#39FF14; font-weight:700; font-size:13px; letter-spacing:0.02em; display:inline-block;">Have your own photos of this show? Send them to Colorado Ravers →</a>
+      </sc-if>
+    </div>
+  </section>
+
+  <sc-if value="{{ hasPhotos }}" hint-placeholder-val="{{ true }}">
+  <section aria-label="{{ gridLabel }}" style="max-width:1200px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(56px,7vw,84px);">
+    <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr)); gap:14px;">
+      <sc-for list="{{ photos }}" as="p" hint-placeholder-count="8">
+        <button type="button" onClick="{{ p.open }}" aria-label="{{ p.aria }}" style="display:block; padding:0; border:1px solid rgba(57,255,20,0.2); background:#0d0d10; cursor:zoom-in; overflow:hidden;" style-hover="border-color:#39FF14;">
+          <img src="{{ p.src }}" alt="" loading="lazy" decoding="async" style="width:100%; aspect-ratio:4/5; object-fit:cover; display:block; transition:transform 0.3s ease;" style-hover="transform:scale(1.04);">
+        </button>
+      </sc-for>
+    </div>
+  </section>
+  </sc-if>
+  <sc-if value="{{ noPhotos }}" hint-placeholder-val="{{ false }}">
+  <section style="max-width:1200px; margin:0 auto; padding:0 clamp(20px,6vw,64px) clamp(56px,7vw,84px);">
+    <div style="border:1px dashed rgba(57,255,20,0.45); background:rgba(57,255,20,0.03); padding:clamp(28px,4vw,44px); text-align:center;">
+      <div style="font-family:'Anton',sans-serif; font-size:clamp(22px,3vw,30px); text-transform:uppercase; color:#fff; margin-bottom:8px;">Photos coming after the show</div>
+      <div style="font-size:14px; line-height:1.7; color:#b8b8b5;">The best shots from the community land here once the show is over.</div>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{ hasOthers }}" hint-placeholder-val="{{ true }}">
+  <section style="border-top:1px solid rgba(255,255,255,0.08); background:rgba(57,255,20,0.03);">
+    <div style="max-width:1200px; margin:0 auto; padding:clamp(40px,5vw,64px) clamp(20px,6vw,64px);">
+      <div style="display:flex; align-items:baseline; gap:16px; margin-bottom:22px; flex-wrap:wrap;">
+        <div aria-hidden="true" style="width:48px; height:4px; background:linear-gradient(90deg,#39FF14,#8A2BFF);"></div>
+        <h2 style="font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(20px,2.4vw,28px); text-transform:uppercase; color:#fff; margin:0;">More galleries</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr)); gap:14px;">
+        <sc-for list="{{ others }}" as="o" hint-placeholder-count="2">
+          <a href="{{ o.href }}" aria-label="{{ o.aria }}" style="position:relative; display:block; text-decoration:none; color:#fff; border:1px solid rgba(57,255,20,0.22); background:#0d0d10; overflow:hidden;" style-hover="border-color:#39FF14;">
+            <img src="{{ o.cover }}" alt="" loading="lazy" decoding="async" style="width:100%; aspect-ratio:16/10; object-fit:cover; display:block;">
+            <div style="position:absolute; left:0; right:0; bottom:0; padding:40px 14px 12px; background:linear-gradient(transparent, rgba(5,5,7,0.94));">
+              <div style="font-family:'Anton',sans-serif; font-size:20px; line-height:1.05; text-transform:uppercase;">{{ o.name }}</div>
+              <div style="font-size:11px; font-weight:800; letter-spacing:0.12em; color:#39FF14; margin-top:6px;">{{ o.countLabel }}</div>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+  </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ notFound }}" hint-placeholder-val="{{ false }}">
+  <section style="max-width:900px; margin:0 auto; padding:clamp(64px,9vw,120px) clamp(20px,6vw,64px); text-align:center;">
+    <div style="font-size:12px; font-weight:700; letter-spacing:0.14em; color:#39FF14; margin-bottom:14px;">FESTIVAL GALLERY</div>
+    <h1 style="font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(30px,5vw,52px); line-height:1; text-transform:uppercase; color:#fff; margin:0 0 14px;">That gallery isn't here</h1>
+    <p style="font-size:15px; line-height:1.7; color:#b8b8b5; margin:0 0 26px;">It may have moved, or the link is missing a letter.</p>
+    <a href="/#galleries" style="text-decoration:none; padding:13px 24px; background:#39FF14; color:#0a0a0c; font-weight:800; font-size:13px; letter-spacing:0.05em; display:inline-block;" style-hover="background:#fff;">SEE ALL GALLERIES →</a>
+  </section>
+  </sc-if>
+
+  <!-- Photo viewer -->
+  <sc-if value="{{ boxOpen }}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-modal="true" aria-label="{{ boxLabel }}" onClick="{{ backdrop }}" onTouchStart="{{ touchStart }}" onTouchEnd="{{ touchEnd }}" style="position:fixed; inset:0; z-index:200; background:rgba(0,0,0,0.95); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:64px clamp(12px,5vw,80px) 18px; box-sizing:border-box;">
+    <div style="position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px clamp(14px,3vw,28px);">
+      <div style="font-size:12px; font-weight:800; letter-spacing:0.12em; color:#c7c7c4;">{{ boxCount }}</div>
+      <button type="button" data-xr-close onClick="{{ close }}" aria-label="Close" style="flex-shrink:0; width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.3); color:#fff; font-size:20px; line-height:1; cursor:pointer;">✕</button>
+    </div>
+    <img src="{{ boxSrc }}" alt="{{ boxAlt }}" style="max-width:100%; max-height:calc(100vh - 220px); object-fit:contain; display:block; box-shadow:0 20px 60px rgba(0,0,0,0.6);">
+    <div style="max-width:760px; width:100%; text-align:center; margin-top:14px;">
+      <sc-if value="{{ boxHasTitle }}" hint-placeholder-val="{{ false }}"><div style="font-size:15px; font-weight:700; color:#f2f2f0;">{{ boxTitle }}</div></sc-if>
+      <sc-if value="{{ boxHasDesc }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px; line-height:1.55; color:#b8b8b5; margin-top:4px;">{{ boxDesc }}</div></sc-if>
+      <div style="font-size:12px; letter-spacing:0.04em; color:#8f8f8c; margin-top:8px;">{{ boxMeta }}</div>
+    </div>
+    <sc-if value="{{ boxMany }}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{ prev }}" aria-label="Previous photo" style="position:absolute; left:clamp(6px,2vw,24px); top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; background:rgba(10,10,12,0.6); border:1px solid rgba(255,255,255,0.3); color:#fff; font-size:24px; line-height:1; cursor:pointer;">‹</button>
+      <button type="button" onClick="{{ next }}" aria-label="Next photo" style="position:absolute; right:clamp(6px,2vw,24px); top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; background:rgba(10,10,12,0.6); border:1px solid rgba(255,255,255,0.3); color:#fff; font-size:24px; line-height:1; cursor:pointer;">›</button>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <footer style="border-top:1px solid rgba(255,255,255,0.08); padding:clamp(32px,4vw,52px) clamp(20px,6vw,64px); max-width:1280px; margin:0 auto; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:center;">
+    <div style="font-size:12px; color:#6e6e6b; letter-spacing:0.06em;"><span data-xr-admin>©</span> 2026 COLORADO RAVERS<span data-xr-updated style="display:block; margin-top:6px; font-size:11px; letter-spacing:0.06em; opacity:0.75;"></span></div>
+    <a href="/#galleries" style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-decoration:none;">← ALL GALLERIES</a>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { idx: null };
+
+  ev() {
+    const R = window.XR_RAVERS;
+    return R ? R.find(R.currentId()) : null;
+  }
+  componentDidMount() {
+    const ev = this.ev();
+    if (ev) document.title = ev.name + ' · Colorado Ravers';
+    this.onKey = (e) => {
+      if (this.state.idx === null) return;
+      if (e.key === 'Escape') { e.preventDefault(); this.close(); }
+      else if (e.key === 'ArrowRight') this.step(1);
+      else if (e.key === 'ArrowLeft') this.step(-1);
+    };
+    document.addEventListener('keydown', this.onKey);
+  }
+  componentWillUnmount() { document.removeEventListener('keydown', this.onKey); document.documentElement.style.overflow = ''; }
+
+  open(i) {
+    this.opener = document.activeElement;
+    document.documentElement.style.overflow = 'hidden';
+    this.setState({ idx: i }, () => setTimeout(() => { const c = document.querySelector('[data-xr-close]'); if (c) c.focus(); }, 30));
+  }
+  close = () => {
+    document.documentElement.style.overflow = '';
+    this.setState({ idx: null });
+    const o = this.opener; this.opener = null;
+    if (o && o.focus) setTimeout(() => o.focus(), 30);
+  };
+  step(d) {
+    const ev = this.ev();
+    const n = ev ? ev.photos.length : 0;
+    if (this.state.idx === null || n < 2) return;
+    const i = (this.state.idx + d + n) % n;
+    this.setState({ idx: i });
+    const ahead = ev.photos[(i + d + n) % n];
+    if (ahead) { const im = new Image(); im.src = ahead.src; }   // warm up the next one
+  }
+  prev = (e) => { if (e) e.stopPropagation(); this.step(-1); };
+  next = (e) => { if (e) e.stopPropagation(); this.step(1); };
+  backdrop = (e) => { if (e.target === e.currentTarget) this.close(); };
+  touchStart = (e) => { const t = e.touches && e.touches[0]; this.tx = t ? t.clientX : null; };
+  touchEnd = (e) => {
+    const t = e.changedTouches && e.changedTouches[0];
+    if (this.tx == null || !t) return;
+    const dx = t.clientX - this.tx; this.tx = null;
+    if (Math.abs(dx) > 50) this.step(dx < 0 ? 1 : -1);
+  };
+
+  renderVals() {
+    const R = window.XR_RAVERS;
+    const ev = this.ev();
+    const photos = ev ? ev.photos : [];
+    const idx = this.state.idx;
+    const cur = idx !== null ? photos[idx] : null;
+    const count = (n) => n + (n === 1 ? ' PHOTO' : ' PHOTOS');
+    const others = (R ? R.events() : []).filter(e => !e.upcoming && e.photos.length && (!ev || e.id !== ev.id)).map(e => ({
+      ...e, countLabel: count(e.photos.length) + ' →', aria: 'Open the ' + e.name + ' gallery'
+    }));
+    return {
+      found: !!ev, notFound: !ev,
+      name: ev ? ev.name : '',
+      metaLine: ev ? [ev.date, ev.place, photos.length ? count(photos.length) : ''].filter(Boolean).join(' · ').toUpperCase() : '',
+      blurb: ev ? ev.blurb : '', hasBlurb: !!(ev && ev.blurb),
+      about: ev ? ev.about.map(t => ({ text: t })) : [],
+      isUpcoming: !!(ev && ev.upcoming), isPast: !!(ev && !ev.upcoming),
+      hasPhotos: photos.length > 0, noPhotos: !!ev && photos.length === 0,
+      gridLabel: ev ? ev.name + ' photos' : '',
+      photos: photos.map((p, i) => ({
+        ...p,
+        aria: 'Open photo ' + (i + 1) + ' of ' + photos.length + (p.title ? ': ' + p.title : ''),
+        open: () => this.open(i)
+      })),
+      others, hasOthers: others.length > 0,
+      boxOpen: !!cur,
+      boxLabel: ev ? ev.name + ' photo viewer' : '',
+      boxCount: cur ? (idx + 1) + ' / ' + photos.length : '',
+      boxSrc: cur ? cur.src : '',
+      boxAlt: cur ? (cur.title || cur.description || (ev.name + ' photo')) : '',
+      boxTitle: cur ? cur.title : '', boxHasTitle: !!(cur && cur.title),
+      boxDesc: cur ? cur.description : '', boxHasDesc: !!(cur && cur.description),
+      boxMeta: cur ? [cur.date, cur.credit ? 'Photo: ' + cur.credit : ''].filter(Boolean).join(' · ') : '',
+      boxMany: photos.length > 1,
+      close: this.close, prev: this.prev, next: this.next, backdrop: this.backdrop,
+      touchStart: this.touchStart, touchEnd: this.touchEnd
+    };
+  }
+}
+</script>
+</body>
+</html>
