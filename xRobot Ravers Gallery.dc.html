@@ -245,7 +245,7 @@ class Component extends DCLogic {
     const cur = idx !== null ? photos[idx] : null;
     const count = (n) => n + (n === 1 ? ' PHOTO' : ' PHOTOS');
     // "Share your footage" while this is the show the upload page is collecting for.
-    const up = R ? R.uploadProject(Date.now()) : null;
+    const up = R && R.uploadProject ? R.uploadProject(Date.now()) : null;
     const upStage = up && up.sched ? R.stageAt(Date.now(), up.sched) : null;
     const sharing = !!(ev && up && up.id === ev.id && upStage && upStage.phase !== 'closed');
     const others = (R ? R.events() : []).filter(e => e.photos.length && (!ev || e.id !== ev.id)).map(e => ({

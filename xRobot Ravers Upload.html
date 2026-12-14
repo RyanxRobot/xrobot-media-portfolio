@@ -294,7 +294,7 @@
 // xr-ravers.js), so this page and the home page countdown always agree. Official hours for
 // Decadence 26-27: 6 PM–2 AM Denver time, Dec 30 and 31, 2026. The show is the one whose footage
 // window is open, otherwise the next show (xr-ravers.js uploadProject).
-const PROJECT = window.XR_RAVERS ? window.XR_RAVERS.uploadProject(Date.now()) : null;
+const PROJECT = window.XR_RAVERS && window.XR_RAVERS.uploadProject ? window.XR_RAVERS.uploadProject(Date.now()) : null;
 const PROJECT_SCHEDULE = PROJECT ? PROJECT.sched : null;
 function projectStageAt(now) { return window.XR_RAVERS.stageAt(now, PROJECT_SCHEDULE); }
 function countdownParts(target, now) { return window.XR_RAVERS.countdownParts(target, now); }

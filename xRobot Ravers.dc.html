@@ -369,13 +369,14 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const R = window.XR_RAVERS;
+    // If xr-ravers.js didn't load (or an older copy did), leave out what needs it rather than break the page.
+    const R = window.XR_RAVERS && window.XR_RAVERS.featured && window.XR_RAVERS.uploadProject ? window.XR_RAVERS : null;
     const now = this.state.now;
     const events = R ? R.events() : [];
     // Galleries: a "share your footage" card for the upload page's show while it has no photos yet,
     // then every show that has photos (newest first, the order in data/ravers.js).
     const up = R ? R.uploadProject(now) : null;
-    const upStage = up ? R.stageAt(now, up.sched) : null;
+    const upStage = up && up.sched ? R.stageAt(now, up.sched) : null;
     const share = up && !up.photos.length && upStage && upStage.phase !== 'closed' ? [{
       ...up, isShare: true, isPast: false,
       kicker: upStage.phase === 'countdown' ? 'NEXT UP' : upStage.phase === 'live' ? 'HAPPENING NOW' : 'PHOTOS COMING SOON',
