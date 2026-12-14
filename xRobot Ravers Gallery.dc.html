@@ -45,6 +45,9 @@
       11% { opacity:1; transform:translate(-4px,1px); } 13% { opacity:1; transform:translate(4px,-1px); }
       15% { opacity:1; transform:translate(-3px,1px); } 17% { opacity:1; transform:translate(3px,-1px); }
     }
+    /* Countdown bar: the labels cross-fade; instantly when motion is reduced. */
+    [data-xr-motion="reduced"] [data-cr-bar] * { transition: none !important; }
+    @media (prefers-reduced-motion: reduce) { [data-cr-bar] * { transition: none !important; } }
   </style>
   <script src="./xr-transition.js"></script>
   <script src="./xr-notify.js"></script>
@@ -65,6 +68,19 @@
   </header>
   <div style="height:76px;"></div>
   <nav aria-label="Colorado Ravers" data-xr-avoid style="position:sticky; top:76px; z-index:50; background:rgba(10,10,12,0.28); backdrop-filter:blur(8px); border-top:1px solid rgba(0,0,0,0.7); border-bottom:1px solid rgba(0,0,0,0.7);">
+    <!-- Countdown bar (every screen size): a show within 90 days counts down, its name and dates taking
+         turns beside the clock; otherwise a "share your footage" prompt while uploads are open. See xr-ravers.js. -->
+    <sc-if value="{{ barOn }}" hint-placeholder-val="{{ true }}">
+      <a href="{{ barHref }}" data-cr-bar aria-label="{{ barAria }}" style="display:flex; justify-content:center; align-items:center; gap:10px; padding:6px 16px; background:linear-gradient(90deg,#1b1023,#141018 50%,#1b1023); border-bottom:1px solid rgba(164,106,255,0.35); text-decoration:none; white-space:nowrap; overflow:hidden; font-family:'Inter',sans-serif;">
+        <span aria-hidden="true" style="display:grid; min-width:0; max-width:52vw;">
+          <sc-for list="{{ barLabels }}" as="l" hint-placeholder-count="2">
+            <span style="{{ l.style }}">{{ l.text }}</span>
+          </sc-for>
+        </span>
+        <span aria-hidden="true" style="{{ barClockStyle }}">{{ barClock }}</span>
+        <span aria-hidden="true" style="font-size:12px; font-weight:800; color:#39FF14;">→</span>
+      </a>
+    </sc-if>
     <div style="max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,64px); display:flex; align-items:center; gap:clamp(14px,2.4vw,28px); overflow-x:auto; scrollbar-width:none;">
       <a href="/#galleries" aria-current="page" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
         <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#fff;">Galleries</span>
@@ -187,7 +203,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { idx: null };
+  state = { idx: null, now: Date.now() };
 
   ev() {
     const R = window.XR_RAVERS;
@@ -203,8 +219,9 @@ class Component extends DCLogic {
       else if (e.key === 'ArrowLeft') this.step(-1);
     };
     document.addEventListener('keydown', this.onKey);
+    this.tick = setInterval(() => this.setState({ now: Date.now() }), 1000);
   }
-  componentWillUnmount() { document.removeEventListener('keydown', this.onKey); document.documentElement.style.overflow = ''; }
+  componentWillUnmount() { document.removeEventListener('keydown', this.onKey); clearInterval(this.tick); document.documentElement.style.overflow = ''; }
 
   open(i) {
     this.opener = document.activeElement;
@@ -237,6 +254,21 @@ class Component extends DCLogic {
     if (Math.abs(dx) > 50) this.step(dx < 0 ? 1 : -1);
   };
 
+  // The countdown bar under the banner (xr-ravers.js barView). homeHref: where a show countdown leads.
+  barVals(R, now, homeHref) {
+    const bv = R && R.barView ? R.barView(now) : null;
+    if (!bv) return { barOn: false, barLabels: [] };
+    const active = Math.floor(now / 3500) % bv.labels.length;
+    return {
+      barOn: true,
+      barHref: bv.kind === 'upload' ? '/upload' : homeHref,
+      barAria: bv.aria,
+      barLabels: bv.labels.map((text, i) => ({ text, style: 'grid-area:1/1; justify-self:end; min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:10px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff; transition:opacity .45s ease; opacity:' + (i === active ? 1 : 0) + ';' })),
+      barClock: bv.clock,
+      barClockStyle: "font-family:'Anton',sans-serif; font-size:15px; letter-spacing:0.05em; font-variant-numeric:tabular-nums; color:" + (bv.live ? '#39FF14' : '#e5ffdf') + ';'
+    };
+  }
+
   renderVals() {
     const R = window.XR_RAVERS;
     const ev = this.ev();
@@ -245,13 +277,15 @@ class Component extends DCLogic {
     const cur = idx !== null ? photos[idx] : null;
     const count = (n) => n + (n === 1 ? ' PHOTO' : ' PHOTOS');
     // "Share your footage" while this is the show the upload page is collecting for.
-    const up = R && R.uploadProject ? R.uploadProject(Date.now()) : null;
-    const upStage = up && up.sched ? R.stageAt(Date.now(), up.sched) : null;
+    const now = this.state.now;
+    const up = R && R.uploadProject ? R.uploadProject(now) : null;
+    const upStage = up && up.sched ? R.stageAt(now, up.sched) : null;
     const sharing = !!(ev && up && up.id === ev.id && upStage && upStage.phase !== 'closed');
     const others = (R ? R.events() : []).filter(e => e.photos.length && (!ev || e.id !== ev.id)).map(e => ({
       ...e, countLabel: count(e.photos.length) + ' →', aria: 'Open the ' + e.name + ' gallery'
     }));
     return {
+      ...this.barVals(R, now, '/#next-show'),
       found: !!ev, notFound: !ev,
       name: ev ? ev.name : '',
       metaLine: ev ? [ev.date, ev.place, photos.length ? count(photos.length) : ''].filter(Boolean).join(' · ').toUpperCase() : '',

@@ -21,6 +21,9 @@
    Which show the pages feature:
      home "Next show"   the soonest show that isn't over yet; with none coming up, the latest show
                         (its footage stage, or "Watch the aftermovie now" once it has one)
+     countdown bar      (home and galleries, under the banner) a show within the next 90 days counts
+                        down, its name and dates taking turns beside the clock; with none that close,
+                        a "share your footage" prompt while uploads are open; after that, no bar
      upload page        the show whose footage window is open; otherwise the same show as the home page
 
    Addresses on the Ravers site (see netlify.toml):
@@ -230,6 +233,39 @@
     return { days: days, hours: hours, minutes: minutes, seconds: seconds };
   }
 
+  // ---------- the countdown bar under the banner ----------
+  // A show starting within the next 90 days (or happening now) gets the countdown. Otherwise, while
+  // the latest show's footage window is open, the bar asks for footage. Once uploads close, no bar.
+  var BAR_DAYS = 90;
+  function bar(now) {
+    var withSched = events().filter(function (e) { return e.sched; });
+    var next = withSched.filter(function (e) { return now < e.sched.lastEnd && e.sched.firstStart - now <= BAR_DAYS * DAY; })
+      .sort(function (a, b) { return a.sched.firstStart - b.sched.firstStart; })[0];
+    if (next) return { kind: 'show', event: next, stage: stageAt(now, next.sched) };
+    var open = withSched.filter(function (e) { return e.sched.lastEnd <= now && now < e.sched.aftermovieCloses; })
+      .sort(function (a, b) { return b.sched.lastEnd - a.sched.lastEnd; })[0];
+    if (open) return { kind: 'upload', event: open, stage: stageAt(now, open.sched) };
+    return null;
+  }
+  // What the bar shows: labels that take turns (one at a time) and a clock that always stays.
+  function barView(now) {
+    var b = bar(now);
+    if (!b) return null;
+    var e = b.event, st = b.stage, s = e.sched;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var clock = function (t) { var c = countdownParts(t, now); return c.days + 'D ' + pad(c.hours) + 'H ' + pad(c.minutes) + 'M ' + pad(c.seconds) + 'S'; };
+    var md = function (t) { return new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' }).format(t).toUpperCase(); };
+    var name = (e.name || '').toUpperCase(), when = (e.date || datesLabel(s)).toUpperCase();
+    if (b.kind === 'show' && st.phase === 'live') {
+      return { kind: 'show', live: true, labels: [name, st.label.toUpperCase()], clock: "IT'S PARTY TIME!", aria: e.name + ': ' + st.label + '. It’s party time!' };
+    }
+    if (b.kind === 'show') {
+      return { kind: 'show', live: false, labels: [name, when], clock: clock(st.target), aria: e.name + ', ' + (e.date || datesLabel(s)) + '. ' + st.countdownLabel + ' (countdown).' };
+    }
+    return { kind: 'upload', live: false, labels: ['SHARE YOUR FOOTAGE', name, 'UPLOADS CLOSE ' + md(s.aftermovieCloses)], clock: clock(s.aftermovieCloses),
+      aria: 'Share your ' + e.name + ' footage. Uploads close ' + md(s.aftermovieCloses) + '.' };
+  }
+
   // The current gallery page's show: /galleries/<id>, or ?e=<id> when the page is opened by file name.
   function currentId() {
     var m = /\/galleries\/([^\/?#]+)/.exec(location.pathname);
@@ -239,7 +275,7 @@
 
   window.XR_RAVERS = {
     events: events, find: find, currentId: currentId,
-    featured: featured, uploadProject: uploadProject, aftermovies: aftermovies,
+    featured: featured, uploadProject: uploadProject, aftermovies: aftermovies, bar: bar, barView: barView,
     scheduleOf: scheduleOf, datesLabel: datesLabel, stageAt: stageAt, countdownParts: countdownParts,
     ytId: ytId, timeZone: TZ
   };
