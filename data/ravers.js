@@ -1,14 +1,6 @@
-/* Colorado Ravers content (coloradoravers.xrobot.media): festival galleries and aftermovies.
-   Hand edits are fine; keep it valid JSON after the = sign.
-   events: newest first. "upcoming" shows a "share your footage" card instead of a gallery.
-     id        the gallery address: coloradoravers.xrobot.media/galleries/<id>
-     photos    in order. A photo that is also on your Photography page (same file) takes its title,
-               caption and date from data/photography.js, so those are written in one place.
-     photographyEvent  the Photography page event whose date, place and write-up fill in what is missing here.
-     credit    who took the photos (a photo can have its own "credit").
-     schedule  (the upcoming show) when each night starts and ends and when the footage windows change,
-               with the Denver offset written in. The home page countdown and the upload page both use it.
-   aftermovies: YouTube video ids, shown in this order. */
+/* xRobot.media content: ravers. The Colorado Ravers shows (newest first) and older aftermovies.
+   Edited in edit mode on coloradoravers.xrobot.media (✎ EDIT CONTENT); hand edits are fine, keep it valid JSON
+   after the = sign. What each field does: the comment at the top of xr-ravers.js. */
 window.XR_DATA = window.XR_DATA || {};
 window.XR_DATA["ravers"] = {
   "version": 1,
@@ -16,27 +8,26 @@ window.XR_DATA["ravers"] = {
     {
       "id": "decadence-26-27",
       "name": "Decadence 26-27",
+      "nights": [
+        {
+          "start": "2026-12-30T18:00:00-07:00",
+          "end": "2026-12-31T02:00:00-07:00"
+        },
+        {
+          "start": "2026-12-31T18:00:00-07:00",
+          "end": "2027-01-01T02:00:00-07:00"
+        }
+      ],
       "date": "Dec 30 – 31, 2026",
-      "upcoming": true,
-      "blurb": "Two nights to ring in 2027. Shooting the show? Share your photos and videos and help make the community aftermovie.",
-      "schedule": {
-        "timeZone": "America/Denver",
-        "night1Start": "2026-12-30T18:00:00-07:00",
-        "night1End": "2026-12-31T02:00:00-07:00",
-        "night2Start": "2026-12-31T18:00:00-07:00",
-        "night2End": "2027-01-01T02:00:00-07:00",
-        "editingStarts": "2027-01-08T02:00:00-07:00",
-        "lateWindowStarts": "2027-01-15T02:00:00-07:00",
-        "aftermovieCloses": "2027-01-29T02:00:00-07:00"
-      }
+      "blurb": "Two nights to ring in 2027. Shooting the show? Share your photos and videos and help make the community aftermovie."
     },
     {
       "id": "decadence-25-26",
       "name": "Decadence 25-26",
       "date": "Dec 30 – 31, 2025",
+      "blurb": "Frames from Decadence 25-26, from Gareth Emery through the first hours of 2026.",
       "photographyEvent": "Decadence 25-26",
       "credit": "Ryan Wilson",
-      "blurb": "Frames from Decadence 25-26, from Gareth Emery through the first hours of 2026.",
       "cover": "assets/decadence/01.jpg",
       "photos": [
         {

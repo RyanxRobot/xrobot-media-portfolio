@@ -244,7 +244,11 @@ class Component extends DCLogic {
     const idx = this.state.idx;
     const cur = idx !== null ? photos[idx] : null;
     const count = (n) => n + (n === 1 ? ' PHOTO' : ' PHOTOS');
-    const others = (R ? R.events() : []).filter(e => !e.upcoming && e.photos.length && (!ev || e.id !== ev.id)).map(e => ({
+    // "Share your footage" while this is the show the upload page is collecting for.
+    const up = R ? R.uploadProject(Date.now()) : null;
+    const upStage = up && up.sched ? R.stageAt(Date.now(), up.sched) : null;
+    const sharing = !!(ev && up && up.id === ev.id && upStage && upStage.phase !== 'closed');
+    const others = (R ? R.events() : []).filter(e => e.photos.length && (!ev || e.id !== ev.id)).map(e => ({
       ...e, countLabel: count(e.photos.length) + ' →', aria: 'Open the ' + e.name + ' gallery'
     }));
     return {
@@ -253,7 +257,7 @@ class Component extends DCLogic {
       metaLine: ev ? [ev.date, ev.place, photos.length ? count(photos.length) : ''].filter(Boolean).join(' · ').toUpperCase() : '',
       blurb: ev ? ev.blurb : '', hasBlurb: !!(ev && ev.blurb),
       about: ev ? ev.about.map(t => ({ text: t })) : [],
-      isUpcoming: !!(ev && ev.upcoming), isPast: !!(ev && !ev.upcoming),
+      isUpcoming: sharing, isPast: !!ev && !sharing,
       hasPhotos: photos.length > 0, noPhotos: !!ev && photos.length === 0,
       gridLabel: ev ? ev.name + ' photos' : '',
       photos: photos.map((p, i) => ({

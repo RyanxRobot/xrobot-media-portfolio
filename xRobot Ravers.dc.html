@@ -42,53 +42,32 @@
       94.5% { opacity:0.7; transform:translate(-2px,1px); }
       96%   { opacity:0; transform:translate(0,0); }
     }
-    /* Show countdown: top right of the banner on wide screens; a thin strip under the banner when
-       there isn't room beside the name. */
-    [data-cr-cd="wide"] { display:flex; }
-    [data-cr-cd="strip"] { display:none; }
-    @media (max-width: 959px) {
-      [data-cr-cd="wide"] { display:none; }
-      [data-cr-cd="strip"] { display:flex; }
-    }
   </style>
   <script src="./xr-transition.js"></script>
   <script src="./xr-notify.js"></script>
   <script src="./xr-edit.js"></script>
   <script src="./xr-shop.js"></script>
+  <!-- Edit mode: ✎ EDIT CONTENT edits the shows in data/ravers.js. -->
+  <script src="./xr-cms.js" data-xr-page="ravers"></script>
 </helmet>
 
 <div style="background:#0a0a0c; color:#f2f2f0; font-family:'Inter',sans-serif; min-height:100vh;">
 
   <header style="position:fixed; top:0; left:0; right:0; z-index:60; height:76px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; padding:0 clamp(20px,4vw,48px); background:#0a0a0c;">
-    <div style="position:relative; display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
+    <div style="display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
       <a href="#top" aria-label="Colorado Ravers, back to the top" style="font-family:'Anton',sans-serif; font-size:clamp(18px,2.4vw,24px); line-height:1; letter-spacing:0.04em; color:#fff; text-decoration:none;">COLORADO <span style="color:#39FF14;">RAVERS</span></a>
-      <sc-if value="{{ cdOn }}" hint-placeholder-val="{{ true }}">
-        <a href="/upload" data-cr-cd="wide" aria-label="{{ cdAria }}" style="position:absolute; right:0; top:50%; transform:translateY(-50%); align-items:center; gap:12px; padding:3px 12px; border:1px solid rgba(164,106,255,0.45); background:linear-gradient(115deg,rgba(27,16,35,0.95),rgba(16,16,20,0.95)); text-decoration:none; font-family:'Inter',sans-serif; white-space:nowrap;" style-hover="border-color:#39FF14;">
-          <span style="display:flex; flex-direction:column; gap:1px; line-height:1.1;">
-            <span style="font-size:9px; font-weight:800; letter-spacing:0.16em; color:#c4a0ff;">{{ cdKicker }}</span>
-            <sc-if value="{{ cdCounting }}" hint-placeholder-val="{{ true }}">
-              <span style="display:flex; align-items:baseline; gap:7px;"><span style="font-size:10px; font-weight:800; letter-spacing:0.12em; color:#bea9cf;">{{ cdLabel }}</span><span style="font-family:'Anton',sans-serif; font-size:17px; letter-spacing:0.05em; color:#e5ffdf; font-variant-numeric:tabular-nums;">{{ cdDigits }}</span></span>
-            </sc-if>
-            <sc-if value="{{ cdStatic }}" hint-placeholder-val="{{ false }}">
-              <span style="font-family:'Anton',sans-serif; font-size:17px; letter-spacing:0.05em; color:#39FF14;">{{ cdText }}</span>
-            </sc-if>
-          </span>
-          <span aria-hidden="true" style="font-size:13px; font-weight:800; color:#39FF14;">→</span>
-        </a>
-      </sc-if>
     </div>
     <div aria-hidden="true" style="height:4px; flex-shrink:0; background:linear-gradient(90deg,#ff2ec4,#2b46ff,#39FF14,#8A2BFF,#a51cff,#FF7A18,#ff1436,#8A94A6,#1F3A93,#fff200);"></div>
   </header>
   <div id="top" style="height:76px;"></div>
   <nav aria-label="Colorado Ravers" data-xr-avoid style="position:sticky; top:76px; z-index:50; background:rgba(10,10,12,0.28); backdrop-filter:blur(8px); border-top:1px solid rgba(0,0,0,0.7); border-bottom:1px solid rgba(0,0,0,0.7);">
-    <sc-if value="{{ cdOn }}" hint-placeholder-val="{{ true }}">
-      <a href="/upload" data-cr-cd="strip" aria-label="{{ cdAria }}" style="justify-content:center; align-items:center; gap:9px; padding:6px 16px; background:linear-gradient(90deg,#1b1023,#141018 50%,#1b1023); border-bottom:1px solid rgba(164,106,255,0.35); text-decoration:none; white-space:nowrap; overflow:hidden; font-family:'Inter',sans-serif;">
-        <span style="font-size:10px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff;">{{ cdStripLabel }}</span>
-        <span style="{{ cdStripValueStyle }}">{{ cdStripValue }}</span>
-        <span aria-hidden="true" style="font-size:12px; font-weight:800; color:#39FF14;">→</span>
-      </a>
-    </sc-if>
     <div style="max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,64px); display:flex; align-items:center; gap:clamp(14px,2.4vw,28px); overflow-x:auto; scrollbar-width:none;">
+      <sc-if value="{{ nsOn }}" hint-placeholder-val="{{ true }}">
+        <a href="#next-show" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#c4a0ff;" style-hover="color:#fff;">{{ nsTab }}</span>
+          <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#a46aff,#39FF14); opacity:0.6;"></span>
+        </a>
+      </sc-if>
       <a href="#galleries" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
         <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Galleries</span>
         <span aria-hidden="true" style="height:3px; background:linear-gradient(90deg,#39FF14,#8A2BFF); opacity:0.3;"></span>
@@ -129,6 +108,75 @@
     </div>
   </section>
 
+  <!-- NEXT SHOW: the soonest show in data/ravers.js that isn't over yet, counting down (edit the shows in
+       edit mode: ✎ EDIT CONTENT). With none coming up, the latest show: where its footage stage is and
+       whether footage is still being taken, or "Watch the aftermovie now" once it has an aftermovie. -->
+  <sc-if value="{{ nsOn }}" hint-placeholder-val="{{ true }}">
+  <section id="next-show" data-xr-ref="{{ nsRef }}" aria-labelledby="next-show-title" style="scroll-margin-top:128px; border-top:1px solid rgba(255,255,255,0.08); background:radial-gradient(110% 130% at 100% 0%, rgba(138,43,255,0.18), transparent 62%), linear-gradient(115deg,#150d1c,#0b0b0e 72%);">
+    <div style="max-width:1280px; margin:0 auto; padding:clamp(44px,6vw,88px) clamp(20px,6vw,64px);">
+      <div style="display:flex; align-items:baseline; gap:10px 16px; flex-wrap:wrap; margin-bottom:clamp(16px,2.2vw,26px);">
+        <div aria-hidden="true" style="width:48px; height:4px; background:linear-gradient(90deg,#39FF14,#8A2BFF); align-self:center;"></div>
+        <h2 id="next-show-title" style="font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(26px,3.4vw,44px); line-height:1; text-transform:uppercase; color:#fff; margin:0;">{{ nsHeading }}</h2>
+        <div style="font-size:12px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff; text-transform:uppercase;">{{ nsStageLabel }}</div>
+      </div>
+      <div style="font-family:'Anton',sans-serif; font-size:clamp(40px,7vw,96px); line-height:0.95; text-transform:uppercase; color:#fff; overflow-wrap:anywhere;">{{ nsName }}</div>
+      <sc-if value="{{ nsHasMeta }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size:clamp(13px,1.2vw,15px); font-weight:700; letter-spacing:0.08em; color:#c4a0ff; margin-top:12px; text-transform:uppercase;">{{ nsMeta }}</div>
+      </sc-if>
+
+      <sc-if value="{{ nsCounting }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size:clamp(14px,1.3vw,17px); font-weight:700; color:#d9c4ed; margin:clamp(24px,3.2vw,38px) 0 12px;">{{ nsCountLabel }}</div>
+        <div role="timer" aria-label="{{ nsTimerAria }}" style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(7px,1.4vw,18px); max-width:1080px;">
+          <div style="border:1px solid #564163; background:#0c0a10; text-align:center; padding:clamp(10px,1.8vw,24px) 2px;"><strong style="display:block; font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(40px,8.6vw,132px); line-height:1.02; color:#e5ffdf; font-variant-numeric:tabular-nums;">{{ nsDays }}</strong><span style="font-size:clamp(10px,1.1vw,14px); font-weight:700; letter-spacing:0.1em; color:#bea9cf;">DAYS</span></div>
+          <div style="border:1px solid #564163; background:#0c0a10; text-align:center; padding:clamp(10px,1.8vw,24px) 2px;"><strong style="display:block; font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(40px,8.6vw,132px); line-height:1.02; color:#e5ffdf; font-variant-numeric:tabular-nums;">{{ nsHours }}</strong><span style="font-size:clamp(10px,1.1vw,14px); font-weight:700; letter-spacing:0.1em; color:#bea9cf;">HOURS</span></div>
+          <div style="border:1px solid #564163; background:#0c0a10; text-align:center; padding:clamp(10px,1.8vw,24px) 2px;"><strong style="display:block; font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(40px,8.6vw,132px); line-height:1.02; color:#e5ffdf; font-variant-numeric:tabular-nums;">{{ nsMinutes }}</strong><span style="font-size:clamp(10px,1.1vw,14px); font-weight:700; letter-spacing:0.1em; color:#bea9cf;">MINUTES</span></div>
+          <div style="border:1px solid #564163; background:#0c0a10; text-align:center; padding:clamp(10px,1.8vw,24px) 2px;"><strong style="display:block; font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(40px,8.6vw,132px); line-height:1.02; color:#e5ffdf; font-variant-numeric:tabular-nums;">{{ nsSeconds }}</strong><span style="font-size:clamp(10px,1.1vw,14px); font-weight:700; letter-spacing:0.1em; color:#bea9cf;">SECONDS</span></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ nsLive }}" hint-placeholder-val="{{ false }}">
+        <div style="font-family:'Anton',sans-serif; font-size:clamp(52px,11vw,160px); line-height:0.95; text-transform:uppercase; color:#39FF14; margin-top:clamp(20px,3vw,34px); text-shadow:0 0 24px rgba(57,255,20,0.35);">It's party time!</div>
+      </sc-if>
+
+      <sc-if value="{{ nsHasMovie }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:clamp(20px,3vw,40px); align-items:center; margin-top:clamp(22px,3vw,34px);">
+          <button type="button" onClick="{{ nsWatch }}" aria-label="{{ nsWatchAria }}" style="position:relative; display:block; width:100%; padding:0; border:1px solid rgba(57,255,20,0.35); background:#000; cursor:pointer; aspect-ratio:16/9; overflow:hidden;" style-hover="border-color:#39FF14;">
+            <img src="{{ nsMovieThumb }}" alt="" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;">
+            <span aria-hidden="true" style="position:absolute; left:50%; top:50%; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%; background:rgba(10,10,12,0.55); border:2px solid #39FF14; display:flex; align-items:center; justify-content:center; color:#39FF14; font-size:24px; padding-left:5px; box-sizing:border-box;">▶</span>
+          </button>
+          <div>
+            <div style="font-family:'Anton',sans-serif; font-size:clamp(28px,4vw,52px); line-height:1; text-transform:uppercase; color:#39FF14;">The aftermovie is here</div>
+            <p style="font-size:15px; line-height:1.7; color:#cfc6d8; margin:12px 0 20px;">Thank you to everyone who shared their footage. This one's for the community.</p>
+            <button type="button" onClick="{{ nsWatch }}" style="padding:15px 26px; font:inherit; font-size:14px; font-weight:800; letter-spacing:0.06em; color:#0a0a0c; background:#39FF14; border:0; border-radius:2px; cursor:pointer;" style-hover="background:#fff;">▶ WATCH THE AFTERMOVIE NOW</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ nsStatus }}" hint-placeholder-val="{{ false }}">
+        <div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3.4vw,44px); line-height:1.05; text-transform:uppercase; color:#fff; margin-top:clamp(22px,3vw,32px);">{{ nsHeadline }}</div>
+        <p style="max-width:780px; font-size:clamp(15px,1.3vw,17px); line-height:1.7; color:#cfc6d8; margin:10px 0 0;">{{ nsCopy }}</p>
+      </sc-if>
+
+      <sc-if value="{{ nsHasAccept }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ nsAcceptStyle }}"><span aria-hidden="true">{{ nsAcceptDot }}</span> {{ nsAcceptText }}</div>
+      </sc-if>
+
+      <sc-if value="{{ nsHasNote }}" hint-placeholder-val="{{ false }}">
+        <div style="max-width:780px; margin-top:22px; padding:14px 18px; border-left:3px solid #a46aff; background:rgba(164,106,255,0.08);">
+          <div style="font-size:11px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff; margin-bottom:6px;">PROJECT NOTES</div>
+          <div style="font-size:15px; line-height:1.65; color:#e5ddeb; white-space:pre-wrap; overflow-wrap:anywhere;">{{ nsNote }}</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ nsHasCta }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top:clamp(24px,3vw,34px);">
+          <a href="/upload" style="display:inline-block; text-decoration:none; padding:15px 26px; background:#39FF14; color:#0a0a0c; font-weight:800; font-size:13px; letter-spacing:0.06em; border-radius:2px;" style-hover="background:#fff;">{{ nsCta }}</a>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+  </sc-if>
+
   <section style="border-top:1px solid rgba(255,255,255,0.08);">
     <div style="max-width:1280px; margin:0 auto; padding:clamp(48px,6vw,84px) clamp(20px,6vw,64px); display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:clamp(18px,2.4vw,32px);">
       <div style="border-left:3px solid #39FF14; padding-left:20px;">
@@ -149,20 +197,6 @@
       </div>
     </div>
   </section>
-
-  <!-- SHARE YOUR FOOTAGE: the "upcoming" event in data/ravers.js, linking to the upload page. -->
-  <sc-if value="{{ hasUpcoming }}" hint-placeholder-val="{{ true }}">
-  <section aria-labelledby="share-title" style="border-top:1px solid rgba(255,255,255,0.08); background:linear-gradient(115deg,#1b1023,#0d0d10 70%);">
-    <div style="max-width:1280px; margin:0 auto; padding:clamp(40px,5vw,64px) clamp(20px,6vw,64px); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px 40px;">
-      <div style="max-width:660px;">
-        <div style="font-size:12px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff; margin-bottom:12px;">{{ upKicker }}</div>
-        <h2 id="share-title" style="font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(30px,4.4vw,52px); line-height:1.02; text-transform:uppercase; color:#fff; margin:0;">Your night. Our <span style="color:#39FF14;">aftermovie.</span></h2>
-        <p style="font-size:15px; line-height:1.7; color:#c7c7c4; margin:14px 0 0;">{{ upBlurb }}</p>
-      </div>
-      <a href="/upload" style="flex-shrink:0; text-decoration:none; padding:15px 26px; background:#39FF14; color:#0a0a0c; font-weight:800; font-size:13px; letter-spacing:0.06em; border-radius:2px;" style-hover="background:#fff;">SHARE YOUR FOOTAGE →</a>
-    </div>
-  </section>
-  </sc-if>
 
   <!-- FESTIVAL GALLERIES -->
   <section id="galleries" style="scroll-margin-top:128px; background:rgba(57,255,20,0.03); border-top:1px solid rgba(255,255,255,0.08); border-bottom:1px solid rgba(255,255,255,0.08);">
@@ -185,9 +219,9 @@
                 </div>
               </a>
             </sc-if>
-            <sc-if value="{{ g.isUpcoming }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ g.isShare }}" hint-placeholder-val="{{ false }}">
               <a href="/upload" aria-label="{{ g.aria }}" style="box-sizing:border-box; display:flex; flex-direction:column; justify-content:flex-end; gap:8px; aspect-ratio:4/5; padding:18px 16px; text-decoration:none; color:#fff; border:1px dashed rgba(57,255,20,0.5); background:rgba(57,255,20,0.04);" style-hover="border-color:#39FF14; background:rgba(57,255,20,0.08);">
-                <div style="font-size:11px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff;">NEXT UP</div>
+                <div style="font-size:11px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff;">{{ g.kicker }}</div>
                 <div style="font-family:'Anton',sans-serif; font-size:24px; line-height:1.05; text-transform:uppercase;">{{ g.name }}</div>
                 <div style="font-size:12px; color:#c7c7c4;">{{ g.date }}</div>
                 <div style="font-size:11px; font-weight:800; letter-spacing:0.12em; color:#39FF14; margin-top:4px;">YOUR PHOTOS HERE · SHARE YOUR FOOTAGE →</div>
@@ -265,84 +299,110 @@
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+const pad = n => String(n).padStart(2, '0');
+
 class Component extends DCLogic {
-  state = { movieIdx: null, now: Date.now() };
+  state = { movieYt: null, now: Date.now(), v: 0 };
   componentDidMount() {
-    this.onKey = e => { if (e.key === 'Escape' && this.state.movieIdx !== null) this.setState({ movieIdx: null }); };
+    this.onKey = e => { if (e.key === 'Escape' && this.state.movieYt) this.setState({ movieYt: null }); };
     window.addEventListener('keydown', this.onKey);
-    // The show countdown ticks once a second (only while there's an upcoming show with a schedule).
-    if (window.XR_RAVERS && window.XR_RAVERS.schedule()) {
-      this.tick = setInterval(() => this.setState({ now: Date.now() }), 1000);
-      this.onVis = () => { if (!document.hidden) this.setState({ now: Date.now() }); };
-      document.addEventListener('visibilitychange', this.onVis);
-    }
+    // The Next Show countdown ticks once a second.
+    this.tick = setInterval(() => this.setState({ now: Date.now() }), 1000);
+    this.onVis = () => { if (!document.hidden) this.setState({ now: Date.now() }); };
+    document.addEventListener('visibilitychange', this.onVis);
+    // Edit mode: show edits to the shows (xr-cms.js) on the page right away.
+    this.onData = () => this.setState(st => ({ v: st.v + 1, now: Date.now() }));
+    window.addEventListener('xr-data-change', this.onData);
   }
   componentWillUnmount() {
     window.removeEventListener('keydown', this.onKey);
     clearInterval(this.tick);
-    if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
+    document.removeEventListener('visibilitychange', this.onVis);
+    window.removeEventListener('xr-data-change', this.onData);
   }
 
-  // The compact countdown, from the same schedule and stages as the upload page's status box.
-  countdown(R) {
-    const sched = R && R.schedule();
-    if (!sched) return { cdOn: false, cdCounting: false, cdStatic: false };
-    const now = this.state.now;
-    const st = R.stageAt(now, sched);
-    const counting = st.target !== null;
-    const t = counting ? R.countdownParts(st.target, now) : null;
-    const pad = n => String(n).padStart(2, '0');
-    const digits = t ? t.days + 'D ' + pad(t.hours) + 'H ' + pad(t.minutes) + 'M ' + pad(t.seconds) + 'S' : '';
-    const word = st.party ? "It's party time!" : st.galleryOnly ? 'Gallery photos welcome' : 'Share your footage';
-    // Phones get one line: a countdown before each night and near the cutoff, otherwise the status.
-    const stripDigits = counting && (st.id === 'before-night1' || st.id === 'between-nights' || st.id === 'late');
-    const stripLabel = stripDigits ? st.miniCount : (st.party || st.galleryOnly) ? sched.event : (st.mini || sched.event);
+  // The Next Show section: the next show counting down, or the latest show's status.
+  nextShow(R, now) {
+    const f = R && R.featured(now);
+    if (!f) return { nsOn: false };
+    const ev = f.event, s = ev.sched, st = R.stageAt(now, s);
+    const after = st.phase === 'footage' || st.phase === 'closed';
+    const movie = after && !!ev.aftermovie;
+    // Count down to the next night before and between nights; while footage is being taken, to the cutoff.
+    const target = movie ? null : st.phase === 'countdown' ? st.target : st.phase === 'footage' ? s.aftermovieCloses : null;
+    const t = target ? R.countdownParts(target, now) : null;
+    const closeDate = new Intl.DateTimeFormat('en-US', { timeZone: R.timeZone, month: 'short', day: 'numeric' }).format(s.aftermovieCloses);
+    const heading = st.phase === 'countdown' ? 'Next show!' : st.phase === 'live' ? 'Happening now!' : 'Latest show';
+    const stageLabel = movie ? 'The aftermovie is out' : st.phase === 'countdown' ? st.mini : st.phase === 'closed' ? 'Aftermovie in the works' : st.label;
+    let accept = null;
+    if (!movie && st.phase === 'live') accept = { on: true, text: 'Shooting tonight? Share your footage after the show' };
+    if (!movie && st.phase === 'footage') accept = { on: true, text: 'Accepting footage until ' + closeDate };
+    if (!movie && st.phase === 'closed') accept = { on: false, text: 'Not accepting aftermovie footage · gallery photos still welcome' };
+    const cta = movie ? '' : st.phase === 'closed' ? 'SEND GALLERY PHOTOS →' : 'SHARE YOUR FOOTAGE →';
     return {
-      cdOn: true,
-      cdCounting: counting, cdStatic: !counting,
-      cdKicker: (sched.event + (st.mini ? ' · ' + st.mini : '')).toUpperCase(),
-      cdLabel: (st.miniCount || '').toUpperCase(),
-      cdDigits: digits,
-      cdText: word.toUpperCase(),
-      cdStripLabel: stripLabel.toUpperCase(),
-      cdStripValue: stripDigits ? digits : word.toUpperCase(),
-      cdStripValueStyle: "font-family:'Anton',sans-serif; font-size:15px; letter-spacing:0.05em; font-variant-numeric:tabular-nums; color:" + (stripDigits ? '#e5ffdf' : '#39FF14') + ';',
-      cdAria: sched.event + ': ' + (t ? st.miniCount + ' ' + t.days + ' days, ' + t.hours + ' hours, ' + t.minutes + ' minutes' : word) + '. Share your footage.'
+      nsOn: true,
+      nsRef: 'events/' + ev.index,
+      nsTab: f.kind === 'next' ? (st.phase === 'live' ? 'Happening now' : 'Next show') : 'Latest show',
+      nsHeading: heading,
+      nsStageLabel: stageLabel || '',
+      nsName: ev.name,
+      nsMeta: [ev.date, ev.place].filter(Boolean).join(' · '), nsHasMeta: !!(ev.date || ev.place),
+      nsCounting: !!t,
+      nsCountLabel: st.phase === 'footage' ? 'Footage uploads close in' : st.countdownLabel || '',
+      nsDays: t ? String(t.days) : '', nsHours: t ? pad(t.hours) : '', nsMinutes: t ? pad(t.minutes) : '', nsSeconds: t ? pad(t.seconds) : '',
+      nsTimerAria: t ? (st.phase === 'footage' ? 'Footage uploads close in ' : st.countdownLabel + ' ') + t.days + ' days, ' + t.hours + ' hours and ' + t.minutes + ' minutes' : '',
+      nsLive: !movie && st.phase === 'live',
+      nsStatus: !movie && after,
+      nsHeadline: st.headline, nsCopy: st.copy,
+      nsHasMovie: movie,
+      nsMovieThumb: movie ? 'https://i.ytimg.com/vi/' + ev.aftermovie + '/hqdefault.jpg' : '',
+      nsWatch: () => this.setState({ movieYt: ev.aftermovie }),
+      nsWatchAria: 'Watch the ' + ev.name + ' aftermovie',
+      nsHasAccept: !!accept,
+      nsAcceptDot: accept ? (accept.on ? '●' : '○') : '',
+      nsAcceptText: accept ? accept.text.toUpperCase() : '',
+      nsAcceptStyle: 'display:inline-flex; align-items:center; gap:8px; margin-top:20px; padding:8px 14px; font-size:12px; font-weight:800; letter-spacing:0.1em; border:1px solid ' +
+        (accept && accept.on ? 'rgba(57,255,20,0.55); color:#39FF14; background:rgba(57,255,20,0.07);' : 'rgba(255,255,255,0.18); color:#a9a9a6; background:rgba(255,255,255,0.03);'),
+      nsHasNote: !!ev.note, nsNote: ev.note,
+      nsHasCta: !!cta, nsCta: cta
     };
   }
 
   renderVals() {
     const R = window.XR_RAVERS;
+    const now = this.state.now;
     const events = R ? R.events() : [];
-    const up = events.filter(e => e.upcoming)[0] || null;
-    // The upcoming show first, then every show that has photos, newest first (the order in data/ravers.js).
-    const galleries = events.filter(e => e.upcoming || e.photos.length).map(e => ({
-      ...e,
-      isUpcoming: e.upcoming,
-      isPast: !e.upcoming,
+    // Galleries: a "share your footage" card for the upload page's show while it has no photos yet,
+    // then every show that has photos (newest first, the order in data/ravers.js).
+    const up = R ? R.uploadProject(now) : null;
+    const upStage = up ? R.stageAt(now, up.sched) : null;
+    const share = up && !up.photos.length && upStage && upStage.phase !== 'closed' ? [{
+      ...up, isShare: true, isPast: false,
+      kicker: upStage.phase === 'countdown' ? 'NEXT UP' : upStage.phase === 'live' ? 'HAPPENING NOW' : 'PHOTOS COMING SOON',
+      aria: 'Share your footage from ' + up.name
+    }] : [];
+    const galleries = share.concat(events.filter(e => e.photos.length).map(e => ({
+      ...e, isShare: false, isPast: true,
       countLabel: e.photos.length + (e.photos.length === 1 ? ' PHOTO' : ' PHOTOS') + ' →',
-      aria: e.upcoming ? 'Share your footage from ' + e.name : 'Open the ' + e.name + ' gallery'
-    }));
+      aria: 'Open the ' + e.name + ' gallery'
+    })));
     const movies = R ? R.aftermovies() : [];
-    const idx = this.state.movieIdx;
-    const cur = idx !== null ? movies[idx] : null;
+    const cur = this.state.movieYt;
+    const curMovie = cur ? (movies.filter(m => m.yt === cur)[0] || { title: 'Aftermovie', yt: cur }) : null;
     return {
-      ...this.countdown(R),
-      hasUpcoming: !!up,
-      upKicker: up ? (up.name + (up.date ? ' · ' + up.date : '')).toUpperCase() : '',
-      upBlurb: up ? up.blurb : '',
+      ...this.nextShow(R, now),
       galleries,
-      movies: movies.map((m, i) => ({
+      movies: movies.map(m => ({
         ...m,
         thumb: 'https://i.ytimg.com/vi/' + m.yt + '/hqdefault.jpg',
         playLabel: 'Play ' + m.title,
-        open: () => this.setState({ movieIdx: i })
+        open: () => this.setState({ movieYt: m.yt })
       })),
-      movieOpen: !!cur,
-      movieTitle: cur ? cur.title : '',
-      movieSrc: cur ? 'https://www.youtube.com/embed/' + cur.yt + '?autoplay=1&rel=0&playsinline=1&origin=' + encodeURIComponent(window.location.origin) : '',
-      movieYtUrl: cur ? 'https://www.youtube.com/watch?v=' + cur.yt : '',
-      closeMovie: () => this.setState({ movieIdx: null }),
+      movieOpen: !!curMovie,
+      movieTitle: curMovie ? curMovie.title : '',
+      movieSrc: curMovie ? 'https://www.youtube.com/embed/' + curMovie.yt + '?autoplay=1&rel=0&playsinline=1&origin=' + encodeURIComponent(window.location.origin) : '',
+      movieYtUrl: curMovie ? 'https://www.youtube.com/watch?v=' + curMovie.yt : '',
+      closeMovie: () => this.setState({ movieYt: null }),
       stopClick: e => e.stopPropagation()
     };
   }

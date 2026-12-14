@@ -948,6 +948,169 @@
     }
   });
 
+  // ---------- Colorado Ravers shows (data/ravers.js, on coloradoravers.xrobot.media) ----------
+  // Times are Denver time and stored with their offset ("2026-12-30T18:00:00-07:00"), so they mean the
+  // same moment for every visitor. Gallery photos aren't edited here yet.
+  var DENVER = 'America/Denver', DAY_MS = 86400000;
+  function denverParts(t) {
+    var o = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: DENVER, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      .formatToParts(new Date(t)).forEach(function (p) { o[p.type] = p.value; });
+    if (o.hour === '24') o.hour = '00';
+    return o;
+  }
+  function denverOffset(t) { // minutes, e.g. -420 in winter
+    var p = denverParts(t);
+    return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - t) / 60000);
+  }
+  function denverWallToTime(y, mo, d, hh, mm) {
+    var guess = Date.UTC(y, mo - 1, d, hh, mm), off = denverOffset(guess), t = guess - off * 60000, off2 = denverOffset(t);
+    return off2 === off ? t : guess - off2 * 60000;
+  }
+  function denverIso(t) {
+    var p = denverParts(t), off = denverOffset(t), a = Math.abs(off);
+    return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute + ':00' + (off < 0 ? '-' : '+') + ('0' + Math.floor(a / 60)).slice(-2) + ':' + ('0' + a % 60).slice(-2);
+  }
+  function toLocalInput(iso) { var t = Date.parse(iso); if (!isFinite(t)) return ''; var p = denverParts(t); return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute; }
+  function fromLocalInput(v) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || ''); return m ? denverWallToTime(+m[1], +m[2], +m[3], +m[4], +m[5]) : NaN; }
+  function showSlug(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
+  function quietChange() { window.dispatchEvent(new CustomEvent('xr-data-change', { detail: { page: PAGE } })); refreshBar(); }
+
+  function showStatus(e) {
+    var R = window.XR_RAVERS, s = R && R.scheduleOf(e);
+    var photos = (e.photos || []).length ? (e.photos.length + ' photo' + (e.photos.length === 1 ? '' : 's')) : '';
+    if (!s) return [photos || 'No nights set yet', e.date].filter(Boolean).join(' · ');
+    var st = R.stageAt(Date.now(), s);
+    var word = st.phase === 'countdown' ? 'Coming up' : st.phase === 'live' ? 'Happening now' : st.phase === 'footage' ? 'Taking footage' : e.aftermovie ? 'Aftermovie out' : 'Footage closed';
+    return [word, R.datesLabel(s), photos].filter(Boolean).join(' · ');
+  }
+  function nightTime(label, night, key, onChange) {
+    var input = h('input', { type: 'datetime-local', value: toLocalInput(night[key]) });
+    input.addEventListener('change', function () {
+      var t = fromLocalInput(input.value);
+      if (isFinite(t)) night[key] = denverIso(t); else delete night[key];
+      onChange();
+    });
+    return h('label', { class: 'xc-f' }, h('span', { text: label }), input);
+  }
+  function nightsBlock(e) {
+    var nights = e.nights || [];
+    var warn = h('p', { class: 'xc-note xc-warn' });
+    function check() {
+      var bad = nights.map(function (n, k) { var a = Date.parse(n.start), b = Date.parse(n.end); return isFinite(a) && isFinite(b) && b <= a ? 'Night ' + (k + 1) + ' ends before it starts.' : ''; }).filter(Boolean);
+      warn.textContent = bad.join(' ');
+      warn.style.display = bad.length ? '' : 'none';
+    }
+    function after() { e.nights = nights; check(); quietChange(); }
+    check();
+    return h('div', { class: 'xc-sec' },
+      h('div', { class: 'xc-h' }, 'Nights ', h('em', { text: 'Denver time' })),
+      nights.length ? null : h('p', { class: 'xc-note', text: 'Add the show’s nights to put it on the home page with a countdown.' }),
+      nights.map(function (n, i) {
+        return h('div', { class: 'xc-night' },
+          h('div', { class: 'xc-night-h' },
+            h('b', { text: nights.length > 1 ? 'Night ' + (i + 1) : 'The show' }),
+            h('button', { type: 'button', class: 'xc-ic xc-del', title: 'Remove this night', onclick: function () {
+              nights.splice(i, 1); if (nights.length) e.nights = nights; else delete e.nights; changed();
+            } }, '✕')),
+          h('div', { class: 'xc-night-times' }, nightTime('Starts', n, 'start', after), nightTime('Ends', n, 'end', after)));
+      }),
+      warn,
+      h('button', { type: 'button', class: 'xc-btn', onclick: function () {
+        var last = nights[nights.length - 1], a = last && Date.parse(last.start), b = last && Date.parse(last.end);
+        var start, end;
+        if (isFinite(a) && isFinite(b)) { start = a + DAY_MS; end = b + DAY_MS; }
+        else { // a week from today, 8 PM to 2 AM
+          var p = denverParts(Date.now() + 7 * DAY_MS);
+          start = denverWallToTime(+p.year, +p.month, +p.day, 20, 0); end = start + 6 * 3600000;
+        }
+        nights.push({ start: denverIso(start), end: denverIso(end) }); e.nights = nights; changed();
+      } }, '+ Add ' + (nights.length ? 'another night' : 'the show’s night')),
+      h('p', { class: 'xc-note', text: 'Footage windows follow the last night: editing begins 1 week after, the late window opens at 2 weeks, and aftermovie uploads close at 4 weeks (gallery photos are still taken after that).' }));
+  }
+  function aftermovieBlock(e) {
+    var status = h('div', { class: 'xc-yt-status' });
+    var thumb = h('img', { class: 'xc-big', alt: '', style: { display: 'none' } });
+    var input = h('input', { type: 'text', value: e.aftermovie ? 'https://youtu.be/' + e.aftermovie : '', placeholder: 'YouTube link, once the aftermovie is out' });
+    var timer = null;
+    function apply() {
+      var raw = input.value.trim();
+      if (!raw) { if (e.aftermovie) { delete e.aftermovie; quietChange(); } thumb.style.display = 'none'; status.className = 'xc-yt-status'; status.textContent = ''; return; }
+      var id = ytId(raw);
+      if (!id) { status.className = 'xc-yt-status err'; status.textContent = '✕ That doesn’t look like a YouTube link or video ID.'; return; }
+      thumb.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; thumb.style.display = '';
+      if (id !== e.aftermovie) { e.aftermovie = id; quietChange(); }
+      status.className = 'xc-yt-status'; status.textContent = 'Checking with YouTube…';
+      ytCheck(id).then(function (r) {
+        if (e.aftermovie !== id) return;
+        status.className = 'xc-yt-status ' + (r.ok ? 'ok' : r.ok === false ? 'err' : 'warn');
+        status.textContent = r.ok ? '✓ ' + (r.title || 'Video found') : (r.ok === false ? '✕ ' : '! ') + r.why;
+      });
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(apply, 450); });
+    setTimeout(apply, 0);
+    return h('div', { class: 'xc-sec' },
+      h('div', { class: 'xc-h' }, 'Aftermovie'),
+      h('label', { class: 'xc-f' }, input, h('small', { text: 'When it’s out, the home page says “Watch the aftermovie now” (once the show is over and no other show is coming up), and it joins the Aftermovies row.' })),
+      status, thumb);
+  }
+
+  ADAPTERS.ravers = listAdapter({
+    title: 'Colorado Ravers', listKey: 'events', noun: 'show', plural: 'Shows', addAtEnd: false,
+    tip: 'Shows, newest first. The home page’s Next Show section counts down to the soonest show that isn’t over yet; with none coming up it shows the latest show’s status. Click that section on the page to edit its show.',
+    rowTitle: function (e) { return e.name; },
+    rowSub: showStatus,
+    rowThumb: function (e) { var c = e.cover || (e.photos && e.photos[0] && (e.photos[0].src || e.photos[0])); return c ? previewOf(c) : (e.aftermovie ? 'https://i.ytimg.com/vi/' + e.aftermovie + '/mqdefault.jpg' : ''); },
+    newItem: function (all) {
+      var id = 'new-show', n = 2;
+      while (all.some(function (e) { return e.id === id; })) id = 'new-show-' + (n++);
+      return { id: id, name: 'New show' };
+    },
+    prePublish: async function () {
+      var probs = [], ids = {};
+      (S.data.events || []).forEach(function (e, i) {
+        var nm = e.name || 'Show ' + (i + 1);
+        if (!e.name) probs.push('• Show ' + (i + 1) + ' has no name.');
+        if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(e.id || '')) probs.push('• ' + nm + ': the gallery address can only use lowercase letters, numbers and dashes.');
+        else if (ids[e.id]) probs.push('• ' + nm + ': another show already uses the gallery address “' + e.id + '”.');
+        else ids[e.id] = 1;
+        (e.nights || []).forEach(function (n, k) {
+          var a = Date.parse(n.start), b = Date.parse(n.end);
+          if (!isFinite(a) || !isFinite(b)) probs.push('• ' + nm + ', night ' + (k + 1) + ': needs a start and an end.');
+          else if (b <= a) probs.push('• ' + nm + ', night ' + (k + 1) + ': ends before it starts.');
+        });
+      });
+      var vids = (S.data.events || []).filter(function (e) { return e.aftermovie; });
+      var rs = await Promise.all(vids.map(function (e) { return ytCheck(e.aftermovie); }));
+      vids.forEach(function (e, k) { if (rs[k].ok === false) probs.push('• ' + (e.name || e.aftermovie) + ' aftermovie: ' + rs[k].why); });
+      return probs;
+    },
+    fields: function (e) {
+      // A new show's gallery address follows its name until it has photos.
+      var autoId = !(e.photos && e.photos.length) && (/^new-show(-\d+)?$/.test(e.id || '') || e.id === showSlug(e.name));
+      var idInput;
+      var idField = field('Gallery address', e, 'id', { keepEmpty: true, hint: 'coloradoravers.xrobot.media/galleries/… · lowercase letters, numbers and dashes. Changing it breaks links to an existing gallery.' });
+      idInput = idField.querySelector('input');
+      idInput.addEventListener('input', function () { autoId = false; });
+      return [
+        h('div', { class: 'xc-sec' },
+          field('Show name', e, 'name', { keepEmpty: true, ph: 'e.g. Decadence 27-28', onInput: function (v) {
+            if (autoId && showSlug(v)) { e.id = showSlug(v); idInput.value = e.id; }
+          } }),
+          idField,
+          field('Venue', e, 'place', { ph: 'e.g. Colorado Convention Center · Denver, CO' }),
+          field('Dates as shown', e, 'date', { ph: 'Leave empty to use the nights’ dates', hint: 'Optional, e.g. Dec 30 – 31, 2026.' }),
+          field('About this show', e, 'blurb', { area: true, rows: 3 })),
+        nightsBlock(e),
+        h('div', { class: 'xc-sec' },
+          h('div', { class: 'xc-h' }, 'Project status'),
+          field('Project notes', e, 'note', { area: true, rows: 3, ph: 'Where the aftermovie is at, e.g. “Sorting clips this week, first cut next week.”', hint: 'Shown with this show’s status on the home page and the upload page. Leave empty for none.' })),
+        aftermovieBlock(e),
+        h('p', { class: 'xc-note', text: 'Gallery photos for a show are added by hand for now (data/ravers.js).' })
+      ];
+    }
+  });
+
   var A = ADAPTERS[PAGE];
   if (!A) { console.warn('[xr-cms] No editor for page "' + PAGE + '" yet.'); return; }
 
@@ -1165,6 +1328,11 @@
     '#xr-cms .xc-f small{font-size:11px;color:#7c7c79}',
     '#xr-cms input[type=text],#xr-cms input[type=password],#xr-cms textarea{width:100%;padding:9px 10px;border-radius:4px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:13px;resize:vertical}',
     '#xr-cms input:focus,#xr-cms textarea:focus{outline:none;border-color:' + ACCENT + '}',
+    '#xr-cms input[type=datetime-local]{width:100%;padding:8px 10px;border-radius:4px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:13px;color-scheme:dark}',
+    '#xr-cms .xc-night{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:6px;background:rgba(255,255,255,.02)}',
+    '#xr-cms .xc-night-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}',
+    '#xr-cms .xc-night-times{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+    '#xr-cms .xc-warn{color:#ffc94d}',
     '#xr-cms .xc-chk{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}',
     '#xr-cms .xc-list{display:flex;flex-direction:column;gap:6px}',
     '#xr-cms .xc-row{display:flex;align-items:center;gap:8px;padding:6px;border-radius:5px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);cursor:pointer}',

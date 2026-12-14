@@ -233,9 +233,9 @@
     </section>
     <div class="wrap hero">
       <section class="story" aria-labelledby="hero-title">
-        <div class="eyebrow purple">Decadence · Community aftermovie</div>
+        <div class="eyebrow purple" id="show-eyebrow">Decadence · Community aftermovie</div>
         <h1 id="hero-title">Your night.<br>Our <span>aftermovie.</span></h1>
-        <p class="intro">The drops. The countdown. Your favorite people. Share your Decadence photos and videos, and help Colorado Ravers tell the story from the crowd.</p>
+        <p class="intro">The drops. The countdown. Your favorite people. Share your <span id="show-name">Decadence</span> photos and videos, and help Colorado Ravers tell the story from the crowd.</p>
         <a class="mobile-jump" id="mobile-jump" href="upload#upload-title">Share your footage</a>
         <figure class="photo"><img src="assets/decadence/01.jpg" alt="Decadence stage lights and visuals above a crowd of festivalgoers"><figcaption>From the crowd. <span>For the community.</span></figcaption></figure>
       </section>
@@ -250,7 +250,7 @@
               <label class="field">Your first name / rave name <span class="required">*</span><input id="credit" type="text" placeholder="e.g. Ryan (xRobot)" maxlength="120" autocomplete="nickname" required><span class="field-help">How should we credit your featured footage?</span></label>
               <label class="field">Who was performing? <span class="optional">(optional)</span><input id="artist" type="text" placeholder="Artist or set name" maxlength="120"><span class="field-help">Not sure? Leave this blank.</span></label>
             </div>
-            <fieldset class="night-group"><legend>Which night was this captured? <span class="required">*</span></legend><div class="night-options">
+            <fieldset class="night-group"><legend>Which night was this captured? <span class="required">*</span></legend><div class="night-options" id="night-options">
               <label class="night-option"><input type="radio" name="night" value="day1" required><span>Night 1 · 12/30</span></label>
               <label class="night-option"><input type="radio" name="night" value="day2" required><span>Night 2 · 12/31</span></label>
             </div></fieldset>
@@ -292,8 +292,10 @@
 <script>
 // The show's schedule and stages come from the upcoming event in data/ravers.js (read by
 // xr-ravers.js), so this page and the home page countdown always agree. Official hours for
-// Decadence 26-27: 6 PM–2 AM Denver time, Dec 30 and 31, 2026.
-const PROJECT_SCHEDULE = window.XR_RAVERS ? window.XR_RAVERS.schedule() : null;
+// Decadence 26-27: 6 PM–2 AM Denver time, Dec 30 and 31, 2026. The show is the one whose footage
+// window is open, otherwise the next show (xr-ravers.js uploadProject).
+const PROJECT = window.XR_RAVERS ? window.XR_RAVERS.uploadProject(Date.now()) : null;
+const PROJECT_SCHEDULE = PROJECT ? PROJECT.sched : null;
 function projectStageAt(now) { return window.XR_RAVERS.stageAt(now, PROJECT_SCHEDULE); }
 function countdownParts(target, now) { return window.XR_RAVERS.countdownParts(target, now); }
 
@@ -347,22 +349,45 @@ function updateProjectStatus() {
   }
 }
 
+// The night choices (form and per-clip), the show's name in the copy, and Ryan's project notes.
+function nightChoices() {
+  if (!PROJECT_SCHEDULE) return [['day1', 'Night 1 · 12/30'], ['day2', 'Night 2 · 12/31']];
+  const md = t => new Intl.DateTimeFormat('en-US', { timeZone: PROJECT_SCHEDULE.timeZone, month: 'numeric', day: 'numeric' }).format(t);
+  const n = PROJECT_SCHEDULE.nights.length;
+  return PROJECT_SCHEDULE.nights.map((night, k) => ['day' + (k + 1), (n > 1 ? 'Night ' + (k + 1) : 'The show') + ' · ' + md(night.start)]);
+}
+function applyShow() {
+  document.getElementById('show-eyebrow').textContent = PROJECT.name + ' · Community aftermovie';
+  document.getElementById('show-name').textContent = PROJECT.name;
+  const choices = nightChoices(), box = document.getElementById('night-options');
+  box.replaceChildren(...choices.map(([value, label]) => {
+    const input = document.createElement('input'); input.type = 'radio'; input.name = 'night'; input.value = value; input.required = true;
+    if (choices.length === 1) input.checked = true;
+    const span = document.createElement('span'); span.textContent = label;
+    const l = document.createElement('label'); l.className = 'night-option'; l.append(input, span);
+    input.addEventListener('change', updateNames);
+    return l;
+  }));
+  if (PROJECT.note) { document.getElementById('project-note').textContent = PROJECT.note; document.getElementById('project-note-wrap').hidden = false; }
+}
+
 function initializeProjectStatus() {
   if (!PROJECT_SCHEDULE) { document.getElementById('process-card').hidden = true; return; }
+  applyShow();
   // Edit mode only: preview how the page reads at each stage. Visitors always get the real time.
   document.getElementById('preview-stage').addEventListener('change',event => {
-    const day = 86400_000;
+    const day = 86400_000, nights = PROJECT_SCHEDULE.nights, last = nights[nights.length - 1];
     const samples = {
-      'before-night1':PROJECT_SCHEDULE.night1Start - 2 * day,
-      'night1':PROJECT_SCHEDULE.night1Start + 3600_000,
-      'between-nights':PROJECT_SCHEDULE.night1End + 3600_000,
-      'night2':PROJECT_SCHEDULE.night2Start + 3600_000,
-      'collecting':PROJECT_SCHEDULE.night2End + day,
+      'before-night1':nights[0].start - 2 * day,
+      'night1':nights[0].start + 3600_000,
+      'between-nights':nights[1] ? nights[0].end + 3600_000 : undefined,
+      'night2':nights[1] ? nights[1].start + 3600_000 : undefined,
+      'collecting':last.end + day,
       'editing':PROJECT_SCHEDULE.editingStarts + day,
       'late':PROJECT_SCHEDULE.lateWindowStarts + day,
       'gallery-only':PROJECT_SCHEDULE.aftermovieCloses + day
     };
-    projectPreviewEpoch = Object.hasOwn(samples,event.target.value) ? samples[event.target.value] : null;
+    projectPreviewEpoch = samples[event.target.value] ?? null;
     projectPreviewStarted = Date.now();
     updateProjectStatus();
   });
@@ -512,7 +537,7 @@ function render() {
     const fields = document.createElement('div'); fields.className = 'clip-fields';
     const nightLabel = document.createElement('label'); nightLabel.className = 'field'; nightLabel.textContent = 'Night for this clip';
     const nightSelect = document.createElement('select'); nightSelect.setAttribute('aria-label', 'Night for ' + entry.file.name);
-    for (const [value, text] of [['','Use selected night'],['day1','Night 1 · 12/30'],['day2','Night 2 · 12/31']]) {
+    for (const [value, text] of [['','Use selected night'], ...nightChoices()]) {
       const option = document.createElement('option'); option.value = value; option.textContent = text; nightSelect.append(option);
     }
     nightSelect.value = entry.nightOverride;
