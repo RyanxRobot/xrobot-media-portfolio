@@ -42,6 +42,14 @@
       94.5% { opacity:0.7; transform:translate(-2px,1px); }
       96%   { opacity:0; transform:translate(0,0); }
     }
+    /* Show countdown: top right of the banner on wide screens; a thin strip under the banner when
+       there isn't room beside the name. */
+    [data-cr-cd="wide"] { display:flex; }
+    [data-cr-cd="strip"] { display:none; }
+    @media (max-width: 959px) {
+      [data-cr-cd="wide"] { display:none; }
+      [data-cr-cd="strip"] { display:flex; }
+    }
   </style>
   <script src="./xr-transition.js"></script>
   <script src="./xr-notify.js"></script>
@@ -52,13 +60,34 @@
 <div style="background:#0a0a0c; color:#f2f2f0; font-family:'Inter',sans-serif; min-height:100vh;">
 
   <header style="position:fixed; top:0; left:0; right:0; z-index:60; height:76px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; padding:0 clamp(20px,4vw,48px); background:#0a0a0c;">
-    <div style="display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
+    <div style="position:relative; display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
       <a href="#top" aria-label="Colorado Ravers, back to the top" style="font-family:'Anton',sans-serif; font-size:clamp(18px,2.4vw,24px); line-height:1; letter-spacing:0.04em; color:#fff; text-decoration:none;">COLORADO <span style="color:#39FF14;">RAVERS</span></a>
+      <sc-if value="{{ cdOn }}" hint-placeholder-val="{{ true }}">
+        <a href="/upload" data-cr-cd="wide" aria-label="{{ cdAria }}" style="position:absolute; right:0; top:50%; transform:translateY(-50%); align-items:center; gap:12px; padding:3px 12px; border:1px solid rgba(164,106,255,0.45); background:linear-gradient(115deg,rgba(27,16,35,0.95),rgba(16,16,20,0.95)); text-decoration:none; font-family:'Inter',sans-serif; white-space:nowrap;" style-hover="border-color:#39FF14;">
+          <span style="display:flex; flex-direction:column; gap:1px; line-height:1.1;">
+            <span style="font-size:9px; font-weight:800; letter-spacing:0.16em; color:#c4a0ff;">{{ cdKicker }}</span>
+            <sc-if value="{{ cdCounting }}" hint-placeholder-val="{{ true }}">
+              <span style="display:flex; align-items:baseline; gap:7px;"><span style="font-size:10px; font-weight:800; letter-spacing:0.12em; color:#bea9cf;">{{ cdLabel }}</span><span style="font-family:'Anton',sans-serif; font-size:17px; letter-spacing:0.05em; color:#e5ffdf; font-variant-numeric:tabular-nums;">{{ cdDigits }}</span></span>
+            </sc-if>
+            <sc-if value="{{ cdStatic }}" hint-placeholder-val="{{ false }}">
+              <span style="font-family:'Anton',sans-serif; font-size:17px; letter-spacing:0.05em; color:#39FF14;">{{ cdText }}</span>
+            </sc-if>
+          </span>
+          <span aria-hidden="true" style="font-size:13px; font-weight:800; color:#39FF14;">→</span>
+        </a>
+      </sc-if>
     </div>
     <div aria-hidden="true" style="height:4px; flex-shrink:0; background:linear-gradient(90deg,#ff2ec4,#2b46ff,#39FF14,#8A2BFF,#a51cff,#FF7A18,#ff1436,#8A94A6,#1F3A93,#fff200);"></div>
   </header>
   <div id="top" style="height:76px;"></div>
   <nav aria-label="Colorado Ravers" data-xr-avoid style="position:sticky; top:76px; z-index:50; background:rgba(10,10,12,0.28); backdrop-filter:blur(8px); border-top:1px solid rgba(0,0,0,0.7); border-bottom:1px solid rgba(0,0,0,0.7);">
+    <sc-if value="{{ cdOn }}" hint-placeholder-val="{{ true }}">
+      <a href="/upload" data-cr-cd="strip" aria-label="{{ cdAria }}" style="justify-content:center; align-items:center; gap:9px; padding:6px 16px; background:linear-gradient(90deg,#1b1023,#141018 50%,#1b1023); border-bottom:1px solid rgba(164,106,255,0.35); text-decoration:none; white-space:nowrap; overflow:hidden; font-family:'Inter',sans-serif;">
+        <span style="font-size:10px; font-weight:800; letter-spacing:0.14em; color:#c4a0ff;">{{ cdStripLabel }}</span>
+        <span style="{{ cdStripValueStyle }}">{{ cdStripValue }}</span>
+        <span aria-hidden="true" style="font-size:12px; font-weight:800; color:#39FF14;">→</span>
+      </a>
+    </sc-if>
     <div style="max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,64px); display:flex; align-items:center; gap:clamp(14px,2.4vw,28px); overflow-x:auto; scrollbar-width:none;">
       <a href="#galleries" style="flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:13px 0 0; text-decoration:none; white-space:nowrap;">
         <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; text-shadow:0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); color:#9a9a97;" style-hover="color:#fff;">Galleries</span>
@@ -237,12 +266,50 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { movieIdx: null };
+  state = { movieIdx: null, now: Date.now() };
   componentDidMount() {
     this.onKey = e => { if (e.key === 'Escape' && this.state.movieIdx !== null) this.setState({ movieIdx: null }); };
     window.addEventListener('keydown', this.onKey);
+    // The show countdown ticks once a second (only while there's an upcoming show with a schedule).
+    if (window.XR_RAVERS && window.XR_RAVERS.schedule()) {
+      this.tick = setInterval(() => this.setState({ now: Date.now() }), 1000);
+      this.onVis = () => { if (!document.hidden) this.setState({ now: Date.now() }); };
+      document.addEventListener('visibilitychange', this.onVis);
+    }
   }
-  componentWillUnmount() { window.removeEventListener('keydown', this.onKey); }
+  componentWillUnmount() {
+    window.removeEventListener('keydown', this.onKey);
+    clearInterval(this.tick);
+    if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
+  }
+
+  // The compact countdown, from the same schedule and stages as the upload page's status box.
+  countdown(R) {
+    const sched = R && R.schedule();
+    if (!sched) return { cdOn: false, cdCounting: false, cdStatic: false };
+    const now = this.state.now;
+    const st = R.stageAt(now, sched);
+    const counting = st.target !== null;
+    const t = counting ? R.countdownParts(st.target, now) : null;
+    const pad = n => String(n).padStart(2, '0');
+    const digits = t ? t.days + 'D ' + pad(t.hours) + 'H ' + pad(t.minutes) + 'M ' + pad(t.seconds) + 'S' : '';
+    const word = st.party ? "It's party time!" : st.galleryOnly ? 'Gallery photos welcome' : 'Share your footage';
+    // Phones get one line: a countdown before each night and near the cutoff, otherwise the status.
+    const stripDigits = counting && (st.id === 'before-night1' || st.id === 'between-nights' || st.id === 'late');
+    const stripLabel = stripDigits ? st.miniCount : (st.party || st.galleryOnly) ? sched.event : (st.mini || sched.event);
+    return {
+      cdOn: true,
+      cdCounting: counting, cdStatic: !counting,
+      cdKicker: (sched.event + (st.mini ? ' · ' + st.mini : '')).toUpperCase(),
+      cdLabel: (st.miniCount || '').toUpperCase(),
+      cdDigits: digits,
+      cdText: word.toUpperCase(),
+      cdStripLabel: stripLabel.toUpperCase(),
+      cdStripValue: stripDigits ? digits : word.toUpperCase(),
+      cdStripValueStyle: "font-family:'Anton',sans-serif; font-size:15px; letter-spacing:0.05em; font-variant-numeric:tabular-nums; color:" + (stripDigits ? '#e5ffdf' : '#39FF14') + ';',
+      cdAria: sched.event + ': ' + (t ? st.miniCount + ' ' + t.days + ' days, ' + t.hours + ' hours, ' + t.minutes + ' minutes' : word) + '. Share your footage.'
+    };
+  }
 
   renderVals() {
     const R = window.XR_RAVERS;
@@ -260,6 +327,7 @@ class Component extends DCLogic {
     const idx = this.state.movieIdx;
     const cur = idx !== null ? movies[idx] : null;
     return {
+      ...this.countdown(R),
       hasUpcoming: !!up,
       upKicker: up ? (up.name + (up.date ? ' · ' + up.date : '')).toUpperCase() : '',
       upBlurb: up ? up.blurb : '',

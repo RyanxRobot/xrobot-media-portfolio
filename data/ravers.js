@@ -6,6 +6,8 @@
                caption and date from data/photography.js, so those are written in one place.
      photographyEvent  the Photography page event whose date, place and write-up fill in what is missing here.
      credit    who took the photos (a photo can have its own "credit").
+     schedule  (the upcoming show) when each night starts and ends and when the footage windows change,
+               with the Denver offset written in. The home page countdown and the upload page both use it.
    aftermovies: YouTube video ids, shown in this order. */
 window.XR_DATA = window.XR_DATA || {};
 window.XR_DATA["ravers"] = {
@@ -16,7 +18,17 @@ window.XR_DATA["ravers"] = {
       "name": "Decadence 26-27",
       "date": "Dec 30 – 31, 2026",
       "upcoming": true,
-      "blurb": "Two nights to ring in 2027. Shooting the show? Share your photos and videos and help make the community aftermovie."
+      "blurb": "Two nights to ring in 2027. Shooting the show? Share your photos and videos and help make the community aftermovie.",
+      "schedule": {
+        "timeZone": "America/Denver",
+        "night1Start": "2026-12-30T18:00:00-07:00",
+        "night1End": "2026-12-31T02:00:00-07:00",
+        "night2Start": "2026-12-31T18:00:00-07:00",
+        "night2End": "2027-01-01T02:00:00-07:00",
+        "editingStarts": "2027-01-08T02:00:00-07:00",
+        "lateWindowStarts": "2027-01-15T02:00:00-07:00",
+        "aftermovieCloses": "2027-01-29T02:00:00-07:00"
+      }
     },
     {
       "id": "decadence-25-26",

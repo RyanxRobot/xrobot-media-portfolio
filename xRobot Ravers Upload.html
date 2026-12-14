@@ -180,6 +180,9 @@
     @media(max-width:430px) { .wrap { width:calc(100% - 36px); } .hero { padding-top:30px; } h1 { font-size:clamp(54px,17.4vw,68px); } .upload-card { padding:22px 18px; } .fields,.clip-fields { grid-template-columns:1fr; } h2 { font-size:32px; } .night-option { padding:10px 8px; gap:6px; } .night-options { gap:8px; } }
     @media(prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
   </style>
+  <!-- The show schedule (data/ravers.js) and the stage logic shared with the home page countdown. -->
+  <script src="./data/ravers.js"></script>
+  <script src="./xr-ravers.js"></script>
   <!-- Reduced motion switch and the site's motion preference (same as the other pages). -->
   <script src="./xr-transition.js"></script>
 </head>
@@ -287,70 +290,12 @@
   </footer>
 
 <script>
-// Official Decadence Colorado 2026 event hours: 6 p.m.–2 a.m., America/Denver.
-// All boundaries are explicit instants. Week windows begin after the final night.
-const PROJECT_SCHEDULE = Object.freeze({
-  timeZone:'America/Denver',
-  night1Start:Date.parse('2026-12-30T18:00:00-07:00'),
-  night1End:Date.parse('2026-12-31T02:00:00-07:00'),
-  night2Start:Date.parse('2026-12-31T18:00:00-07:00'),
-  night2End:Date.parse('2027-01-01T02:00:00-07:00'),
-  editingStarts:Date.parse('2027-01-08T02:00:00-07:00'),
-  lateWindowStarts:Date.parse('2027-01-15T02:00:00-07:00'),
-  aftermovieCloses:Date.parse('2027-01-29T02:00:00-07:00')
-});
-
-function projectStageAt(now, schedule = PROJECT_SCHEDULE) {
-  if (!Number.isFinite(now)) throw new TypeError('A valid timestamp is required.');
-  if (now < schedule.night1Start) return {
-    id:'before-night1',label:'Before the show',headline:'The countdown is on.',
-    copy:'Decadence is almost here. Get ready to capture the moments that make our community.',
-    countdownLabel:'Night 1 starts in',target:schedule.night1Start,targetLabel:'Night 1 starts',galleryOnly:false,party:false
-  };
-  if (now < schedule.night1End) return {
-    id:'night1',label:'Night 1 is live',headline:"It's party time!",
-    copy:'Night 1 is here. Enjoy the music, look out for each other, and bring your favorite moments back to Colorado Ravers.',
-    target:null,targetLabel:'Night 1 ends',milestone:schedule.night1End,galleryOnly:false,party:true
-  };
-  if (now < schedule.night2Start) return {
-    id:'between-nights',label:'Between the nights',headline:'Day 2 coming up!',
-    copy:'Night 1 was just the beginning. Rest up, save your clips, and get ready to do it all again.',
-    countdownLabel:'Night 2 starts in',target:schedule.night2Start,targetLabel:'Night 2 starts',galleryOnly:false,party:false
-  };
-  if (now < schedule.night2End) return {
-    id:'night2',label:'Night 2 is live',headline:"It's party time!",
-    copy:'Night 2 is here. Celebrate the countdown and capture the moments you want the community to remember.',
-    target:null,targetLabel:'Night 2 ends',milestone:schedule.night2End,galleryOnly:false,party:true
-  };
-  if (now < schedule.editingStarts) return {
-    id:'collecting',label:'Week 1 · Gathering footage',headline:'Now accepting footage!',
-    copy:'Send us your favorite clips from both nights. This first week is dedicated to gathering footage before editing begins.',
-    countdownLabel:'Editing begins in',target:schedule.editingStarts,targetLabel:'Editing begins',galleryOnly:false,party:false
-  };
-  if (now < schedule.lateWindowStarts) return {
-    id:'editing',label:'Week 2 · In the edit',headline:'Still accepting footage. Editing has begun.',
-    copy:'The community aftermovie is taking shape. You can still send your photos and videos while the edit is underway.',
-    countdownLabel:'Late submission window begins in',target:schedule.lateWindowStarts,targetLabel:'Late window begins',galleryOnly:false,party:false
-  };
-  if (now < schedule.aftermovieCloses) return {
-    id:'late',label:'Weeks 3–4 · Late submissions',headline:'Late footage is still welcome.',
-    copy:'Editing is underway. Footage can still be submitted, but inclusion in the aftermovie cannot be confirmed.',
-    countdownLabel:'Aftermovie submissions close in',target:schedule.aftermovieCloses,targetLabel:'Aftermovie submissions close',galleryOnly:false,party:false
-  };
-  return {
-    id:'gallery-only',label:'Gallery photos welcome',headline:'Aftermovie submissions are closed.',
-    copy:'Photo submissions are still welcome for hosting in the Colorado Ravers event gallery. Thank you for being part of the Colorado Ravers community. Aftermovie coming soon!',
-    target:null,targetLabel:'Aftermovie submissions closed',milestone:schedule.aftermovieCloses,galleryOnly:true,party:false
-  };
-}
-
-function countdownParts(target, now) {
-  let seconds = Math.max(0, Math.ceil((target - now) / 1000));
-  const days = Math.floor(seconds / 86400); seconds %= 86400;
-  const hours = Math.floor(seconds / 3600); seconds %= 3600;
-  const minutes = Math.floor(seconds / 60); seconds %= 60;
-  return {days,hours,minutes,seconds};
-}
+// The show's schedule and stages come from the upcoming event in data/ravers.js (read by
+// xr-ravers.js), so this page and the home page countdown always agree. Official hours for
+// Decadence 26-27: 6 PM–2 AM Denver time, Dec 30 and 31, 2026.
+const PROJECT_SCHEDULE = window.XR_RAVERS ? window.XR_RAVERS.schedule() : null;
+function projectStageAt(now) { return window.XR_RAVERS.stageAt(now, PROJECT_SCHEDULE); }
+function countdownParts(target, now) { return window.XR_RAVERS.countdownParts(target, now); }
 
 function isPhotoFile(file) {
   const mime = String(file.type || '').toLowerCase();
@@ -403,6 +348,7 @@ function updateProjectStatus() {
 }
 
 function initializeProjectStatus() {
+  if (!PROJECT_SCHEDULE) { document.getElementById('process-card').hidden = true; return; }
   // Edit mode only: preview how the page reads at each stage. Visitors always get the real time.
   document.getElementById('preview-stage').addEventListener('change',event => {
     const day = 86400_000;
