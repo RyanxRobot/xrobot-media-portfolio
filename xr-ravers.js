@@ -17,6 +17,8 @@
    Footage windows count from the last night's end: editing begins after 1 week, the late window opens
    after 2 weeks, aftermovie uploads close after 4 weeks (gallery photos are still taken after that).
    Override with editingStarts / lateWindowStarts / aftermovieCloses on the show.
+   The upload server (netlify/functions/upload.mts) reads these same dates, with this file, to decide
+   what it accepts: photos and videos until aftermovie uploads close, then gallery photos only.
    A photo that is also on the Photography page (same file) takes its title, caption and date from
    data/photography.js, and a show's date/place/write-up fall back to that page's event info.
 

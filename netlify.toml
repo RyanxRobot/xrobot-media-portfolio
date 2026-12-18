@@ -6,6 +6,11 @@
   command = "node netlify/site-info.mjs"
   functions = "netlify/functions"
 
+# The Colorado Ravers upload server (netlify/functions/upload.mts and drive.mts) reads the show list
+# with the same helpers the pages use, so both always agree on the dates.
+[functions]
+  included_files = ["data/ravers.js", "xr-ravers.js"]
+
 # ---------- Colorado Ravers: coloradoravers.xrobot.media ----------
 # The subdomain is a domain alias of this site (Netlify > Domain management) and, like xrobot.media,
 # sits behind Cloudflare's proxy, which supplies its HTTPS certificate. These rules only match that

@@ -193,6 +193,27 @@
     .file-name { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
     .file-size { color:#b3a9c1; font-size:14px; }
     .remove { width:34px; height:34px; background:transparent; border:0; color:#c4bbd0; font-size:23px; }
+    .queue li[data-state=complete] { border-color:#2f6b25; }
+    .queue li[data-state=failed] { border-color:#8a2f6b; }
+    .clip-state.ok { color:var(--green); }
+    .clip-state.err { color:#ffc2ec; }
+    .stop { display:block; margin:14px auto 0; padding:9px 16px; background:transparent; border:1px solid #4c3b58; color:#d9d1e3; font-size:13px; font-weight:700; }
+    .stop:hover { border-color:#c29bff; color:#fff; }
+    .message.ok { border-color:#2f6b25; background:#13240f; color:#ddffd5; }
+    /* The Google Drive box (edit mode only). */
+    .drive-panel { margin:0 0 22px; padding:14px 16px; border:1px dashed #6d5a86; background:#15111b; font-size:14px; color:#d9d1e3; line-height:1.55; scroll-margin-top:150px; }
+    .drive-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+    .drive-head strong { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#c4a0ff; }
+    .drive-head span { font-size:12px; color:#8f8999; }
+    .drive-panel p { margin:6px 0 0; overflow-wrap:anywhere; }
+    .drive-panel a { color:var(--green); text-decoration:underline; text-underline-offset:3px; }
+    .drive-msg.ok { color:#b9ffa8; }
+    .drive-msg.err { color:#ffc2ec; }
+    .drive-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .drive-actions:not(:has(button:not([hidden]))) { display:none; }
+    .drive-btn { padding:9px 14px; border:1px solid var(--green); background:var(--green); color:#080a06; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+    .drive-btn.quiet { background:transparent; color:#d9d1e3; border-color:#4c3b58; }
+    .drive-btn:disabled { opacity:.55; }
     .details { border-top:1px solid #28242f; padding-top:32px; padding-bottom:46px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:44px; }
     .detail h3 { margin:0 0 8px; font-size:16px; font-weight:800; }
     .detail p { margin:0; font-size:15px; color:var(--muted); }
@@ -272,7 +293,15 @@
         <h2 id="upload-title">Share your moments</h2>
         <p class="card-copy" data-cr-mode="aftermovie">Welcome to the City of Dreams. Share your footage and help tell our community's story.</p>
         <p class="card-copy" data-cr-mode="gallery" hidden>Send your photos from the show for the event gallery.</p>
-        <p class="opening-soon" id="opening-soon"><strong>Uploads open soon.</strong> The uploader is being connected. Check back closer to the show; this page and its address stay the same.</p>
+        <p class="opening-soon" id="opening-soon"><strong>Connecting to the uploader…</strong> One moment.</p>
+        <!-- Edit mode only: the Google Drive connection behind this page (netlify/functions/drive.mts). -->
+        <section class="drive-panel" id="drive-panel" data-xr-ph aria-labelledby="drive-title">
+          <div class="drive-head"><strong id="drive-title">Google Drive</strong><span>Only you see this</span></div>
+          <p id="drive-status">Checking the connection…</p>
+          <p id="drive-folder" hidden></p>
+          <p class="drive-msg" id="drive-msg" role="status" hidden></p>
+          <div class="drive-actions"><button type="button" class="drive-btn" id="drive-connect" hidden>Connect Google Drive</button><button type="button" class="drive-btn quiet" id="drive-disconnect" hidden>Disconnect</button></div>
+        </section>
         <form id="upload-form" novalidate>
           <fieldset class="form-fields" id="upload-fields">
             <div class="fields">
@@ -303,6 +332,7 @@
             <progress id="overall-progress" max="100" value="0" aria-label="Overall upload progress"></progress>
             <p class="progress-copy" id="transfer-status" aria-live="polite">Choose your files to build your upload queue.</p>
             <p class="progress-copy" id="transfer-bytes">0 B of 0 B</p>
+            <button type="button" class="stop" id="stop-uploads" hidden>Stop uploading</button>
           </section>
         </form>
       </section>
@@ -346,9 +376,10 @@ function isPhotoFile(file) {
 let projectPreviewEpoch = null;
 let projectPreviewStarted = null;
 let previousProjectPhase = null;
+let serverSkew = 0;   // the upload server's clock minus this device's (set when the uploader checks in)
 
 function projectNow() {
-  return projectPreviewEpoch === null ? Date.now() : projectPreviewEpoch + Date.now() - projectPreviewStarted;
+  return projectPreviewEpoch === null ? Date.now() + serverSkew : projectPreviewEpoch + Date.now() - projectPreviewStarted;
 }
 
 function setProjectText(id, text) {
@@ -495,10 +526,22 @@ function initializeProjectStatus() {
 })();
 </script>
 <script>
-// The uploader. Files go to Ryan's private Google Drive through the site's own server connection,
-// so contributors never sign in to Google. Until that connection is live, UPLOADS_OPEN stays false:
-// the form is shown but switched off, with an "Uploads open soon" note. Nothing is sent anywhere.
-const UPLOADS_OPEN = false;
+// The uploader. Files go to Ryan's private Google Drive through the site's own server connection
+// (netlify/functions/upload.mts; how it works and the setup: netlify/lib/drive.mts), so contributors
+// never sign in to Google. For each file the server checks the rules, names it and opens a one-file
+// upload link in the show's Drive folder; this page sends the bytes straight to Google in pieces,
+// picks up where Google left off after a dropped connection, and only says "Uploaded" once the server
+// has found the finished file in Drive. The form opens when the server says Drive is connected; until
+// then it stays off ("Uploads open soon"). The owner connects Drive in edit mode (Google Drive box).
+let uploadsOpen = false;
+let closedReason = 'checking';
+let CHUNK = 8 * 1024 * 1024;
+const CLOSED_NOTE = {
+  checking: '<strong>Connecting to the uploader…</strong> One moment.',
+  'not-connected': '<strong>Uploads open soon.</strong> The uploader is being connected. Check back closer to the show; this page and its address stay the same.',
+  paused: '<strong>Uploads are paused for a moment.</strong> Check back soon; this page and its address stay the same.',
+  offline: '<strong>Can’t reach the uploader.</strong> Check your connection, then reload this page.'
+};
 
 function safeSegment(value, fallback, limit = 48) {
   const clean = String(value || '').normalize('NFKD').replace(/[̀-ͯ]/g, '')
@@ -506,7 +549,9 @@ function safeSegment(value, fallback, limit = 48) {
   return clean || fallback;
 }
 
+// The name the Drive copy gets. The server makes the real one (the same way) and the page shows it.
 function filenameFor(entry, metadata) {
+  if (entry.savedName) return entry.savedName;
   const originalExtension = entry.file.name.match(/\.([a-zA-Z0-9]{1,10})$/)?.[1].toLowerCase();
   const mimeExtensions = { 'image/jpeg':'jpg', 'image/png':'png', 'image/heic':'heic', 'image/heif':'heif', 'image/webp':'webp', 'video/mp4':'mp4', 'video/quicktime':'mov', 'video/webm':'webm' };
   const extension = originalExtension || mimeExtensions[entry.file.type] || 'bin';
@@ -518,9 +563,10 @@ function filenameFor(entry, metadata) {
 // A show without nights to pick (an older show) files its photos under "gallery".
 function defaultNight() { return nightChoices().length ? 'day1' : 'gallery'; }
 
+// Overall progress is weighted by bytes, not by averaging the files' percentages.
 function aggregateProgress(entries) {
   const total = entries.reduce((sum, entry) => sum + entry.file.size, 0);
-  const sent = entries.reduce((sum, entry) => sum + Math.max(0, Math.min(entry.file.size, entry.sent || 0)), 0);
+  const sent = entries.reduce((sum, entry) => sum + (entry.state === 'complete' ? entry.file.size : Math.max(0, Math.min(entry.file.size, entry.sent || 0))), 0);
   return { total, sent, percent:total ? Math.min(100, Math.floor(sent / total * 100)) : 0 };
 }
 
@@ -536,15 +582,35 @@ const percent = document.querySelector('#overall-percent');
 const status = document.querySelector('#transfer-status');
 const byteStatus = document.querySelector('#transfer-bytes');
 const submitButton = document.querySelector('#submit');
+const stopButton = document.querySelector('#stop-uploads');
 const MAX_FILES = 10;
 const MAX_BYTES = 10_000_000_000;
 let selected = [];
 let nextSequence = 1;
 let galleryOnlyMode = false;
+let busy = false;
+let stopRequested = false;
+let batchId = '';
+
+// A file's states: ready → waiting → starting → transferring (⇄ retrying) → finishing → complete,
+// or failed / canceled (both can be retried and pick up where Google left off).
+const ACTIVE = ['starting', 'transferring', 'retrying', 'finishing'];
+const STATE_TEXT = { ready:'Ready', waiting:'Waiting', starting:'Starting…', transferring:'Uploading', retrying:'Connection lost · retrying…', finishing:'Finishing in Google Drive…', complete:'Uploaded ✓', failed:'Failed', canceled:'Canceled' };
 
 function submitLabel() {
-  if (!UPLOADS_OPEN) return 'Uploads open soon';
+  if (!uploadsOpen) return closedReason === 'paused' ? 'Uploads paused' : closedReason === 'checking' ? 'Connecting…' : 'Uploads open soon';
+  if (busy) return 'Uploading…';
+  const pending = selected.filter(entry => entry.state !== 'complete');
+  if (selected.length && !pending.length) return 'Send more files';
+  if (pending.some(entry => entry.state === 'failed' || entry.state === 'canceled')) return 'Retry uploads';
   return galleryOnlyMode ? 'Submit gallery photos' : 'Upload files';
+}
+
+function refreshButtons() {
+  const label = submitLabel();
+  if (submitButton.textContent !== label) submitButton.textContent = label;
+  submitButton.disabled = !uploadsOpen || busy;
+  stopButton.hidden = !busy;
 }
 
 function setGalleryOnlyPolicy(enabled) {
@@ -559,14 +625,15 @@ function setGalleryOnlyPolicy(enabled) {
   document.querySelector('#gallery-consent-help').textContent = enabled ? 'Required for gallery photo submissions now that the aftermovie window is closed.' : 'Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.';
   document.querySelector('#file-help').textContent = enabled ? 'Gallery photos only. Up to 10 files, 10 GB each. Choose original photos from your camera roll.' : 'Videos preferred. Photos welcome. Up to 10 files, 10 GB each. Choose originals from your camera roll.';
   if (PROJECT) setHeroMode(enabled);
-  submitButton.textContent = submitLabel();
+  refreshButtons();
   if (changed) {
     render();
-    if (enabled && selected.some(entry => !isPhotoFile(entry.file))) announce('Aftermovie submissions are closed. Remove videos from the queue to submit gallery photos.');
+    if (enabled && selected.some(entry => entry.state !== 'complete' && !entry.session && !isPhotoFile(entry.file))) announce('Aftermovie submissions are closed. Remove videos from the queue to submit gallery photos.');
   }
 }
 
 function bytes(value) {
+  if (value >= 1_000_000_000_000) return (value / 1_000_000_000_000).toFixed(2) + ' TB';
   if (value >= 1_000_000_000) return (value / 1_000_000_000).toFixed(2) + ' GB';
   if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + ' MB';
   if (value >= 1000) return (value / 1000).toFixed(0) + ' KB';
@@ -577,13 +644,13 @@ function metadata() {
   return { credit:credit.value.trim(), artist:artist.value.trim(), night:form.querySelector('input[name=night]:checked')?.value || '', galleryConsent:document.querySelector('#gallery-permission').checked, aftermovieEligible:!galleryOnlyMode, submissionPurpose:galleryOnlyMode ? 'gallery-only' : 'aftermovie' };
 }
 
-function announce(text) { message.textContent = text; message.hidden = false; }
+function announce(text, tone) { message.textContent = text; message.className = 'message' + (tone ? ' ' + tone : ''); message.hidden = false; }
 
 function updateNames() {
   const meta = metadata();
   for (const entry of selected) {
     const row = list.querySelector(`[data-entry="${entry.sequence}"]`);
-    if (row) row.querySelector('.saved-name').textContent = 'Save as: ' + filenameFor(entry, meta);
+    if (row) row.querySelector('.saved-name').textContent = (entry.state === 'complete' ? 'Saved as: ' : 'Save as: ') + filenameFor(entry, meta);
   }
   document.querySelector('#filename-label').textContent = selected.length ? 'First file will be saved as' : 'Example filename';
   document.querySelector('#filename-example').textContent = selected.length ? filenameFor(selected[0], meta) : filenameFor(
@@ -592,25 +659,63 @@ function updateNames() {
   );
 }
 
-function updateProgress(entries, label) {
-  const result = aggregateProgress(entries);
+function rowState(entry) {
+  if (entry.state === 'failed') return ['Failed: ' + (entry.error || 'tap Retry uploads.'), 'err'];
+  if (entry.state === 'complete') return [STATE_TEXT.complete, 'ok'];
+  if (galleryOnlyMode && !entry.session && !isPhotoFile(entry.file)) return ['Remove video: aftermovie submissions closed', 'err'];
+  return [STATE_TEXT[entry.state] || 'Ready', ''];
+}
+
+function overallText() {
+  const n = selected.length;
+  if (!n) return 'Choose your files to build your upload queue.';
+  const done = selected.filter(entry => entry.state === 'complete').length;
+  const failed = selected.filter(entry => entry.state === 'failed').length;
+  const s = n === 1 ? '' : 's';
+  if (busy) {
+    const active = selected.find(entry => ACTIVE.includes(entry.state));
+    const what = !active ? 'Uploading' : active.state === 'retrying' ? 'Connection lost, retrying ' + active.file.name : active.state === 'finishing' ? 'Finishing ' + active.file.name : 'Uploading ' + active.file.name;
+    return `${done} of ${n} uploaded · ${what}`;
+  }
+  if (done === n) return `All ${n} file${s} uploaded.`;
+  if (done || failed) return `${done} of ${n} uploaded${failed ? ` · ${failed} failed` : ''}.`;
+  return `${n} file${s} ready.`;
+}
+
+// Progress, states and buttons, from the queue (cheap enough to run on every progress event).
+let refreshQueued = false;
+function tick() {
+  if (refreshQueued) return;
+  refreshQueued = true;
+  requestAnimationFrame(() => { refreshQueued = false; refresh(); });
+}
+function refresh() {
+  const result = aggregateProgress(selected);
   overall.value = result.percent;
   percent.textContent = result.percent + '%';
   byteStatus.textContent = bytes(result.sent) + ' of ' + bytes(result.total);
-  if (label) status.textContent = label;
+  const summary = overallText();
+  if (status.textContent !== summary) status.textContent = summary;
   for (const entry of selected) {
     const row = list.querySelector(`[data-entry="${entry.sequence}"]`);
     if (!row) continue;
-    const value = entry.file.size ? Math.floor((entry.sent || 0) / entry.file.size * 100) : 0;
+    const value = entry.state === 'complete' ? 100 : entry.file.size ? Math.min(100, Math.floor((entry.sent || 0) / entry.file.size * 100)) : 0;
     row.querySelector('progress').value = value;
     row.querySelector('.clip-percent').textContent = value + '%';
-    row.querySelector('.clip-state').textContent = galleryOnlyMode && !isPhotoFile(entry.file) ? 'Remove video: aftermovie submissions closed' : value === 100 ? 'Uploaded' : value > 0 ? 'Uploading' : 'Ready';
+    const [text, tone] = rowState(entry);
+    const state = row.querySelector('.clip-state');
+    if (state.textContent !== text) state.textContent = text;
+    state.className = 'clip-state' + (tone ? ' ' + tone : '');
+    row.dataset.state = entry.state;
+    const inRun = busy && (entry.state === 'waiting' || ACTIVE.includes(entry.state));
+    const x = row.querySelector('.remove');
+    x.hidden = entry.state === 'complete' || (busy && !inRun);
+    x.setAttribute('aria-label', (inRun ? 'Cancel upload of ' : 'Remove ') + entry.file.name);
+    x.title = inRun ? 'Cancel this upload' : 'Remove';
+    const frozen = busy || !!entry.session || entry.state === 'complete';
+    row.querySelectorAll('.clip-edit select, .clip-edit input').forEach(el => { el.disabled = frozen; });
   }
-}
-
-function resetProgress() {
-  selected.forEach(entry => entry.sent = 0);
-  updateProgress(selected, selected.length ? `${selected.length} file${selected.length === 1 ? '' : 's'} ready.` : 'Choose your files to build your upload queue.');
+  refreshButtons();
 }
 
 function render() {
@@ -626,7 +731,10 @@ function render() {
     const size = document.createElement('span'); size.className = 'file-size'; size.textContent = bytes(entry.file.size);
     info.append(name, size);
     const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove'; remove.textContent = '×'; remove.setAttribute('aria-label', 'Remove ' + entry.file.name);
-    remove.addEventListener('click', () => { selected = selected.filter(other => other !== entry); render(); resetProgress(); });
+    remove.addEventListener('click', () => {
+      if (busy) { cancelEntry(entry); return; }
+      selected = selected.filter(other => other !== entry); render();
+    });
     top.append(mark, info, remove);
     const savedName = document.createElement('span'); savedName.className = 'saved-name';
     const bar = document.createElement('progress'); bar.max = 100; bar.value = 0; bar.setAttribute('aria-label', 'Upload progress for ' + entry.file.name);
@@ -653,38 +761,252 @@ function render() {
     row.append(top, savedName, bar, progressState, details); list.append(row);
   });
   updateNames();
-  updateProgress(selected);
+  refresh();
 }
 
 function addFiles(files) {
-  if (!UPLOADS_OPEN) return;
+  if (!uploadsOpen || busy) return;
   const errors = [];
   for (const file of files) {
     if (galleryOnlyMode && !isPhotoFile(file)) { errors.push('Aftermovie submissions are closed. Only gallery photos can be selected now.'); continue; }
     if (!/^(image|video)\//.test(file.type) && !/\.(mp4|mov|m4v|webm|mkv|avi|heic|heif|jpg|jpeg|png|webp)$/i.test(file.name)) { errors.push('Only photos and videos can be selected.'); continue; }
     if (!file.size || file.size > MAX_BYTES) { errors.push('Each file must contain data and be no larger than 10 GB.'); continue; }
     if (selected.some(entry => entry.file.name === file.name && entry.file.size === file.size && entry.file.lastModified === file.lastModified)) continue;
-    if (selected.length >= MAX_FILES) { errors.push('Choose up to 10 files per batch.'); break; }
-    selected.push({ file, sequence:nextSequence++, nightOverride:'', artistOverride:'', sent:0 });
+    if (selected.filter(entry => entry.state !== 'complete').length >= MAX_FILES) { errors.push('Choose up to 10 files per batch.'); break; }
+    selected.push({ file, sequence:nextSequence++, nightOverride:'', artistOverride:'', sent:0, state:'ready', error:'', session:null });
   }
   message.hidden = true;
-  render(); resetProgress();
+  render();
   if (errors.length) announce([...new Set(errors)].join(' '));
 }
 
-// Switch the form on or off to match UPLOADS_OPEN.
+// The form follows the server: open once Google Drive is connected, otherwise switched off.
 function applyOpenState() {
-  document.querySelector('#upload-fields').disabled = !UPLOADS_OPEN;
-  document.querySelector('#opening-soon').hidden = UPLOADS_OPEN;
-  document.querySelector('#transfer-note').hidden = !UPLOADS_OPEN;
-  document.querySelector('#progress-panel').hidden = !UPLOADS_OPEN;
-  submitButton.disabled = !UPLOADS_OPEN;
-  submitButton.textContent = submitLabel();
+  const note = document.querySelector('#opening-soon');
+  note.hidden = uploadsOpen;
+  if (!uploadsOpen) note.innerHTML = CLOSED_NOTE[closedReason] || CLOSED_NOTE['not-connected'];
+  document.querySelector('#upload-fields').disabled = !uploadsOpen;
+  document.querySelector('#transfer-note').hidden = !uploadsOpen;
+  document.querySelector('#progress-panel').hidden = !uploadsOpen;
+  refreshButtons();
 }
 
-drop.addEventListener('click', () => { if (UPLOADS_OPEN) picker.click(); });
+// Asks the server whether uploads are open, which mode its clock says (aftermovie footage or gallery
+// photos), and how far this device's clock is off (the status box counts down in server time).
+let lastCheck = 0;
+async function checkServer() {
+  lastCheck = Date.now();
+  let answer = null;
+  if (PROJECT) {
+    try {
+      const response = await fetch('/api/upload?e=' + encodeURIComponent(PROJECT.id), { cache:'no-store', credentials:'same-origin' });
+      if (response.ok) answer = await response.json();
+    } catch (error) { if (!navigator.onLine) closedReason = 'offline'; }
+  }
+  if (answer && typeof answer.now === 'number') {
+    serverSkew = answer.now - Date.now();
+    if (PROJECT_SCHEDULE) updateProjectStatus();   // show the stage by the server's clock straight away
+  }
+  uploadsOpen = !!(answer && answer.open);
+  if (answer) closedReason = answer.reason || 'not-connected';
+  else if (closedReason !== 'offline') closedReason = 'not-connected';
+  if (answer && answer.chunkBytes) CHUNK = answer.chunkBytes;
+  if (answer && answer.mode && !busy) setGalleryOnlyPolicy(answer.mode === 'gallery');
+  applyOpenState();
+}
+
+// ---------- sending ----------
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const whenOnline = () => navigator.onLine ? Promise.resolve() : new Promise(resolve => addEventListener('online', resolve, { once:true }));
+
+// The upload server (netlify/functions/upload.mts). Retries brief hiccups.
+async function api(body, tries = 3) {
+  for (let attempt = 1; ; attempt++) {
+    let response = null, answer = null;
+    try {
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 30000);
+      response = await fetch('/api/upload', { method:'POST', credentials:'same-origin', headers:{ 'content-type':'application/json' }, body:JSON.stringify(body), signal:controller.signal });
+      clearTimeout(timer);
+      try { answer = await response.json(); } catch (error) { answer = null; }
+    } catch (error) { response = null; }
+    if (response && response.ok && answer && answer.ok) return answer;
+    const again = !response || response.status === 429 || (response.status >= 500 && response.status !== 503 && response.status !== 507);
+    if (again && attempt < tries) { await sleep(1500 * attempt); await whenOnline(); continue; }
+    const error = new Error((answer && answer.error) || (response ? 'The upload server answered ' + response.status + '.' : 'Couldn’t reach the upload server. Check your connection.'));
+    error.code = answer && answer.code; error.fatal = !!(answer && answer.fatal);
+    throw error;
+  }
+}
+
+function setState(entry, state) { entry.state = state; tick(); }
+
+// Sends one file's bytes to its Google upload link, a piece at a time. Resolves with Google's file
+// record ({ id, name }); rejects with .restart when the link has expired, or .canceled.
+function transfer(entry) {
+  return new Promise((resolve, reject) => {
+    const size = entry.file.size, session = entry.session;
+    let offset = entry.confirmed || 0, failures = 0, settled = false;
+    const finish = (fn, value) => { if (settled) return; settled = true; entry.xhr = null; entry.abort = null; fn(value); };
+    const expired = () => Object.assign(new Error('The upload link expired. Tap Retry uploads to send this file again.'), { restart:true });
+    entry.abort = () => { if (entry.xhr) entry.xhr.abort(); finish(reject, Object.assign(new Error('Canceled'), { canceled:true })); };
+    function send() {
+      if (settled) return;
+      if (offset >= size) { retryLater(); return; }   // every byte sent but Google hasn't confirmed: ask again
+      const end = Math.min(offset + session.chunk, size);
+      const xhr = new XMLHttpRequest();
+      entry.xhr = xhr;
+      xhr.open('PUT', session.url);
+      xhr.timeout = 10 * 60 * 1000;
+      xhr.setRequestHeader('Content-Range', 'bytes ' + offset + '-' + (end - 1) + '/' + size);
+      xhr.upload.onprogress = event => { entry.sent = offset + Math.min(event.loaded, end - offset); tick(); };
+      xhr.onload = () => answered(xhr, end);
+      xhr.onerror = xhr.ontimeout = () => { if (entry.xhr === xhr) retryLater(); };
+      xhr.send(entry.file.slice(offset, end));
+    }
+    function answered(xhr, end) {
+      const code = xhr.status;
+      if (code === 200 || code === 201) {
+        let file = null;
+        try { file = JSON.parse(xhr.responseText); } catch (error) { file = null; }
+        if (file && file.id) { entry.sent = size; finish(resolve, file); } else recover();
+        return;
+      }
+      if (code === 308) {
+        // Google says how much it has. If the browser can't read that, assume the whole piece arrived;
+        // if it didn't, Google refuses the next piece (400) and the server finds the real place.
+        const range = /bytes=\d+-(\d+)/.exec(xhr.getResponseHeader('Range') || '');
+        offset = range ? Number(range[1]) + 1 : end;
+        entry.confirmed = offset; entry.sent = offset; failures = 0;
+        if (entry.state !== 'transferring') setState(entry, 'transferring');
+        send();
+        return;
+      }
+      if (code === 404 || code === 410) { finish(reject, expired()); return; }
+      if (code === 400 || code === 408 || code === 429 || code >= 500 || code === 0) { retryLater(); return; }
+      finish(reject, new Error('Google Drive refused this file (' + code + ').'));
+    }
+    function retryLater() {
+      if (settled) return;
+      entry.xhr = null;
+      failures++;
+      if (failures > 8) { finish(reject, new Error('The connection keeps dropping. Tap Retry uploads to pick up where it stopped.')); return; }
+      setState(entry, 'retrying');
+      setTimeout(() => { if (!settled) whenOnline().then(recover); }, Math.min(30000, 1000 * 2 ** (failures - 1)));
+    }
+    // Ask the server where Google is at with this file, then carry on from there.
+    function recover() {
+      if (settled) return;
+      api({ action:'offset', token:session.token }, 2).then(answer => {
+        if (settled) return;
+        if (answer.done && answer.file && answer.file.id) { entry.sent = size; finish(resolve, answer.file); return; }
+        if (answer.gone) { finish(reject, expired()); return; }
+        offset = answer.offset; entry.confirmed = offset; entry.sent = offset;
+        setState(entry, 'transferring');
+        send();
+      }, () => retryLater());
+    }
+    if (entry.fresh) { entry.fresh = false; send(); } else recover();
+  });
+}
+
+let batchProblem = null;
+async function uploadOne(entry, meta) {
+  entry.error = '';
+  try {
+    if (!entry.session) {
+      setState(entry, 'starting');
+      const answer = await api({
+        action:'start', event:PROJECT.id, mode:galleryOnlyMode ? 'gallery' : 'aftermovie', batch:batchId, sequence:entry.sequence,
+        credit:meta.credit, artist:entry.artistOverride || meta.artist, night:entry.nightOverride || meta.night || defaultNight(),
+        permission:true, galleryConsent:meta.galleryConsent,
+        file:{ name:entry.file.name, size:entry.file.size, type:entry.file.type }
+      });
+      if (entry.state === 'canceled') return;
+      entry.session = { url:answer.uploadUrl, token:answer.token, chunk:answer.chunkBytes || CHUNK };
+      entry.savedName = answer.name; entry.confirmed = 0; entry.sent = 0; entry.fresh = true;
+      updateNames();
+    }
+    setState(entry, 'transferring');
+    const file = await transfer(entry);
+    setState(entry, 'finishing');
+    const done = await api({ action:'finish', token:entry.session.token, fileId:file.id }, 4);
+    entry.savedName = done.name || entry.savedName;
+    entry.sent = entry.file.size;
+    setState(entry, 'complete');
+    updateNames();
+  } catch (error) {
+    if (entry.state === 'canceled' || error.canceled) { setState(entry, 'canceled'); return; }
+    if (error.restart) { entry.session = null; entry.savedName = ''; entry.confirmed = 0; entry.sent = 0; }
+    if (error.fatal) batchProblem = error;
+    entry.error = error.message;
+    setState(entry, 'failed');
+  }
+}
+
+function cancelEntry(entry) {
+  if (entry.state === 'waiting' || ACTIVE.includes(entry.state)) {
+    entry.state = 'canceled';
+    if (entry.abort) entry.abort();
+    tick();
+  }
+}
+
+// Keep the phone's screen on while files are sending (a locked phone stops the upload).
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && !wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+    if (!on && wakeLock) { const lock = wakeLock; wakeLock = null; await lock.release(); }
+  } catch (error) { wakeLock = null; }
+}
+
+function lockForm(locked) {
+  for (const control of [credit, artist, drop, document.querySelector('#permission'), document.querySelector('#gallery-permission'), ...form.querySelectorAll('input[name=night]')]) control.disabled = locked;
+}
+
+async function runUploads(entries) {
+  busy = true; stopRequested = false; batchProblem = null;
+  if (!batchId) batchId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  entries.forEach(entry => { entry.state = 'waiting'; entry.error = ''; });
+  lockForm(true); keepAwake(true); message.hidden = true; refresh();
+  const meta = metadata();
+  for (const entry of entries) {
+    if (stopRequested || batchProblem) break;
+    if (entry.state !== 'waiting') continue;
+    await uploadOne(entry, meta);
+  }
+  entries.forEach(entry => { if (entry.state === 'waiting') entry.state = 'canceled'; });
+  busy = false; lockForm(false); keepAwake(false); refresh();
+  const total = selected.length, done = selected.filter(entry => entry.state === 'complete').length;
+  if (batchProblem) {
+    announce(batchProblem.message);
+    if (batchProblem.code === 'stage-changed' || batchProblem.code === 'not-connected' || batchProblem.code === 'paused') await checkServer();
+  } else if (done === total) {
+    announce(`Thank you, ${meta.credit}! ${total === 1 ? 'Your file is' : `All ${total} files are`} in. Every featured clip is credited with your name.`, 'ok');
+  } else if (stopRequested) {
+    announce(`${done} of ${total} uploaded. Tap Retry uploads to carry on; files pick up where they stopped.`);
+  } else {
+    announce(`${done} of ${total} uploaded. Tap Retry uploads to try the rest again; files pick up where they stopped.`);
+  }
+}
+
+stopButton.addEventListener('click', () => {
+  stopRequested = true;
+  selected.forEach(entry => { if (entry.state === 'waiting' || ACTIVE.includes(entry.state)) cancelEntry(entry); });
+});
+addEventListener('beforeunload', event => { if (busy) { event.preventDefault(); event.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (busy) keepAwake(true);
+  else if (!uploadsOpen && Date.now() - lastCheck > 30000) checkServer();
+});
+
+drop.addEventListener('click', () => { if (uploadsOpen && !busy) picker.click(); });
 picker.addEventListener('change', () => { addFiles(picker.files); picker.value = ''; });
-for (const event of ['dragenter','dragover']) drop.addEventListener(event, e => { e.preventDefault(); if (UPLOADS_OPEN) drop.classList.add('dragging'); });
+for (const event of ['dragenter','dragover']) drop.addEventListener(event, e => { e.preventDefault(); if (uploadsOpen && !busy) drop.classList.add('dragging'); });
 for (const event of ['dragleave','drop']) drop.addEventListener(event, e => { e.preventDefault(); drop.classList.remove('dragging'); });
 drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 credit.addEventListener('input', () => { credit.setCustomValidity(''); updateNames(); });
@@ -697,18 +1019,113 @@ document.querySelector('#mobile-jump').addEventListener('click', e => {
 });
 form.addEventListener('submit', e => {
   e.preventDefault();
-  if (!UPLOADS_OPEN) { announce('Uploads open soon. Check back closer to the show.'); return; }
+  if (busy) return;
+  if (!uploadsOpen) { announce(closedReason === 'paused' ? 'Uploads are paused for a moment. Please try again soon.' : 'Uploads open soon. Check back closer to the show.'); return; }
+  const pending = selected.filter(entry => entry.state !== 'complete');
+  if (selected.length && !pending.length) {
+    // "Send more files": clear the finished ones and keep the name, night and boxes.
+    selected = []; batchId = ''; message.hidden = true; render(); drop.focus(); return;
+  }
   if (!credit.value.trim()) { credit.setCustomValidity('Enter the name you want credited.'); credit.reportValidity(); return; }
   if (!form.reportValidity()) return;
-  if (!selected.length) { announce('Choose at least one photo or video first.'); drop.focus(); return; }
+  if (!pending.length) { announce('Choose at least one photo or video first.'); drop.focus(); return; }
+  if (galleryOnlyMode && pending.some(entry => !entry.session && !isPhotoFile(entry.file))) { announce('Aftermovie submissions are closed. Remove the videos from your queue to send your photos.'); return; }
   if (!document.querySelector('#permission').checked) { announce(galleryOnlyMode ? 'Please confirm these are your photos and you have permission to share them.' : 'Please confirm permission to include your footage before uploading.'); document.querySelector('#permission').focus(); return; }
   if (galleryOnlyMode && !document.querySelector('#gallery-permission').checked) { announce('Please check gallery permission to submit photos after the aftermovie window closes.'); document.querySelector('#gallery-permission').focus(); return; }
-  // The real transfer (resumable uploads into Google Drive, per-file progress) plugs in here.
+  runUploads(pending);
 });
 applyOpenState();
 updateNames();
-resetProgress();
+refresh();
 initializeProjectStatus();
+checkServer();
+</script>
+<script>
+// Edit mode only: the Google Drive connection behind this page (netlify/functions/drive.mts).
+// Needs a passkey sign-in on this address (the © in the footer).
+(function () {
+  const panel = document.getElementById('drive-panel');
+  if (!panel) return;
+  const statusLine = document.getElementById('drive-status'), folderLine = document.getElementById('drive-folder');
+  const note = document.getElementById('drive-msg'), connect = document.getElementById('drive-connect'), disconnect = document.getElementById('drive-disconnect');
+  const WHY = {
+    denied:'You chose not to allow access on Google’s page, so nothing changed.',
+    scope:'Google Drive access wasn’t allowed. Connect again and leave the Google Drive box ticked on Google’s page.',
+    refresh:'Google didn’t give a lasting connection. Connect again.',
+    state:'That Google sign-in expired or was opened in another browser. Connect again from this page.',
+    google:'Google sent back an error. Try connecting again.'
+  };
+  const params = new URLSearchParams(location.search);
+  const result = params.get('drive'), why = params.get('why');
+  if (result) {
+    params.delete('drive'); params.delete('why');
+    try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch (error) {}
+  }
+  function say(text, tone) { note.textContent = text; note.className = 'drive-msg' + (tone ? ' ' + tone : ''); note.hidden = !text; }
+  async function call(action) {
+    const response = await fetch('/api/drive', { method:'POST', credentials:'same-origin', headers:{ 'content-type':'application/json' }, body:JSON.stringify({ action, event:PROJECT ? PROJECT.id : '' }) });
+    let answer = null;
+    try { answer = await response.json(); } catch (error) { answer = null; }
+    if (!response.ok || !answer) { const error = new Error((answer && (answer.detail || answer.error)) || 'The server answered ' + response.status + '.'); error.status = response.status; error.json = !!answer; throw error; }
+    return answer;
+  }
+  function show(j) {
+    folderLine.hidden = true; folderLine.replaceChildren();
+    connect.hidden = false; disconnect.hidden = !j.connected;
+    connect.classList.toggle('quiet', !!(j.connected && !j.broken));
+    if (!j.configured) {
+      statusLine.textContent = 'Google isn’t set up on Netlify yet: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (steps in netlify/lib/drive.mts), then reload.';
+      connect.hidden = true; return;
+    }
+    if (!j.connected) { statusLine.textContent = 'Not connected. Uploads stay closed until you connect.'; connect.textContent = 'Connect Google Drive'; return; }
+    if (j.broken) { statusLine.textContent = 'Uploads are paused. ' + j.broken; connect.textContent = 'Reconnect Google Drive'; return; }
+    const who = [j.account && j.account.name, j.account && j.account.email && '(' + j.account.email + ')'].filter(Boolean).join(' ');
+    const free = j.quota && j.quota.free !== null && j.quota.free !== undefined ? ' · ' + bytes(j.quota.free) + ' free' : '';
+    statusLine.textContent = 'Connected' + (who ? ' to ' + who : '') + free + '. Uploads are open.';
+    connect.textContent = 'Reconnect';
+    if (j.folder) {
+      const link = document.createElement('a'); link.href = j.folder.url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = j.folder.name + ' ↗';
+      folderLine.append('Uploads for ' + j.folder.show + ' go to ', link, '. Move that folder anywhere in your Drive; uploads keep landing in it.');
+      folderLine.hidden = false;
+    }
+    if (j.error) say(j.error, 'err');
+  }
+  let loading = false;
+  async function load() {
+    if (loading) return;
+    loading = true;
+    statusLine.textContent = 'Checking the connection…';
+    try { show(await call('status')); }
+    catch (error) {
+      connect.hidden = true; disconnect.hidden = true;
+      statusLine.textContent = error.status === 401 ? 'Sign in to manage uploads: tap the © at the bottom of the page.' : !error.json ? 'The upload server runs on the live site (coloradoravers.xrobot.media).' : error.message;
+    }
+    loading = false;
+  }
+  connect.addEventListener('click', async () => {
+    connect.disabled = true; say('Opening Google…');
+    try { location.href = (await call('connect')).url; }
+    catch (error) { connect.disabled = false; say(error.message, 'err'); }
+  });
+  disconnect.addEventListener('click', async () => {
+    if (!confirm('Disconnect Google Drive? Uploads stop until you connect again. Files already in Drive stay there.')) return;
+    disconnect.disabled = true;
+    try { await call('disconnect'); say('Disconnected. Uploads are closed.', 'ok'); }
+    catch (error) { say(error.message, 'err'); }
+    disconnect.disabled = false;
+    load(); checkServer();
+  });
+  if (result === 'connected') say('Connected. Uploads are open.', 'ok');
+  else if (result === 'error') say(WHY[why] || WHY.google, 'err');
+  let loaded = false;
+  function maybeLoad() {
+    if (loaded || !document.documentElement.hasAttribute('data-xr-edit')) return;
+    loaded = true; load();
+    if (result) panel.scrollIntoView({ block:'center' });
+  }
+  new MutationObserver(maybeLoad).observe(document.documentElement, { attributes:true, attributeFilter:['data-xr-edit'] });
+  maybeLoad();
+})();
 </script>
 <script src="./xr-edit.js"></script>
 </body>
