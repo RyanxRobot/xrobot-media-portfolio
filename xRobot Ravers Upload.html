@@ -147,6 +147,9 @@
     .drop strong { font-size:17px; font-weight:700; }
     .drop small { color:#aaa6b6; font-size:14px; }
     .picker-hint { display:block; margin:9px 0 20px; font-size:14px; color:#c5c2cc; }
+    .iphone-tip { display:flex; flex-direction:column; gap:6px; margin:0 0 14px; padding:14px 16px; border:1px solid #39ff1455; border-left:3px solid var(--green); background:#39ff140a; font-size:14px; line-height:1.55; color:#d6e9d0; }
+    .iphone-tip strong { color:#fff; font-size:15px; }
+    .iphone-tip a { align-self:flex-start; margin-top:2px; padding:9px 14px; background:var(--green); color:#07150a; font-weight:800; font-size:13px; letter-spacing:.04em; }
     .picker-hint b { color:#fff; font-weight:600; }
     .fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
     label.field { display:block; font-size:14px; font-weight:600; }
@@ -316,6 +319,11 @@
               <label class="night-option"><input type="radio" name="night" value="day2" required><span>Night 2 · 12/31</span></label>
             </div></fieldset>
             <input id="files" type="file" accept="image/*,video/*" multiple hidden aria-label="Choose photos and videos">
+            <aside class="iphone-tip" id="iphone-tip" hidden>
+              <strong>On iPhone? Send the full-quality original.</strong>
+              <span>Videos picked straight from Photos get shrunk to about a third of their size. Two minutes in the Files app keeps every detail, for a better aftermovie for you and everyone in it.</span>
+              <a id="iphone-tip-link" href="/iphone">Show me how →</a>
+            </aside>
             <button class="drop" id="drop" type="button" aria-describedby="file-help">
               <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="7" width="26" height="22" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M11 7V3h10v4M3 14h26M13 20h6M16 17v6" stroke="currentColor" stroke-width="1.7"/></svg>
               <strong id="picker-title">Choose photos &amp; videos</strong><small>or drop your files here</small>
@@ -592,6 +600,18 @@ const MAX_BYTES = 10_000_000_000;
 let selected = [];
 let nextSequence = 1;
 let galleryOnlyMode = false;
+// iPhones and iPads (iPadOS reports itself as a Mac with a touchscreen). Safari there shrinks videos
+// picked from the Photo Library, so they get a pointer to /iphone, the Files-app way that sends originals.
+const IOS_DEVICE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function updateIphoneTip() {
+  const tip = document.querySelector('#iphone-tip');
+  if (!tip) return;
+  tip.hidden = galleryOnlyMode || !(IOS_DEVICE || document.documentElement.hasAttribute('data-xr-edit'));
+  const e = new URLSearchParams(location.search).get('e');
+  document.querySelector('#iphone-tip-link').href = '/iphone' + (e && /^[a-z0-9-]{1,80}$/.test(e) ? '?e=' + encodeURIComponent(e) : '');
+}
+updateIphoneTip();
+new MutationObserver(updateIphoneTip).observe(document.documentElement, { attributes:true, attributeFilter:['data-xr-edit'] });
 let busy = false;
 let stopRequested = false;
 let batchId = '';
@@ -629,6 +649,7 @@ function setGalleryOnlyPolicy(enabled) {
   document.querySelector('#gallery-consent-help').textContent = enabled ? 'Required for gallery photo submissions now that the aftermovie window is closed.' : 'Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.';
   document.querySelector('#file-help').textContent = enabled ? 'Gallery photos only. Up to 10 files, 10 GB each. Choose original photos from your camera roll.' : 'Videos preferred. Photos welcome. Up to 10 files, 10 GB each. Choose originals from your camera roll.';
   if (PROJECT) setHeroMode(enabled);
+  updateIphoneTip();
   refreshButtons();
   if (changed) {
     render();

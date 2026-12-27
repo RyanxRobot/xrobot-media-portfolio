@@ -19,6 +19,7 @@
 #   /                    the Colorado Ravers home page
 #   /upload              share your footage (printed on the shirt QR: keep this address working)
 #   /privacy             privacy policy (Google Auth Platform → Branding links here: keep it working)
+#   /iphone              how to send original (full-quality) videos from an iPhone
 #   /events/<event>      a show's event page: aftermovie, gallery and more (shows are in data/ravers.js)
 #   /galleries/<event>   the old gallery address: redirects to /events/<event>
 [[redirects]]
@@ -54,6 +55,18 @@
 [[redirects]]
   from = "http://coloradoravers.xrobot.media/privacy"
   to = "/xRobot%20Ravers%20Privacy.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://coloradoravers.xrobot.media/iphone"
+  to = "/xRobot%20Ravers%20iPhone.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "http://coloradoravers.xrobot.media/iphone"
+  to = "/xRobot%20Ravers%20iPhone.html"
   status = 200
   force = true
 
