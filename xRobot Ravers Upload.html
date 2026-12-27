@@ -91,6 +91,9 @@
     .cr-footer-copy [data-xr-updated] { display:block; margin-top:6px; font-size:11px; letter-spacing:.06em; opacity:.75; }
     .cr-footer-link { font-size:12px; font-weight:700; letter-spacing:.1em; color:#9a9a97; }
     .cr-footer-link:hover { color:#fff; }
+    .cr-footer-links { display:flex; gap:22px; flex-wrap:wrap; }
+    .privacy-note { margin:6px 0 0; font-size:13px; text-align:center; color:#9d98a8; }
+    .privacy-note a { color:#c9b6ff; text-decoration:underline; text-underline-offset:3px; }
 
     .eyebrow { text-transform:uppercase; font-size:14px; font-weight:800; letter-spacing:.15em; line-height:1.55; }
     .eyebrow.purple { color:#c4a0ff; }
@@ -326,6 +329,7 @@
           </fieldset>
           <button class="submit" id="submit" type="submit">Upload files</button>
           <p class="transfer-note" id="transfer-note">Stay on this page until your uploads finish.</p>
+          <p class="privacy-note">Files go straight to the Colorado Ravers Google Drive. <a href="/privacy">How we handle your footage</a></p>
           <p class="message" id="message" role="status" aria-live="polite" hidden></p>
           <section class="progress-panel" id="progress-panel" aria-labelledby="progress-title">
             <div class="progress-heading"><strong id="progress-title">Upload status</strong><output id="overall-percent" aria-label="Overall upload percentage">0%</output></div>
@@ -350,7 +354,7 @@
   </main>
   <footer class="cr-footer">
     <div class="cr-footer-copy"><span data-xr-admin>©</span> 2026 COLORADO RAVERS<span data-xr-updated></span></div>
-    <a class="cr-footer-link" href="https://xrobot.media/">SITE BY xROBOT MEDIA ↗</a>
+    <div class="cr-footer-links"><a class="cr-footer-link" href="/privacy">PRIVACY</a><a class="cr-footer-link" href="https://xrobot.media/">SITE BY xROBOT MEDIA ↗</a></div>
   </footer>
 
 <script>

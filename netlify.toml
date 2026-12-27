@@ -18,6 +18,7 @@
 # Netlify either way. The address bar keeps the clean address.
 #   /                    the Colorado Ravers home page
 #   /upload              share your footage (printed on the shirt QR: keep this address working)
+#   /privacy             privacy policy (Google Auth Platform → Branding links here: keep it working)
 #   /events/<event>      a show's event page: aftermovie, gallery and more (shows are in data/ravers.js)
 #   /galleries/<event>   the old gallery address: redirects to /events/<event>
 [[redirects]]
@@ -41,6 +42,18 @@
 [[redirects]]
   from = "http://coloradoravers.xrobot.media/upload"
   to = "/xRobot%20Ravers%20Upload.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://coloradoravers.xrobot.media/privacy"
+  to = "/xRobot%20Ravers%20Privacy.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "http://coloradoravers.xrobot.media/privacy"
+  to = "/xRobot%20Ravers%20Privacy.html"
   status = 200
   force = true
 
