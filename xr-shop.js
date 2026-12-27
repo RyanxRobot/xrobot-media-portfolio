@@ -2,27 +2,46 @@
 //
 // Put an empty element on a page and this fills it with product cards:
 //   <div data-xr-shop data-collection="colorado-ravers,all" data-limit="4"></div>
-//   data-collection  Fourthwall collection slugs to try in order; the first one with products wins.
+//   data-collection  Fourthwall collection addresses to try in order; the first one with products wins.
 //                    "all" is Fourthwall's built-in collection of every public product. Default "all".
-//   data-limit       most cards to show (default 8).
+//   data-limit       most cards to show (default 8; per row in the row layouts below).
 //   data-accent      hover / price colour (default #39FF14).
 //   data-align       "center" to centre the cards when there are only a few.
-//   data-collection-prefix  instead of data-collection: one titled row per collection whose address
-//                    starts with this (e.g. "colorado-ravers"), so a new collection made in Fourthwall
-//                    shows up on its own. Rows follow the collection order in the Fourthwall dashboard.
+//   data-collection-match  instead of data-collection: one titled row per collection whose address
+//                    contains this as whole words, e.g. "colorado-ravers" picks new-colorado-ravers-merch,
+//                    colorado-ravers-legacy-remix and colorado-ravers-legacy, so a collection made later
+//                    shows up on its own. Rows follow the collection order in the Fourthwall dashboard,
+//                    products keep their order inside each collection, a product already shown in an
+//                    earlier row isn't repeated, and empty collections are left out.
+//   data-collection-prefix  older form of the above: addresses that start with this.
+//   data-exclude     leave out products that are in any collection matched like data-collection-match
+//                    (e.g. "digital-art", so digital downloads stay out of a merch feed).
+//   data-balance     single-grid feeds: newest releases first, but products in collections matching this
+//                    (e.g. "colorado-ravers") and everything else each keep at least a third of the cards
+//                    while they have products, so one brand's run of releases can't crowd out the other.
+//   data-kind        "digital": cards say DIGITAL DOWNLOAD and show the whole artwork uncropped.
+//   data-empty       "hide": show nothing at all (no placeholder, no note) until there are products, and
+//                    nothing if the shop can't be reached. For sections that shouldn't exist until launch.
 //
-// Products, prices, photos and "sold out" come straight from Fourthwall each visit, so adding or
-// editing a product in the Fourthwall dashboard updates the site with no deploy. Checkout happens on
-// the Fourthwall store. The storefront token below is Fourthwall's public, read-only token (it can
-// only list products), so it's fine for it to be in the page.
+// Products, prices, photos and "sold out" come straight from Fourthwall, so adding or editing a product
+// in the Fourthwall dashboard updates the site with no deploy. Only products Fourthwall marks Public are
+// shown, and anything named "sample". Hidden collections aren't visible to this public token at all:
+// Fourthwall answers "not found", so a collection appears on the site once it's set to visible.
+// Freshness: a new visit asks Fourthwall directly (its servers cache answers for about a minute). A
+// reload in the same tab reuses that tab's copy for up to 4 minutes, so changes show within about 5.
+// If Fourthwall can't be reached, the tab's last copy is shown instead of an error.
+// Checkout happens on the Fourthwall store. The storefront token below is Fourthwall's public,
+// read-only token (it can only list products), so it's fine for it to be in the page.
 (function () {
   'use strict';
   var TOKEN = 'ptkn_840cc897-80ef-4087-8b56-29b0d7079735';
   var API = 'https://storefront-api.fourthwall.com/v1';
   var SHOP = 'https://shop.xrobot.media';
-  var CACHE_MS = 5 * 60 * 1000;
+  var CACHE_MS = 4 * 60 * 1000;
   var TIMEOUT_MS = 12000;
-  var cache = {};    // slug -> Promise<products[]>
+  var PAGE_SIZE = 50, MAX_PAGES = 8;   // Fourthwall lists in pages; up to 400 products a collection
+  var KEY = 'xr-shop2:';               // sessionStorage prefix (v2: products carry id and date)
+  var cache = {};                      // this page's requests, by name
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -36,52 +55,60 @@
 
   function store(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || 'null'); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
-  function load(slug) {
-    if (cache[slug]) return cache[slug];
-    var key = 'xr-shop:' + slug, hit = store(key);
-    if (hit && hit.t > Date.now() - CACHE_MS && Array.isArray(hit.p)) return (cache[slug] = Promise.resolve(hit.p));
-    var url = API + '/collections/' + encodeURIComponent(slug) + '/products?size=50&currency=USD&storefront_token=' + encodeURIComponent(TOKEN);
+  // One request: the JSON, or null for "not found" (a collection that doesn't exist or is hidden).
+  function getJSON(url) {
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = ctl && setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
-    cache[slug] = fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
-      if (r.status === 404) return [];          // collection doesn't exist (yet)
+    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+      if (r.status === 404) return null;
       if (!r.ok) throw new Error('shop ' + r.status);
       return r.json();
-    }).then(function (d) {
-      var list = (Array.isArray(d) ? d : (d && d.results) || []).map(simplify).filter(Boolean);
-      store(key, { t: Date.now(), p: list });
-      return list;
-    }).catch(function (e) {
-      delete cache[slug];
-      if (hit && Array.isArray(hit.p)) return hit.p;   // stale copy beats nothing
-      throw e;
     }).finally(function () { if (timer) clearTimeout(timer); });
-    return cache[slug];
+  }
+  // Every page of a list. Fourthwall numbers pages from 0.
+  function getAll(url) {
+    var out = [];
+    function page(n) {
+      return getJSON(url + '&size=' + PAGE_SIZE + '&page=' + n).then(function (d) {
+        if (d === null) return out;
+        var rs = Array.isArray(d) ? d : (d && d.results) || [];
+        out = out.concat(rs);
+        return d && d.paging && d.paging.hasNextPage && rs.length && n + 1 < MAX_PAGES ? page(n + 1) : out;
+      });
+    }
+    return page(0);
+  }
+  // A list kept in this tab for CACHE_MS; on failure the tab's last copy, however old, beats nothing.
+  function cached(name, fetcher) {
+    if (cache[name]) return cache[name];
+    var key = KEY + name, hit = store(key), now = Date.now();
+    if (hit && Array.isArray(hit.v) && hit.t > now - CACHE_MS && hit.t <= now) return (cache[name] = Promise.resolve(hit.v));
+    cache[name] = fetcher().then(function (v) {
+      store(key, { t: Date.now(), v: v });
+      return v;
+    }, function (e) {
+      delete cache[name];
+      if (hit && Array.isArray(hit.v)) return hit.v;
+      throw e;
+    });
+    return cache[name];
   }
 
-  // Every collection in the store (name, address, description), for data-collection-prefix.
-  var collectionsP = null;
+  function load(slug) {
+    return cached('c:' + slug, function () {
+      return getAll(API + '/collections/' + encodeURIComponent(slug) + '/products?currency=USD&storefront_token=' + encodeURIComponent(TOKEN))
+        .then(function (rs) { return rs.map(simplify).filter(Boolean); });
+    });
+  }
+  // Every visible collection in the store (name, address, description), in dashboard order.
   function collections() {
-    if (collectionsP) return collectionsP;
-    var key = 'xr-shop:~collections', hit = store(key);
-    if (hit && hit.t > Date.now() - CACHE_MS && Array.isArray(hit.c)) return (collectionsP = Promise.resolve(hit.c));
-    var ctl = window.AbortController ? new AbortController() : null;
-    var timer = ctl && setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
-    collectionsP = fetch(API + '/collections?storefront_token=' + encodeURIComponent(TOKEN), ctl ? { signal: ctl.signal } : {}).then(function (r) {
-      if (!r.ok) throw new Error('shop ' + r.status);
-      return r.json();
-    }).then(function (d) {
-      var list = (Array.isArray(d) ? d : (d && d.results) || []).filter(function (c) { return c && c.slug; }).map(function (c) {
-        return { slug: c.slug, name: decode(c.name || c.slug), about: decode(c.description || '') };
+    return cached('~collections', function () {
+      return getAll(API + '/collections?storefront_token=' + encodeURIComponent(TOKEN)).then(function (rs) {
+        return rs.filter(function (c) { return c && c.slug; }).map(function (c) {
+          return { slug: String(c.slug), name: decode(c.name || c.slug), about: decode(c.description || '').replace(/<[^>]*>/g, '').trim() };
+        });
       });
-      store(key, { t: Date.now(), c: list });
-      return list;
-    }).catch(function (e) {
-      collectionsP = null;
-      if (hit && Array.isArray(hit.c)) return hit.c;
-      throw e;
-    }).finally(function () { if (timer) clearTimeout(timer); });
-    return collectionsP;
+    });
   }
 
   function money(v, cur) {
@@ -92,6 +119,8 @@
   function simplify(p) {
     if (!p || !p.slug) return null;
     if (p.access && p.access.type && p.access.type !== 'PUBLIC') return null;
+    var name = decode(p.name);
+    if (/\bsamples?\b/i.test(name)) return null;
     var vs = p.variants || [];
     var prices = vs.map(function (v) { return v.unitPrice && v.unitPrice.value; }).filter(function (x) { return typeof x === 'number'; });
     if (!prices.length && p.price && typeof p.price.value === 'number') prices = [p.price.value];   // bundles
@@ -102,11 +131,52 @@
     var was = vs[0] && vs[0].compareAtPrice && vs[0].compareAtPrice.value;
     var imgs = (p.images || []).map(function (i) { return i.transformedUrl || i.url; }).filter(Boolean).slice(0, 2);
     return {
-      name: decode(p.name), slug: p.slug, imgs: imgs,
+      id: String(p.id || p.slug), t: Date.parse(p.createdAt || '') || 0,
+      name: name, slug: p.slug, imgs: imgs,
       price: lo == null ? '' : (lo !== hi ? 'From ' : '') + money(lo, cur),
       was: was && lo != null && was > lo ? money(was, cur) : '',
       soldOut: !!soldOut,
     };
+  }
+
+  // "colorado-ravers" matches new-colorado-ravers-merch and colorado-ravers-legacy, not "all".
+  function matcher(word) {
+    word = String(word || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!word) return null;
+    return function (slug) { slug = slug.toLowerCase(); return slug !== 'all' && ('-' + slug + '-').indexOf('-' + word + '-') !== -1; };
+  }
+  function prefixer(prefix) { return function (slug) { return slug !== 'all' && slug.indexOf(prefix) === 0; }; }
+
+  // The collections a test picks, each with its products, in dashboard order.
+  function rowsFor(test) {
+    return collections().then(function (all) {
+      return Promise.all(all.filter(function (c) { return test(c.slug); }).map(function (c) {
+        return load(c.slug).then(function (list) { return { c: c, list: list }; }, function () { return { c: c, list: [], failed: true }; });
+      }));
+    });
+  }
+  // Ids of the products in collections matching `word` (data-exclude, data-balance); null if unknown.
+  function members(word) {
+    var test = matcher(word);
+    if (!test) return Promise.resolve(null);
+    return rowsFor(test).then(function (rows) {
+      var ids = {};
+      rows.forEach(function (r) { r.list.forEach(function (p) { ids[p.id] = 1; }); });
+      return ids;
+    }, function () { return null; });
+  }
+
+  // Newest first. With `inA` (product ids of one side), each side keeps at least a third of the cards
+  // while it has products; the rest go to the newest of either.
+  function pick(list, limit, inA) {
+    var sorted = list.slice().sort(function (a, b) { return b.t - a.t; });
+    if (sorted.length <= limit || !inA) return sorted.slice(0, limit);
+    var quota = Math.ceil(limit / 3), chosen = {}, n = 0;
+    function take(p) { if (!chosen[p.id] && n < limit) { chosen[p.id] = 1; n++; } }
+    sorted.filter(function (p) { return inA[p.id]; }).slice(0, quota).forEach(take);
+    sorted.filter(function (p) { return !inA[p.id]; }).slice(0, quota).forEach(take);
+    sorted.forEach(take);
+    return sorted.filter(function (p) { return chosen[p.id]; });
   }
 
   // Cards live in a shadow root: the page framework (React) owns the box itself and never sees or
@@ -137,23 +207,33 @@
       '@media (prefers-reduced-motion:reduce){.xr-shop-skel{animation:none}.xr-shop-card,.xr-shop-img img{transition:none}}' +
       '.xr-shop-note{grid-column:1/-1;font-size:14px;color:#9a9a97;padding:8px 0}' +
       '.xr-shop-note a{color:var(--xr-shop-accent,#39FF14);font-weight:700;text-decoration:none}' +
-      // data-collection-prefix: a titled row per collection
+      // row layouts: a titled row per collection
       '.xr-shop-grid.xr-shop-rows{display:block}' +
       '.xr-shop-row+.xr-shop-row{margin-top:40px}' +
       '.xr-shop-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:0 0 16px}' +
+      ':host([data-align=center]) .xr-shop-head{justify-content:center;text-align:center}' +
       '.xr-shop-title{font-family:Anton,"Arial Narrow",sans-serif;font-size:22px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#fff;text-decoration:none}' +
       '.xr-shop-title:hover,.xr-shop-title:focus-visible{color:var(--xr-shop-accent,#39FF14)}' +
       '.xr-shop-count{font-size:12px;font-weight:700;letter-spacing:0.1em;color:#8f8f8c}' +
-      '.xr-shop-about{flex-basis:100%;font-size:13px;line-height:1.6;color:#9a9a97;margin:0}';
+      '.xr-shop-about{flex-basis:100%;font-size:13px;line-height:1.6;color:#9a9a97;margin:0}' +
+      // data-kind="digital": downloads, set apart from the physical merch above them
+      '.xr-shop-digital{margin-top:clamp(48px,6vw,72px);padding-top:clamp(36px,5vw,52px);border-top:1px solid rgba(255,255,255,0.08)}' +
+      '.xr-shop-kicker{font-size:12px;font-weight:700;letter-spacing:0.12em;color:var(--xr-shop-accent,#39FF14);margin:0 0 10px}' +
+      ':host([data-align=center]) .xr-shop-kicker{text-align:center}' +
+      '.xr-shop-card.dig .xr-shop-img img{object-fit:contain}' +
+      '.xr-shop-kind{font-size:11px;font-weight:700;letter-spacing:0.1em;color:#8f8f8c;text-transform:uppercase}';
 
-  function card(p) {
+  function card(p, o) {
+    var dig = o.kind === 'digital';
     var imgs = p.imgs.map(function (u, i) {
       return '<img src="' + esc(u) + '" alt="' + (i ? '' : esc(p.name)) + '" loading="lazy" decoding="async"' + (i ? ' aria-hidden="true"' : '') + '>';
     }).join('');
-    return '<a class="xr-shop-card' + (p.soldOut ? ' out' : '') + '" href="' + SHOP + '/products/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener">' +
-      (p.soldOut ? '<span class="xr-shop-badge">SOLD OUT</span>' : '') +
+    var badge = p.soldOut ? 'SOLD OUT' : dig ? 'DIGITAL DOWNLOAD' : '';
+    return '<a class="xr-shop-card' + (p.soldOut ? ' out' : '') + (dig ? ' dig' : '') + '" href="' + SHOP + '/products/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener">' +
+      (badge ? '<span class="xr-shop-badge">' + badge + '</span>' : '') +
       '<div class="xr-shop-img">' + imgs + '</div>' +
       '<div class="xr-shop-meta"><span class="xr-shop-name">' + esc(p.name) + '</span>' +
+      (dig ? '<span class="xr-shop-kind">Digital download · nothing ships</span>' : '') +
       (p.price ? '<span class="xr-shop-price">' + esc(p.price) + (p.was ? '<s>' + esc(p.was) + '</s>' : '') + '</span>' : '') +
       '</div></a>';
   }
@@ -167,62 +247,76 @@
     var root = el.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + CSS + '</style><div class="xr-shop-grid" part="grid"></div>';
     el.__xrShop = { grid: root.querySelector('.xr-shop-grid') };
-    if (el.getAttribute('data-accent')) el.style.setProperty('--xr-shop-accent', el.getAttribute('data-accent'));
-    var slugs = (el.getAttribute('data-collection') || 'all').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-    var limit = parseInt(el.getAttribute('data-limit'), 10) || 8;
+    function attr(n) { return (el.getAttribute(n) || '').trim(); }
+    if (attr('data-accent')) el.style.setProperty('--xr-shop-accent', attr('data-accent'));
+    var match = attr('data-collection-match'), prefix = attr('data-collection-prefix');
+    var o = {
+      slugs: (attr('data-collection') || 'all').split(',').map(function (s) { return s.trim(); }).filter(Boolean),
+      limit: parseInt(attr('data-limit'), 10) || 8,
+      kind: attr('data-kind'), hide: attr('data-empty') === 'hide',
+      exclude: attr('data-exclude'), balance: attr('data-balance'),
+      brand: (match || prefix).replace(/-+$/, '').replace(/-/g, ' '),
+    };
+    var test = match ? matcher(match) : prefix ? prefixer(prefix) : null;
     el.setAttribute('aria-busy', 'true');
-    paint(el, new Array(Math.min(limit, 4) + 1).join('<div class="xr-shop-skel" aria-hidden="true"></div>'));
-    var prefix = (el.getAttribute('data-collection-prefix') || '').trim();
-    if (prefix) return fillRows(el, prefix, limit);
-    var i = 0;
-    (function next() {
-      var slug = slugs[i++];
-      if (!slug) {
-        paint(el, note('New merch is on the way. <a href="' + SHOP + '" target="_blank" rel="noopener">Visit the shop ↗</a>'));
-        return el.removeAttribute('aria-busy');
+    paint(el, o.hide ? '' : new Array(Math.min(o.limit, 4) + 1).join('<div class="xr-shop-skel" aria-hidden="true"></div>'));
+    (test ? fillRows(el, test, o) : fillGrid(el, o)).then(function (shown) {
+      if (!shown) {
+        el.__xrShop.grid.className = 'xr-shop-grid';
+        paint(el, o.hide ? '' : note('New merch is on the way. <a href="' + SHOP + '" target="_blank" rel="noopener">Visit the shop ↗</a>'));
       }
-      load(slug).then(function (list) {
-        if (!list.length) return next();
-        paint(el, list.slice(0, limit).map(card).join(''));
-        el.removeAttribute('aria-busy');
-      }, function () {
-        paint(el, note('The shop couldn’t be loaded right now. <a href="' + SHOP + '" target="_blank" rel="noopener">Open the shop ↗</a>'));
-        el.removeAttribute('aria-busy');
-      });
-    })();
+    }, function () {
+      el.__xrShop.grid.className = 'xr-shop-grid';
+      paint(el, o.hide ? '' : note('The shop couldn’t be loaded right now. <a href="' + SHOP + '" target="_blank" rel="noopener">Open the shop ↗</a>'));
+    }).then(function () { el.removeAttribute('aria-busy'); });
   }
 
-  // One titled row per collection whose address starts with `prefix`; empty collections are skipped.
-  // The row title drops a leading brand name ("Colorado Ravers Legacy Remix" -> "Legacy Remix").
-  function fillRows(el, prefix, limit) {
-    var brand = prefix.replace(/-+$/, '').replace(/-/g, ' ');
-    var done = function () { el.removeAttribute('aria-busy'); };
-    collections().then(function (all) {
-      var mine = all.filter(function (c) { return c.slug !== 'all' && c.slug.indexOf(prefix) === 0; });
-      return Promise.all(mine.map(function (c) {
-        return load(c.slug).then(function (list) { return { c: c, list: list }; }, function () { return { c: c, list: [] }; });
-      }));
-    }).then(function (rows) {
-      rows = rows.filter(function (r) { return r.list.length; });
-      if (!rows.length) {
-        paint(el, note('New merch is on the way. <a href="' + SHOP + '" target="_blank" rel="noopener">Visit the shop ↗</a>'));
-        return done();
-      }
-      el.__xrShop.grid.className = 'xr-shop-grid xr-shop-rows';
-      paint(el, rows.map(function (r) {
-        var title = r.c.name;
-        if (title.toLowerCase().indexOf(brand.toLowerCase()) === 0 && title.length > brand.length + 1) title = title.slice(brand.length).replace(/^[\s:·|–—-]+/, '');
-        var n = r.list.length;
-        return '<section class="xr-shop-row" aria-label="' + esc(r.c.name) + '"><div class="xr-shop-head">' +
-          '<a class="xr-shop-title" href="' + SHOP + '/collections/' + encodeURIComponent(r.c.slug) + '" target="_blank" rel="noopener">' + esc(title) + ' ↗</a>' +
-          '<span class="xr-shop-count">' + n + (n === 1 ? ' ITEM' : ' ITEMS') + '</span>' +
-          (r.c.about ? '<p class="xr-shop-about">' + esc(r.c.about) + '</p>' : '') +
-          '</div><div class="xr-shop-grid">' + r.list.slice(0, limit).map(card).join('') + '</div></section>';
+  // The first collection in data-collection that has products, minus data-exclude, picked by pick().
+  function fillGrid(el, o) {
+    var i = 0;
+    function next() {
+      var slug = o.slugs[i++];
+      if (!slug) return Promise.resolve([]);
+      return load(slug).then(function (list) { return list.length ? list : next(); });
+    }
+    return Promise.all([next(), members(o.exclude), o.balance ? members(o.balance) : null]).then(function (r) {
+      var out = r[1] || {}, seen = {};
+      var list = r[0].filter(function (p) { if (out[p.id] || seen[p.id]) return false; seen[p.id] = 1; return true; });
+      list = pick(list, o.limit, r[2]);
+      if (!list.length) return false;
+      paint(el, list.map(function (p) { return card(p, o); }).join(''));
+      return true;
+    });
+  }
+
+  // One titled row per collection the test picks. The row title drops a leading brand name when a
+  // name of its own follows ("Colorado Ravers Legacy Remix" -> "Legacy Remix", but "Digital Art by
+  // Lycii" stays whole).
+  function fillRows(el, test, o) {
+    return Promise.all([rowsFor(test), members(o.exclude)]).then(function (r) {
+      var out = r[1] || {}, seen = {};
+      if (r[0].length && r[0].every(function (row) { return row.failed; })) throw new Error('shop unavailable');
+      var rows = r[0].map(function (row) {
+        var list = row.list.filter(function (p) { return !out[p.id] && !seen[p.id]; });
+        var shown = list.slice(0, o.limit);
+        shown.forEach(function (p) { seen[p.id] = 1; });
+        return { c: row.c, n: list.length, shown: shown };
+      }).filter(function (row) { return row.shown.length; });
+      if (!rows.length) return false;
+      el.__xrShop.grid.className = 'xr-shop-grid xr-shop-rows' + (o.kind === 'digital' ? ' xr-shop-digital' : '');
+      paint(el, (o.kind === 'digital' ? '<div class="xr-shop-kicker">DIGITAL DOWNLOADS</div>' : '') + rows.map(function (row) {
+        var title = row.c.name, brand = o.brand.toLowerCase();
+        if (brand && title.toLowerCase().indexOf(brand) === 0) {
+          var rest = title.slice(brand.length).replace(/^[\s:·|–—-]+/, '');
+          if (/^[A-Z0-9]/.test(rest)) title = rest;
+        }
+        return '<section class="xr-shop-row" aria-label="' + esc(row.c.name) + '"><div class="xr-shop-head">' +
+          '<a class="xr-shop-title" href="' + SHOP + '/collections/' + encodeURIComponent(row.c.slug) + '" target="_blank" rel="noopener">' + esc(title) + ' ↗</a>' +
+          '<span class="xr-shop-count">' + row.n + (row.n === 1 ? ' ITEM' : ' ITEMS') + '</span>' +
+          (row.c.about ? '<p class="xr-shop-about">' + esc(row.c.about) + '</p>' : '') +
+          '</div><div class="xr-shop-grid">' + row.shown.map(function (p) { return card(p, o); }).join('') + '</div></section>';
       }).join(''));
-      done();
-    }, function () {
-      paint(el, note('The shop couldn’t be loaded right now. <a href="' + SHOP + '" target="_blank" rel="noopener">Open the shop ↗</a>'));
-      done();
+      return true;
     });
   }
 
