@@ -221,7 +221,19 @@
       '.xr-shop-kicker{font-size:12px;font-weight:700;letter-spacing:0.12em;color:var(--xr-shop-accent,#39FF14);margin:0 0 10px}' +
       ':host([data-align=center]) .xr-shop-kicker{text-align:center}' +
       '.xr-shop-card.dig .xr-shop-img img{object-fit:contain}' +
-      '.xr-shop-kind{font-size:11px;font-weight:700;letter-spacing:0.1em;color:#8f8f8c;text-transform:uppercase}';
+      '.xr-shop-kind{font-size:11px;font-weight:700;letter-spacing:0.1em;color:#8f8f8c;text-transform:uppercase}' +
+      // Phones: two cards a row instead of one, so a dozen products isn't a long scroll. Centred
+      // feeds keep a lone card centred.
+      '@media (max-width:520px){' +
+        '.xr-shop-grid{grid-template-columns:repeat(auto-fill,minmax(calc(50% - 5px),1fr));gap:10px}' +
+        ':host([data-align=center]) .xr-shop-grid{grid-template-columns:repeat(auto-fit,calc(50% - 5px))}' +
+        '.xr-shop-meta{padding:10px 10px 12px;gap:5px}' +
+        '.xr-shop-name{font-size:13px}' +
+        '.xr-shop-price{font-size:12px}' +
+        '.xr-shop-badge{top:7px;left:7px;right:7px;width:max-content;max-width:calc(100% - 14px);box-sizing:border-box;padding:4px 6px;font-size:9px;letter-spacing:0.08em}' +
+        '.xr-shop-kind{font-size:10px;letter-spacing:0.06em}' +
+        '.xr-shop-title{font-size:20px}' +
+      '}';
 
   function card(p, o) {
     var dig = o.kind === 'digital';
