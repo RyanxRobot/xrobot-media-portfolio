@@ -12,6 +12,8 @@
 <!-- One page for every show: coloradoravers.xrobot.media/events/<event id> (netlify.toml; old
      /galleries/<id> addresses redirect here), or ?e=<event id> when opened by file name. Served below
      /events/, so links resolve from the site root.
+     At deploy, netlify/site-info.mjs makes a copy per show with that show's title, description and
+     cover in the tags above (link previews on Facebook and elsewhere): keep each of them on one line.
      What it shows (shows are in data/ravers.js, edited in edit mode on the Ravers home or here):
        before the show       a countdown (whether or not the page is open)
        during a night        "It's party time!" and the upload link

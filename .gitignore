@@ -2,3 +2,6 @@
 node_modules/
 .netlify/
 data/site.json
+# Made at deploy by netlify/site-info.mjs
+/ravers-event-*.html
+/_redirects
