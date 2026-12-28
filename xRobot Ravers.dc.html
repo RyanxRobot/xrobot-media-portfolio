@@ -127,7 +127,11 @@
         </h1>
         <p style="max-width:560px; font-size:16px; line-height:1.72; color:#d6d6d3; margin:0 0 26px;">Started as a page and a group for Colorado's rave scene. Now it has a home of its own: festival galleries, aftermovies, merch, and a place to share your footage from the floor.</p>
         <div style="display:flex; flex-wrap:wrap; gap:12px;">
-          <a href="https://www.facebook.com/groups/coloradoravers" target="_blank" rel="noopener" style="text-decoration:none; padding:13px 24px; background:#39FF14; color:#0a0a0c; font-weight:700; font-size:13px; letter-spacing:0.05em; border-radius:2px;">JOIN THE GROUP</a>
+          <!-- From a show's first night until its aftermovie uploads close, sharing footage is the green button. -->
+          <sc-if value="{{ heroShareOn }}" hint-placeholder-val="{{ false }}">
+            <a href="/upload" style="text-decoration:none; padding:13px 24px; background:#39FF14; color:#0a0a0c; font-weight:700; font-size:13px; letter-spacing:0.05em; border-radius:2px;">SHARE YOUR FOOTAGE</a>
+          </sc-if>
+          <a href="https://www.facebook.com/groups/coloradoravers" target="_blank" rel="noopener" style="{{ heroJoinStyle }}">JOIN THE GROUP</a>
           <a href="https://www.facebook.com/ColoradoRavers/" target="_blank" rel="noopener" style="text-decoration:none; padding:13px 24px; border:1px solid rgba(255,255,255,0.35); color:#fff; font-weight:700; font-size:13px; letter-spacing:0.05em; border-radius:2px;">FACEBOOK PAGE</a>
           <a href="https://www.youtube.com/@ColoradoRavers" target="_blank" rel="noopener" style="text-decoration:none; padding:13px 24px; border:1px solid rgba(255,255,255,0.35); color:#fff; font-weight:700; font-size:13px; letter-spacing:0.05em; border-radius:2px;">YOUTUBE</a>
         </div>
@@ -458,12 +462,16 @@ class Component extends DCLogic {
         aria: e.name + ', ' + kicker.toLowerCase() + ': ' + action.replace(' →', '').toLowerCase() };
     });
     const movies = R ? R.aftermovies() : [];
+    const heroShareOn = !!(R && R.footageOpen && R.footageOpen(R.uploadProject(now), now));
     const cur = this.state.movieYt;
     const curMovie = cur ? (movies.filter(m => m.yt === cur)[0] || { title: 'Aftermovie', yt: cur }) : null;
     return {
       ...this.navVals(R, now, '#next-show'),
       ...this.nextShow(R, now),
       galleries,
+      heroShareOn,
+      heroJoinStyle: 'text-decoration:none; padding:13px 24px; font-weight:700; font-size:13px; letter-spacing:0.05em; border-radius:2px; ' +
+        (heroShareOn ? 'border:1px solid rgba(255,255,255,0.35); color:#fff;' : 'background:#39FF14; color:#0a0a0c;'),
       movies: movies.map(m => ({
         ...m,
         thumb: 'https://i.ytimg.com/vi/' + m.yt + '/hqdefault.jpg',
