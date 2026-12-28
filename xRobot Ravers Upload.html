@@ -332,7 +332,7 @@
             <p class="gallery-policy" id="gallery-policy" hidden>Aftermovie submissions are closed. You can still send photos for the event gallery with gallery permission checked.</p>
             <ul class="queue" id="queue" aria-label="Selected files" hidden></ul>
             <div class="filename-preview"><strong id="filename-label">Example filename</strong><code id="filename-example">xRobot_day1_Subtronics_001.mov</code><p>The uploaded copy gets this name. Your original stays unchanged.</p></div>
-            <label class="permission"><input id="permission" type="checkbox"><span id="permission-copy">These are my photos or videos, and Colorado Ravers may include them in the community aftermovie.</span></label>
+            <label class="permission"><input id="permission" type="checkbox"><span id="permission-copy">These are my photos or videos, and Colorado Ravers may use them in the community aftermovie and in short teaser clips on its website and social pages.</span></label>
             <label class="permission gallery-consent"><input id="gallery-permission" type="checkbox" name="galleryConsent"><span>I'd like my photos included in the Colorado Ravers event gallery.<span class="required" id="gallery-required" hidden> *</span><small id="gallery-consent-help">Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.</small></span></label>
           </fieldset>
           <button class="submit" id="submit" type="submit">Upload files</button>
@@ -595,6 +595,9 @@ const status = document.querySelector('#transfer-status');
 const byteStatus = document.querySelector('#transfer-bytes');
 const submitButton = document.querySelector('#submit');
 const stopButton = document.querySelector('#stop-uploads');
+// Which permission wording this page shows, recorded with each file. If the wording changes, give it a new
+// version here and in netlify/functions/upload.mts (CONSENT), and keep the old one there.
+const CONSENT_VERSION = '2026-12-v2';
 const MAX_FILES = 10;
 const MAX_BYTES = 10_000_000_000;
 let selected = [];
@@ -645,7 +648,7 @@ function setGalleryOnlyPolicy(enabled) {
   document.querySelector('#gallery-required').hidden = !enabled;
   document.querySelector('#gallery-policy').hidden = !enabled;
   document.querySelector('#picker-title').textContent = enabled ? 'Choose photos for the gallery' : 'Choose photos & videos';
-  document.querySelector('#permission-copy').textContent = enabled ? 'These are my photos, and I have permission to share them.' : 'These are my photos or videos, and Colorado Ravers may include them in the community aftermovie.';
+  document.querySelector('#permission-copy').textContent = enabled ? 'These are my photos, and I have permission to share them.' : 'These are my photos or videos, and Colorado Ravers may use them in the community aftermovie and in short teaser clips on its website and social pages.';
   document.querySelector('#gallery-consent-help').textContent = enabled ? 'Required for gallery photo submissions now that the aftermovie window is closed.' : 'Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.';
   document.querySelector('#file-help').textContent = enabled ? 'Gallery photos only. Up to 10 files, 10 GB each. Choose original photos from your camera roll.' : 'Videos preferred. Photos welcome. Up to 10 files, 10 GB each. Choose originals from your camera roll.';
   if (PROJECT) setHeroMode(enabled);
@@ -943,7 +946,7 @@ async function uploadOne(entry, meta) {
       const answer = await api({
         action:'start', event:PROJECT.id, mode:galleryOnlyMode ? 'gallery' : 'aftermovie', batch:batchId, sequence:entry.sequence,
         credit:meta.credit, artist:entry.artistOverride || meta.artist, night:entry.nightOverride || meta.night || defaultNight(),
-        permission:true, galleryConsent:meta.galleryConsent,
+        permission:true, consentVersion:CONSENT_VERSION, galleryConsent:meta.galleryConsent,
         file:{ name:entry.file.name, size:entry.file.size, type:entry.file.type }
       });
       if (entry.state === 'canceled') return;

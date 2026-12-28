@@ -6,7 +6,7 @@
 //        → { open, reason?, show, mode, stage, now, maxBytes, maxFiles, chunkBytes }
 //        What the page may offer right now, by the server's clock. reason: "not-connected" | "paused".
 //   POST { action: "start", event, mode, file: { name, size, type }, credit, artist, night,
-//          permission, galleryConsent, sequence, batch }
+//          permission, consentVersion, galleryConsent, sequence, batch }
 //        → { ok, uploadUrl, name, token, chunkBytes }
 //        Checks everything, names the file, and opens a one-file upload link in the show's Drive
 //        folder. The browser then sends the bytes straight to Google with uploadUrl.
@@ -31,10 +31,22 @@ import {
 } from "../lib/drive.mts";
 import { json, publishingConfigured, sign, siteOrigin, unsign } from "../lib/session.mts";
 
-// The permission wording on the upload page, recorded with each file (change the version if the page's
-// wording changes).
-const CONSENT_VERSION = "2026-12-v1";
-const AFTERMOVIE_PERMISSION = "These are my photos or videos, and Colorado Ravers may include them in the community aftermovie.";
+// The aftermovie permission wording on the upload page, by version. The page says which one the visitor
+// saw (consentVersion) and that one is recorded with each file. A page left open from before versions
+// were sent doesn't say, so a missing or unknown version counts as the first wording, never a newer one.
+// If the page's wording changes, add a version here and keep the old ones.
+// clips: the wording also covers short teaser clips on the website and social pages.
+const FIRST_CONSENT = "2026-12-v1";
+const CONSENT: Record<string, { aftermovie: string; clips: boolean }> = {
+  "2026-12-v1": {
+    aftermovie: "These are my photos or videos, and Colorado Ravers may include them in the community aftermovie.",
+    clips: false,
+  },
+  "2026-12-v2": {
+    aftermovie: "These are my photos or videos, and Colorado Ravers may use them in the community aftermovie and in short teaser clips on its website and social pages.",
+    clips: true,
+  },
+};
 const GALLERY_PERMISSION = "These are my photos, and I have permission to share them.";
 const GALLERY_CONSENT = "I'd like my photos included in the Colorado Ravers event gallery.";
 
@@ -118,6 +130,8 @@ async function start(body: any, origin: string) {
   const night = nightKeys.length ? text(body.night, 10) : "gallery";
   if (nightKeys.length && !nightKeys.includes(night)) return refuse(400, "no-night", "Choose which night this was captured.");
   if (body.permission !== true) return refuse(400, "no-permission", "Please confirm permission before uploading.");
+  const consentVersion = typeof body.consentVersion === "string" && Object.hasOwn(CONSENT, body.consentVersion) ? body.consentVersion : FIRST_CONSENT;
+  const consent = CONSENT[consentVersion];
   const galleryConsent = body.galleryConsent === true;
   if (policy.mode === "gallery" && !galleryConsent) return refuse(400, "no-gallery-consent", "Please check gallery permission to send photos.");
   const sequence = Number(body.sequence);
@@ -142,9 +156,9 @@ async function start(body: any, origin: string) {
     nightLabel ? `Night: ${nightLabel}` : "",
     `Original file: ${original}`,
     `For: ${policy.mode === "gallery" ? "the event gallery (photos only, not the aftermovie)" : "the community aftermovie"}`,
-    `Permission: "${policy.mode === "gallery" ? GALLERY_PERMISSION : AFTERMOVIE_PERMISSION}"`,
+    `Permission: "${policy.mode === "gallery" ? GALLERY_PERMISSION : consent.aftermovie}"`,
     `Gallery permission: ${galleryConsent ? `yes, "${GALLERY_CONSENT}"` : "no"}${kind === "video" ? " (applies to photos only)" : ""}`,
-    `Wording version: ${CONSENT_VERSION}`,
+    `Wording version: ${consentVersion}`,
     `Stage when sent: ${policy.stageLabel}`,
     `Received: ${denverTime(now)}`,
     `Batch ${batch} · file ${String(sequence).padStart(3, "0")}`,
@@ -152,7 +166,8 @@ async function start(body: any, origin: string) {
   const appProperties: Record<string, string> = {
     xrShow: policy.show.id.slice(0, 60), xrPurpose: policy.mode === "gallery" ? "gallery-only" : "aftermovie",
     xrAftermovie: policy.mode === "gallery" ? "no" : "yes", xrGallery: galleryConsent && kind === "photo" ? "yes" : "no",
-    xrStage: policy.stage, xrNight: night, xrConsent: CONSENT_VERSION, xrBatch: batch, xrSeq: String(sequence),
+    xrStage: policy.stage, xrNight: night, xrConsent: consentVersion,
+    xrClips: policy.mode === "aftermovie" && consent.clips ? "yes" : "no", xrBatch: batch, xrSeq: String(sequence),
   };
 
   let parent = await targetFolder(policy.show, folderKind);
