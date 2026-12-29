@@ -35,7 +35,7 @@ import { json, publishingConfigured, sign, siteOrigin, unsign } from "../lib/ses
 // saw (consentVersion) and that one is recorded with each file. A page left open from before versions
 // were sent doesn't say, so a missing or unknown version counts as the first wording, never a newer one.
 // If the page's wording changes, add a version here and keep the old ones.
-// clips: the wording also covers short teaser clips on the website and social pages.
+// clips: the wording also covers other Colorado Ravers videos, including teasers and ads.
 const FIRST_CONSENT = "2026-12-v1";
 const CONSENT: Record<string, { aftermovie: string; clips: boolean }> = {
   "2026-12-v1": {
@@ -43,7 +43,7 @@ const CONSENT: Record<string, { aftermovie: string; clips: boolean }> = {
     clips: false,
   },
   "2026-12-v2": {
-    aftermovie: "These are my photos or videos, and Colorado Ravers may use them in the community aftermovie and in short teaser clips on its website and social pages.",
+    aftermovie: "These are my photos or videos, and Colorado Ravers may use them in the community aftermovie and in other Colorado Ravers videos, including teasers and ads. Finished videos won't be changed or taken down to remove footage.",
     clips: true,
   },
 };
