@@ -8,6 +8,7 @@ window.XR_DATA["ravers"] = {
     {
       "id": "decadence-26-27",
       "name": "Decadence 26-27",
+      "uploadMain": true,
       "nights": [
         {
           "start": "2026-12-30T18:00:00-07:00",

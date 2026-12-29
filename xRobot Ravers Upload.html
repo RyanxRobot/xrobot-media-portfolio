@@ -136,6 +136,18 @@
     .tag { font-size:14px; font-weight:700; color:#d8c1ff; background:#ab6bff16; padding:4px 10px; border:1px solid #a46aff42; }
     h2 { margin:0 0 8px; font-family:Anton,Impact,sans-serif; font-size:34px; font-weight:400; line-height:1.2; text-transform:uppercase; }
     .card-copy { color:var(--muted); margin:0 0 22px; }
+    .event-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 18px; }
+    .event-tab { min-width:0; padding:12px; text-align:left; background:#0d0c10; border:1px solid #3c3445; border-bottom-width:3px; color:#c4bbd0; }
+    .event-tab strong { display:block; font-size:15px; line-height:1.3; overflow-wrap:anywhere; }
+    .event-tab small { display:block; margin-top:3px; font-size:13px; line-height:1.35; color:#a79fb3; }
+    .event-tab[aria-pressed=true] { color:#fff; background:#39ff1410; border-color:var(--green); }
+    .event-tab[aria-pressed=true] small { color:#c9efc0; }
+    .event-tab:disabled { opacity:.6; }
+    .other-event { border:0; margin:20px 0; padding:0; min-width:0; }
+    .video-note,.event-hint { margin:14px 0 0; padding:12px 14px; font-size:14px; line-height:1.55; color:#d9cde6; border-left:2px solid var(--purple); background:#21182b; }
+    .video-note strong { color:#fff; }
+    .event-hint { color:#ddffd5; border-left-color:var(--green); background:#39ff140b; }
+    .event-hint button { padding:0; background:none; border:0; color:var(--green); font-size:14px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
     .opening-soon { margin:0 0 22px; padding:14px 16px; border:1px solid #765a97; background:#38264b; color:#f4e9ff; font-size:15px; line-height:1.6; }
     .opening-soon strong { color:#fff; }
     .form-fields { border:0; margin:0; padding:0; min-width:0; }
@@ -154,7 +166,8 @@
     .fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
     label.field { display:block; font-size:14px; font-weight:600; }
     .optional { color:#9993a6; font-weight:400; }
-    input[type=text],select { display:block; width:100%; background:#0b0b0e; border:1px solid #39343e; border-radius:0; color:#fff; padding:12px; margin-top:7px; font-size:16px; }
+    input[type=date] { color-scheme:dark; -webkit-appearance:none; appearance:none; height:51px; }
+    input[type=text],input[type=date],select { display:block; width:100%; background:#0b0b0e; border:1px solid #39343e; border-radius:0; color:#fff; padding:12px; margin-top:7px; font-size:16px; }
     select { appearance:none; padding-right:34px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23cbb9e0' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; }
     .required { color:#c5a0ff; }
     .field-help { display:block; font-size:14px; color:#b0a7bc; margin-top:6px; font-weight:400; }
@@ -232,7 +245,7 @@
       .upload-card { order:1; scroll-margin-top:160px; } .story { order:2; }
       .mobile-jump { display:none; }
     }
-    @media(max-width:430px) { .wrap,.process-card { width:calc(100% - 36px); } .hero { padding-top:30px; } h1 { font-size:clamp(54px,17.4vw,68px); } .upload-card { padding:22px 18px; } .fields,.clip-fields { grid-template-columns:1fr; } h2 { font-size:32px; } .night-option { padding:10px 8px; gap:6px; } .night-options { gap:8px; } }
+    @media(max-width:430px) { .wrap,.process-card { width:calc(100% - 36px); } .hero { padding-top:30px; } h1 { font-size:clamp(54px,17.4vw,68px); } .upload-card { padding:22px 18px; } .fields,.clip-fields { grid-template-columns:1fr; } h2 { font-size:32px; } .event-tab { padding:12px 9px; } .event-tab strong { font-size:14px; } .night-option { padding:10px 8px; gap:6px; } .night-options { gap:8px; } }
     @media(prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
   </style>
   <!-- The show schedule (data/ravers.js) and the stage logic shared with the home page countdown. -->
@@ -304,8 +317,14 @@
       <section class="upload-card" id="upload-card" aria-labelledby="upload-title">
         <div class="card-top"><div class="eyebrow">Colorado Ravers</div><span class="tag" id="card-tag">Footage drop</span></div>
         <h2 id="upload-title">Share your moments</h2>
-        <p class="card-copy" data-cr-mode="aftermovie">Welcome to the City of Dreams. Share your footage and help tell our community's story.</p>
-        <p class="card-copy" data-cr-mode="gallery" hidden>Send your photos from the show for the event gallery.</p>
+        <!-- Which event the files are from: this page's show (the main one), or any other event. -->
+        <div class="event-tabs" id="event-tabs" role="group" aria-label="Which event are your files from?">
+          <button type="button" class="event-tab" data-tab="main" aria-pressed="true"><strong class="show-name">Decadence</strong><small id="main-tab-note">Aftermovie footage</small></button>
+          <button type="button" class="event-tab" data-tab="other" aria-pressed="false"><strong>Another event</strong><small>Photos for its gallery</small></button>
+        </div>
+        <p class="card-copy" data-card-mode="aftermovie">Share your footage and help tell our community's story.</p>
+        <p class="card-copy" data-card-mode="gallery" hidden>Send your photos from the show for the event gallery.</p>
+        <p class="card-copy" data-card-mode="other" hidden>Got photos from a different show? Tell us which one and send them for its gallery.</p>
         <p class="opening-soon" id="opening-soon"><strong>Connecting to the uploader…</strong> One moment.</p>
         <!-- Edit mode only: the Google Drive connection behind this page (netlify/functions/drive.mts). -->
         <section class="drive-panel" id="drive-panel" data-xr-ph aria-labelledby="drive-title">
@@ -321,6 +340,15 @@
               <label class="field">Your first name / rave name <span class="required">*</span><input id="credit" type="text" placeholder="e.g. Ryan (xRobot)" maxlength="120" autocomplete="nickname" required><span class="field-help">How should we credit your featured footage?</span></label>
               <label class="field">Who was performing? <span class="optional">(optional)</span><input id="artist" type="text" placeholder="Artist or set name" maxlength="120"><span class="field-help">Not sure? Leave this blank.</span></label>
             </div>
+            <!-- "Another event" only (switched off and hidden otherwise). -->
+            <fieldset class="other-event" id="other-event" hidden disabled>
+              <div class="fields">
+                <label class="field">Event name <span class="required">*</span><input id="event-name" type="text" placeholder="e.g. Global Dance Festival" maxlength="80" autocomplete="off" required></label>
+                <label class="field">Event date <span class="required">*</span><input id="event-date" type="date" min="1980-01-01" required></label>
+              </div>
+              <p class="event-hint" id="event-hint" role="status" hidden><span></span> <button type="button" id="event-hint-go">Switch to it</button></p>
+              <p class="video-note"><strong>Sending videos?</strong> You can, but they probably won't be shared unless other people send footage from the same event. Videos are mainly for the edited Colorado Ravers community aftermovies.</p>
+            </fieldset>
             <fieldset class="night-group"><legend>Which night was this captured? <span class="required">*</span></legend><div class="night-options" id="night-options">
               <label class="night-option"><input type="radio" name="night" value="day1" required><span>Night 1 · 12/30</span></label>
               <label class="night-option"><input type="radio" name="night" value="day2" required><span>Night 2 · 12/31</span></label>
@@ -373,7 +401,8 @@
 
 <script>
 // Which show this page is for: /upload?e=<event id> (an event page's "Add your photos"), otherwise
-// the show whose footage window is open, otherwise the next show (xr-ravers.js uploadProject). Its
+// the main event picked in edit mode, otherwise the show whose footage window is open, otherwise the
+// next show (xr-ravers.js uploadProject). The "Another event" tab is for anything else. The show's
 // schedule and stages come from data/ravers.js, so this page and the home page countdown always agree.
 // Official hours for Decadence 26-27: 6 PM–2 AM Denver time, Dec 30 and 31, 2026. A show without nights
 // (an older show) takes photos for its gallery only; so does any show once its aftermovie window closes.
@@ -447,7 +476,6 @@ function applyShow() {
   document.querySelectorAll('.show-name').forEach(el => { el.textContent = PROJECT.name; });
   if (PROJECT.cover) { const img = document.querySelector('.photo img'); img.src = PROJECT.cover; img.alt = 'A photo from ' + PROJECT.name; }
   const choices = nightChoices(), box = document.getElementById('night-options');
-  document.querySelector('.night-group').hidden = !choices.length;
   box.replaceChildren(...choices.map(([value, label]) => {
     const input = document.createElement('input'); input.type = 'radio'; input.name = 'night'; input.value = value; input.required = true;
     if (choices.length === 1) input.checked = true;
@@ -463,8 +491,8 @@ function setHeroMode(gallery) {
   const name = PROJECT ? PROJECT.name : 'Decadence';
   document.getElementById('show-eyebrow').textContent = name + (gallery ? ' · Event gallery' : ' · Community aftermovie');
   document.getElementById('hero-word').textContent = gallery ? 'gallery.' : 'aftermovie.';
-  document.getElementById('card-tag').textContent = gallery ? 'Gallery photos' : 'Footage drop';
   document.getElementById('mobile-jump').textContent = gallery ? 'Send your photos' : 'Share your footage';
+  document.getElementById('main-tab-note').textContent = gallery ? 'Gallery photos' : 'Aftermovie footage';
   document.querySelectorAll('[data-cr-mode]').forEach(el => { el.hidden = el.dataset.crMode !== (gallery ? 'gallery' : 'aftermovie'); });
   document.title = (gallery ? 'Send gallery photos' : 'Share your footage') + ' · Colorado Ravers';
 }
@@ -505,7 +533,7 @@ function initializeProjectStatus() {
   const here = location.pathname + location.search + '#upload-card';
   // This page's own form, unless the page is open for another show's gallery (then the main upload page).
   const isThisForm = ev => !ASKED || !!(ev && PROJECT && ev.id === PROJECT.id);
-  const toForm = e => { e.preventDefault(); document.getElementById('upload-card').scrollIntoView({ behavior:'smooth', block:'start' }); };
+  const toForm = e => { e.preventDefault(); chooseTab('main'); document.getElementById('upload-card').scrollIntoView({ behavior:'smooth', block:'start' }); };
   let shown = '';
   function update() {
     const now = Date.now();
@@ -573,7 +601,7 @@ function filenameFor(entry, metadata) {
   const originalExtension = entry.file.name.match(/\.([a-zA-Z0-9]{1,10})$/)?.[1].toLowerCase();
   const mimeExtensions = { 'image/jpeg':'jpg', 'image/png':'png', 'image/heic':'heic', 'image/heif':'heif', 'image/webp':'webp', 'video/mp4':'mp4', 'video/quicktime':'mov', 'video/webm':'webm' };
   const extension = originalExtension || mimeExtensions[entry.file.type] || 'bin';
-  const night = entry.nightOverride || metadata.night || defaultNight();
+  const night = otherEvent ? `${safeSegment(metadata.eventName, 'Event')}-${metadata.eventDate || 'date'}` : entry.nightOverride || metadata.night || defaultNight();
   const artist = entry.artistOverride || metadata.artist;
   return `${safeSegment(metadata.credit, 'RaverName')}_${night}_${safeSegment(artist, 'UnknownArtist', 64)}_${String(entry.sequence).padStart(3, '0')}.${extension}`;
 }
@@ -594,6 +622,9 @@ const list = document.querySelector('#queue');
 const form = document.querySelector('#upload-form');
 const credit = document.querySelector('#credit');
 const artist = document.querySelector('#artist');
+const eventName = document.querySelector('#event-name');
+const eventDate = document.querySelector('#event-date');
+const eventTabs = [...document.querySelectorAll('.event-tab')];
 const message = document.querySelector('#message');
 const overall = document.querySelector('#overall-progress');
 const percent = document.querySelector('#overall-percent');
@@ -608,14 +639,16 @@ const MAX_FILES = 10;
 const MAX_BYTES = 10_000_000_000;
 let selected = [];
 let nextSequence = 1;
-let galleryOnlyMode = false;
+let galleryOnlyMode = false;   // the main tab's show takes gallery photos only
+let otherEvent = false;        // the "Another event" tab is chosen
+const photosOnly = () => galleryOnlyMode && !otherEvent;
 // iPhones and iPads (iPadOS reports itself as a Mac with a touchscreen). Safari there shrinks videos
 // picked from the Photo Library, so they get a pointer to /iphone, the Files-app way that sends originals.
 const IOS_DEVICE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function updateIphoneTip() {
   const tip = document.querySelector('#iphone-tip');
   if (!tip) return;
-  tip.hidden = galleryOnlyMode || !(IOS_DEVICE || document.documentElement.hasAttribute('data-xr-edit'));
+  tip.hidden = photosOnly() || !(IOS_DEVICE || document.documentElement.hasAttribute('data-xr-edit'));
   const e = new URLSearchParams(location.search).get('e');
   document.querySelector('#iphone-tip-link').href = '/iphone' + (e && /^[a-z0-9-]{1,80}$/.test(e) ? '?e=' + encodeURIComponent(e) : '');
 }
@@ -636,7 +669,7 @@ function submitLabel() {
   const pending = selected.filter(entry => entry.state !== 'complete');
   if (selected.length && !pending.length) return 'Send more files';
   if (pending.some(entry => entry.state === 'failed' || entry.state === 'canceled')) return 'Retry uploads';
-  return galleryOnlyMode ? 'Submit gallery photos' : 'Upload files';
+  return photosOnly() ? 'Submit gallery photos' : 'Upload files';
 }
 
 function refreshButtons() {
@@ -646,24 +679,78 @@ function refreshButtons() {
   stopButton.hidden = !busy;
 }
 
+// What the main tab's show takes right now: aftermovie footage, or gallery photos only.
 function setGalleryOnlyPolicy(enabled) {
   const changed = galleryOnlyMode !== enabled;
   galleryOnlyMode = enabled;
-  picker.accept = enabled ? 'image/*' : 'image/*,video/*';
-  document.querySelector('#gallery-permission').required = enabled;
-  document.querySelector('#gallery-required').hidden = !enabled;
-  document.querySelector('#gallery-policy').hidden = !enabled;
-  document.querySelector('#picker-title').textContent = enabled ? 'Choose photos for the gallery' : 'Choose photos & videos';
-  document.querySelector('#permission-copy').textContent = enabled ? 'These are my photos, and I have permission to share them.' : "These are my photos or videos, and Colorado Ravers may use them in the community aftermovie and in other Colorado Ravers videos, including teasers and ads. Finished videos won't be changed or taken down to remove footage.";
-  document.querySelector('#gallery-consent-help').textContent = enabled ? 'Required for gallery photo submissions now that the aftermovie window is closed.' : 'Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.';
-  document.querySelector('#file-help').textContent = enabled ? 'Gallery photos only. Up to 10 files, 10 GB each. Choose original photos from your camera roll.' : 'Videos preferred. Photos welcome. Up to 10 files, 10 GB each. Original files look best.';
   if (PROJECT) setHeroMode(enabled);
-  updateIphoneTip();
-  refreshButtons();
+  applyFormMode();
   if (changed) {
     render();
-    if (enabled && selected.some(entry => entry.state !== 'complete' && !entry.session && !isPhotoFile(entry.file))) announce('Aftermovie submissions are closed. Remove videos from the queue to submit gallery photos.');
+    if (photosOnly() && selected.some(entry => entry.state !== 'complete' && !entry.session && !isPhotoFile(entry.file))) announce('Aftermovie submissions are closed. Remove videos from the queue to submit gallery photos.');
   }
+}
+
+// The form's fields and wording for the chosen tab. The permission wording must match upload.mts (CONSENT).
+const PERMISSION = {
+  aftermovie:"These are my photos or videos, and Colorado Ravers may use them in the community aftermovie and in other Colorado Ravers videos, including teasers and ads. Finished videos won't be changed or taken down to remove footage.",
+  gallery:'These are my photos, and I have permission to share them.',
+  other:"These are my photos or videos, and Colorado Ravers may use them in Colorado Ravers videos, including teasers and ads. Finished videos won't be changed or taken down to remove footage."
+};
+function applyFormMode() {
+  const mode = otherEvent ? 'other' : galleryOnlyMode ? 'gallery' : 'aftermovie', gallery = mode === 'gallery';
+  eventTabs.forEach(tab => tab.setAttribute('aria-pressed', String((tab.dataset.tab === 'other') === otherEvent)));
+  document.querySelectorAll('[data-card-mode]').forEach(el => { el.hidden = el.dataset.cardMode !== mode; });
+  document.querySelector('#card-tag').textContent = { aftermovie:'Footage drop', gallery:'Gallery photos', other:'Another event' }[mode];
+  const other = document.querySelector('#other-event'), nights = document.querySelector('.night-group');
+  other.hidden = other.disabled = !otherEvent;   // disabled too, so hidden fields never hold up the form
+  nights.hidden = nights.disabled = otherEvent || !nightChoices().length;
+  picker.accept = gallery ? 'image/*' : 'image/*,video/*';
+  document.querySelector('#gallery-permission').required = gallery;
+  document.querySelector('#gallery-required').hidden = !gallery;
+  document.querySelector('#gallery-policy').hidden = !gallery;
+  document.querySelector('#picker-title').textContent = gallery ? 'Choose photos for the gallery' : 'Choose photos & videos';
+  document.querySelector('#permission-copy').textContent = PERMISSION[mode];
+  document.querySelector('#gallery-consent-help').textContent = {
+    aftermovie:'Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.',
+    gallery:'Required for gallery photo submissions now that the aftermovie window is closed.',
+    other:'Needed if you’re sending photos. It doesn’t apply to videos.'
+  }[mode];
+  document.querySelector('#file-help').textContent = {
+    aftermovie:'Videos preferred. Photos welcome. Up to 10 files, 10 GB each. Original files look best.',
+    gallery:'Gallery photos only. Up to 10 files, 10 GB each. Choose original photos from your camera roll.',
+    other:'Photos preferred. Up to 10 files, 10 GB each. Original files look best.'
+  }[mode];
+  updateIphoneTip();
+  refreshButtons();
+}
+
+// The two tabs. Chosen files stay in the queue when the tab changes.
+function chooseTab(tab) {
+  const next = tab === 'other';
+  if (busy || next === otherEvent) return;
+  otherEvent = next;
+  message.hidden = true;
+  restartUnfinished();
+  applyFormMode();
+  updateEventHint();
+  render();
+}
+// A half-sent file's upload link belongs to the event it was started for: start it fresh for the new one.
+function restartUnfinished() {
+  for (const entry of selected) {
+    if (entry.state === 'complete' || busy) continue;
+    Object.assign(entry, { session:null, savedName:'', confirmed:0, sent:0, state:'ready', error:'' });
+  }
+  tick();
+}
+// Typed the main show's date while it's still taking aftermovie footage? Point to its tab.
+const denverDay = t => new Intl.DateTimeFormat('en-CA', { timeZone:'America/Denver', year:'numeric', month:'2-digit', day:'2-digit' }).format(t);
+function updateEventHint() {
+  const hint = document.querySelector('#event-hint');
+  const same = otherEvent && !galleryOnlyMode && PROJECT_SCHEDULE && PROJECT_SCHEDULE.nights.some(n => eventDate.value === denverDay(n.start) || eventDate.value === denverDay(n.end));
+  hint.hidden = !same;
+  if (same) hint.firstElementChild.textContent = `Was this ${PROJECT.name}? It has its own tab, so your footage can make the aftermovie.`;
 }
 
 function bytes(value) {
@@ -675,7 +762,7 @@ function bytes(value) {
 }
 
 function metadata() {
-  return { credit:credit.value.trim(), artist:artist.value.trim(), night:form.querySelector('input[name=night]:checked')?.value || '', galleryConsent:document.querySelector('#gallery-permission').checked, aftermovieEligible:!galleryOnlyMode, submissionPurpose:galleryOnlyMode ? 'gallery-only' : 'aftermovie' };
+  return { credit:credit.value.trim(), artist:artist.value.trim(), night:form.querySelector('input[name=night]:checked')?.value || '', galleryConsent:document.querySelector('#gallery-permission').checked, eventName:eventName.value.trim(), eventDate:eventDate.value };
 }
 
 function announce(text, tone) { message.textContent = text; message.className = 'message' + (tone ? ' ' + tone : ''); message.hidden = false; }
@@ -688,15 +775,15 @@ function updateNames() {
   }
   document.querySelector('#filename-label').textContent = selected.length ? 'First file will be saved as' : 'Example filename';
   document.querySelector('#filename-example').textContent = selected.length ? filenameFor(selected[0], meta) : filenameFor(
-    { file:{name:galleryOnlyMode ? 'example.jpg' : 'example.mov'}, sequence:1 },
-    { credit:meta.credit || 'xRobot', night:meta.night || defaultNight(), artist:meta.artist || 'Subtronics' }
+    { file:{name:otherEvent || galleryOnlyMode ? 'example.jpg' : 'example.mov'}, sequence:1 },
+    { credit:meta.credit || 'xRobot', night:meta.night || defaultNight(), artist:meta.artist || 'Subtronics', eventName:meta.eventName || 'Event name', eventDate:meta.eventDate }
   );
 }
 
 function rowState(entry) {
   if (entry.state === 'failed') return ['Failed: ' + (entry.error || 'tap Retry uploads.'), 'err'];
   if (entry.state === 'complete') return [STATE_TEXT.complete, 'ok'];
-  if (galleryOnlyMode && !entry.session && !isPhotoFile(entry.file)) return ['Remove video: aftermovie submissions closed', 'err'];
+  if (photosOnly() && !entry.session && !isPhotoFile(entry.file)) return ['Remove video: aftermovie submissions closed', 'err'];
   return [STATE_TEXT[entry.state] || 'Ready', ''];
 }
 
@@ -777,7 +864,7 @@ function render() {
     const value = document.createElement('span'); value.className = 'clip-percent'; value.textContent = '0%';
     progressState.append(state, value);
     const details = document.createElement('details'); details.className = 'clip-edit';
-    const manyNights = nightChoices().length > 1;
+    const manyNights = !otherEvent && nightChoices().length > 1;
     const summary = document.createElement('summary'); summary.textContent = manyNights ? 'Different night or artist for this clip?' : 'Different artist for this clip?';
     const fields = document.createElement('div'); fields.className = 'clip-fields';
     const nightLabel = document.createElement('label'); nightLabel.className = 'field'; nightLabel.textContent = 'Night for this clip';
@@ -802,7 +889,7 @@ function addFiles(files) {
   if (!uploadsOpen || busy) return;
   const errors = [];
   for (const file of files) {
-    if (galleryOnlyMode && !isPhotoFile(file)) { errors.push('Aftermovie submissions are closed. Only gallery photos can be selected now.'); continue; }
+    if (photosOnly() && !isPhotoFile(file)) { errors.push('Aftermovie submissions are closed. Only gallery photos can be selected now.'); continue; }
     if (!/^(image|video)\//.test(file.type) && !/\.(mp4|mov|m4v|webm|mkv|avi|heic|heif|jpg|jpeg|png|webp)$/i.test(file.name)) { errors.push('Only photos and videos can be selected.'); continue; }
     if (!file.size || file.size > MAX_BYTES) { errors.push('Each file must contain data and be no larger than 10 GB.'); continue; }
     if (selected.some(entry => entry.file.name === file.name && entry.file.size === file.size && entry.file.lastModified === file.lastModified)) continue;
@@ -950,8 +1037,8 @@ async function uploadOne(entry, meta) {
     if (!entry.session) {
       setState(entry, 'starting');
       const answer = await api({
-        action:'start', event:PROJECT.id, mode:galleryOnlyMode ? 'gallery' : 'aftermovie', batch:batchId, sequence:entry.sequence,
-        credit:meta.credit, artist:entry.artistOverride || meta.artist, night:entry.nightOverride || meta.night || defaultNight(),
+        action:'start', ...(otherEvent ? { mode:'other', otherEvent:{ name:meta.eventName, date:meta.eventDate } } : { event:PROJECT.id, mode:galleryOnlyMode ? 'gallery' : 'aftermovie' }), batch:batchId, sequence:entry.sequence,
+        credit:meta.credit, artist:entry.artistOverride || meta.artist, night:otherEvent ? '' : entry.nightOverride || meta.night || defaultNight(),
         permission:true, consentVersion:CONSENT_VERSION, galleryConsent:meta.galleryConsent,
         file:{ name:entry.file.name, size:entry.file.size, type:entry.file.type }
       });
@@ -998,7 +1085,7 @@ async function keepAwake(on) {
 }
 
 function lockForm(locked) {
-  for (const control of [credit, artist, drop, document.querySelector('#permission'), document.querySelector('#gallery-permission'), ...form.querySelectorAll('input[name=night]')]) control.disabled = locked;
+  for (const control of [credit, artist, eventName, eventDate, document.querySelector('#event-hint-go'), ...eventTabs, drop, document.querySelector('#permission'), document.querySelector('#gallery-permission'), ...form.querySelectorAll('input[name=night]')]) control.disabled = locked;
 }
 
 async function runUploads(entries) {
@@ -1045,6 +1132,13 @@ for (const event of ['dragleave','drop']) drop.addEventListener(event, e => { e.
 drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 credit.addEventListener('input', () => { credit.setCustomValidity(''); updateNames(); });
 artist.addEventListener('input', updateNames);
+for (const control of [eventName, eventDate]) {
+  control.addEventListener('input', updateNames);
+  control.addEventListener('change', () => { restartUnfinished(); updateEventHint(); });
+}
+eventDate.max = denverDay(Date.now());
+eventTabs.forEach(tab => tab.addEventListener('click', () => chooseTab(tab.dataset.tab)));
+document.querySelector('#event-hint-go').addEventListener('click', () => { chooseTab('main'); eventTabs[0].focus(); });
 form.querySelectorAll('input[name=night]').forEach(control => control.addEventListener('change', updateNames));
 // "Share your footage" in the story: scroll to the form without leaving the page. (Hidden: phones now
 // show the form first.)
@@ -1064,9 +1158,10 @@ form.addEventListener('submit', e => {
   if (!credit.value.trim()) { credit.setCustomValidity('Enter the name you want credited.'); credit.reportValidity(); return; }
   if (!form.reportValidity()) return;
   if (!pending.length) { announce('Choose at least one photo or video first.'); drop.focus(); return; }
-  if (galleryOnlyMode && pending.some(entry => !entry.session && !isPhotoFile(entry.file))) { announce('Aftermovie submissions are closed. Remove the videos from your queue to send your photos.'); return; }
-  if (!document.querySelector('#permission').checked) { announce(galleryOnlyMode ? 'Please confirm these are your photos and you have permission to share them.' : 'Please confirm permission to include your footage before uploading.'); document.querySelector('#permission').focus(); return; }
-  if (galleryOnlyMode && !document.querySelector('#gallery-permission').checked) { announce('Please check gallery permission to submit photos after the aftermovie window closes.'); document.querySelector('#gallery-permission').focus(); return; }
+  if (photosOnly() && pending.some(entry => !entry.session && !isPhotoFile(entry.file))) { announce('Aftermovie submissions are closed. Remove the videos from your queue to send your photos.'); return; }
+  if (!document.querySelector('#permission').checked) { announce(photosOnly() ? 'Please confirm these are your photos and you have permission to share them.' : 'Please confirm permission to include your footage before uploading.'); document.querySelector('#permission').focus(); return; }
+  if (otherEvent && !document.querySelector('#gallery-permission').checked && pending.some(entry => isPhotoFile(entry.file))) { announce('Please check gallery permission to send photos from another event.'); document.querySelector('#gallery-permission').focus(); return; }
+  if (photosOnly() && !document.querySelector('#gallery-permission').checked) { announce('Please check gallery permission to submit photos after the aftermovie window closes.'); document.querySelector('#gallery-permission').focus(); return; }
   runUploads(pending);
 });
 applyOpenState();

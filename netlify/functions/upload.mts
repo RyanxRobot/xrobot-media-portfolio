@@ -10,6 +10,8 @@
 //        → { ok, uploadUrl, name, token, chunkBytes }
 //        Checks everything, names the file, and opens a one-file upload link in the show's Drive
 //        folder. The browser then sends the bytes straight to Google with uploadUrl.
+//        mode "other" (the "Another event" tab) sends otherEvent: { name, date: "YYYY-MM-DD" } instead
+//        of event and night.
 //   POST { action: "offset", token }     → { ok, offset, done, gone, file? }
 //        Where Google is at with that file (the page asks after a dropped connection).
 //   POST { action: "finish", token, fileId } → { ok, name }
@@ -20,14 +22,16 @@
 //     it takes photos and videos for the aftermovie, filed by night. Gallery permission is optional.
 //   - After that, and for older shows without nights, photos only, for the event gallery, and gallery
 //     permission is required. Videos are refused.
+//   - Another event, named and dated by the sender: photos and videos at any time, in a folder of its own.
+//     Photos need gallery permission (that's what they're for). None of it counts as aftermovie footage.
 //   - A link opened before the cutoff stays good for that one file (Google ends unused links after
 //     about a week); the stage it was admitted in is written on the file.
 //   - Up to 10 GB a file. Name: <credit>_<night>_<artist>_<001>.<original extension>.
 
 import type { Config, Context } from "@netlify/functions";
 import {
-  MAX_BYTES, MAX_FILES, Refusal, TZ, chunkBytes, clock, connection, fileInfo, forgetFolders, freeBytes, isUploadUrl,
-  openSession, policyFor, sessionStatus, spend, targetFolder,
+  MAX_BYTES, MAX_FILES, Refusal, TZ, type Policy, chunkBytes, clock, connection, fileInfo, forgetFolders, freeBytes, isUploadUrl,
+  openSession, otherEventFolder, policyFor, sessionStatus, spend, targetFolder,
 } from "../lib/drive.mts";
 import { json, publishingConfigured, sign, siteOrigin, unsign } from "../lib/session.mts";
 
@@ -37,13 +41,16 @@ import { json, publishingConfigured, sign, siteOrigin, unsign } from "../lib/ses
 // If the page's wording changes, add a version here and keep the old ones.
 // clips: the wording also covers other Colorado Ravers videos, including teasers and ads.
 const FIRST_CONSENT = "2026-12-v1";
-const CONSENT: Record<string, { aftermovie: string; clips: boolean }> = {
+// other: the wording on the "Another event" tab (the first version of the page didn't have one).
+const CONSENT: Record<string, { aftermovie: string; other: string; clips: boolean }> = {
   "2026-12-v1": {
     aftermovie: "These are my photos or videos, and Colorado Ravers may include them in the community aftermovie.",
+    other: "",
     clips: false,
   },
   "2026-12-v2": {
     aftermovie: "These are my photos or videos, and Colorado Ravers may use them in the community aftermovie and in other Colorado Ravers videos, including teasers and ads. Finished videos won't be changed or taken down to remove footage.",
+    other: "These are my photos or videos, and Colorado Ravers may use them in Colorado Ravers videos, including teasers and ads. Finished videos won't be changed or taken down to remove footage.",
     clips: true,
   },
 };
@@ -94,12 +101,27 @@ const denverTime = (t: number) =>
 
 const refuse = (status: number, code: string, error: string, fatal = false) => json({ error, code, fatal }, status);
 
+// The event typed on the "Another event" tab, or what's wrong with it.
+function otherEventOf(v: any): { name: string; date: string; slug: string } | string {
+  const name = text(v?.name, 80), date = text(v?.date, 10);
+  if (!name) return "Enter the name of the event.";
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date + "T00:00:00Z") : NaN;
+  if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== date || date < "1980-01-01") return "Enter the date of the event.";
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(clock.now());
+  if (date > today) return "That event date is in the future. Check the date.";
+  return { name, date, slug: safeSegment(name, "Event") };
+}
+
 async function start(body: any, origin: string) {
   const conn = await connection();
   if (!conn) return refuse(503, "not-connected", "Uploads aren't open yet. Check back soon.", true);
   if (conn.broken) return refuse(503, "paused", "Uploads are paused for a moment. Please try again soon.", true);
 
-  const policy = await policyFor(text(body.event, 80), origin);
+  const other = body.mode === "other" ? otherEventOf(body.otherEvent) : null;
+  if (typeof other === "string") return refuse(400, "no-event", other);
+  const policy: Policy | null = other
+    ? { show: { id: "other", name: other.name, nights: [], closes: null }, mode: "other", stage: "other-event", stageLabel: "Another event" }
+    : await policyFor(text(body.event, 80), origin);
   if (!policy) return refuse(404, "no-show", "That show isn't on the list.", true);
   // The page shows different permission wording in each mode; make sure the visitor saw the right one.
   if (body.mode !== policy.mode) {
@@ -127,12 +149,14 @@ async function start(body: any, origin: string) {
   if (!credit) return refuse(400, "no-credit", "Enter the name you want credited.");
   const artist = text(body.artist, 120);
   const nightKeys = policy.show.nights.map((n) => n.key);
-  const night = nightKeys.length ? text(body.night, 10) : "gallery";
+  const night = other ? `${other.slug}-${other.date}` : nightKeys.length ? text(body.night, 10) : "gallery";
   if (nightKeys.length && !nightKeys.includes(night)) return refuse(400, "no-night", "Choose which night this was captured.");
   if (body.permission !== true) return refuse(400, "no-permission", "Please confirm permission before uploading.");
   const consentVersion = typeof body.consentVersion === "string" && Object.hasOwn(CONSENT, body.consentVersion) ? body.consentVersion : FIRST_CONSENT;
   const consent = CONSENT[consentVersion];
+  if (other && !consent.other) return refuse(409, "reload", "This page is out of date. Reload it and try again.", true);
   const galleryConsent = body.galleryConsent === true;
+  if (other && kind === "photo" && !galleryConsent) return refuse(400, "no-gallery-consent", "Please check gallery permission to send photos from another event.");
   if (policy.mode === "gallery" && !galleryConsent) return refuse(400, "no-gallery-consent", "Please check gallery permission to send photos.");
   const sequence = Number(body.sequence);
   if (!Number.isInteger(sequence) || sequence < 1 || sequence > 999) return refuse(400, "bad-file", "That file's place in the batch is missing.");
@@ -154,9 +178,10 @@ async function start(body: any, origin: string) {
     `Credit: ${credit}`,
     `Artist: ${artist || "not given"}`,
     nightLabel ? `Night: ${nightLabel}` : "",
+    other ? `Event date: ${other.date} (name and date typed by the sender)` : "",
     `Original file: ${original}`,
-    `For: ${policy.mode === "gallery" ? "the event gallery (photos only, not the aftermovie)" : "the community aftermovie"}`,
-    `Permission: "${policy.mode === "gallery" ? GALLERY_PERMISSION : consent.aftermovie}"`,
+    `For: ${other ? "another event (not aftermovie footage)" : policy.mode === "gallery" ? "the event gallery (photos only, not the aftermovie)" : "the community aftermovie"}`,
+    `Permission: "${other ? consent.other : policy.mode === "gallery" ? GALLERY_PERMISSION : consent.aftermovie}"`,
     `Gallery permission: ${galleryConsent ? `yes, "${GALLERY_CONSENT}"` : "no"}${kind === "video" ? " (applies to photos only)" : ""}`,
     `Wording version: ${consentVersion}`,
     `Stage when sent: ${policy.stageLabel}`,
@@ -164,13 +189,15 @@ async function start(body: any, origin: string) {
     `Batch ${batch} · file ${String(sequence).padStart(3, "0")}`,
   ].filter(Boolean).join("\n");
   const appProperties: Record<string, string> = {
-    xrShow: policy.show.id.slice(0, 60), xrPurpose: policy.mode === "gallery" ? "gallery-only" : "aftermovie",
-    xrAftermovie: policy.mode === "gallery" ? "no" : "yes", xrGallery: galleryConsent && kind === "photo" ? "yes" : "no",
-    xrStage: policy.stage, xrNight: night, xrConsent: consentVersion,
-    xrClips: policy.mode === "aftermovie" && consent.clips ? "yes" : "no", xrBatch: batch, xrSeq: String(sequence),
+    xrShow: policy.show.id.slice(0, 60), xrPurpose: other ? "other-event" : policy.mode === "gallery" ? "gallery-only" : "aftermovie",
+    xrAftermovie: policy.mode === "aftermovie" ? "yes" : "no", xrGallery: galleryConsent && kind === "photo" ? "yes" : "no",
+    xrStage: policy.stage, xrNight: other ? "other" : night, xrConsent: consentVersion,
+    xrClips: policy.mode !== "gallery" && consent.clips ? "yes" : "no", xrBatch: batch, xrSeq: String(sequence),
+    ...(other ? { xrEvent: other.slug, xrEventDate: other.date } : {}),
   };
 
-  let parent = await targetFolder(policy.show, folderKind);
+  const folder = (verify = false) => (other ? otherEventFolder(other, verify) : targetFolder(policy.show, folderKind, verify));
+  let parent = await folder();
   let uploadUrl: string;
   try {
     uploadUrl = await openSession({ name, mimeType, size, parent, description, appProperties, origin });
@@ -178,7 +205,7 @@ async function start(body: any, origin: string) {
     // The folder was deleted in Drive since: make it again, once.
     if (!(e instanceof Refusal) || e.code !== "folder-gone") throw e;
     forgetFolders();
-    parent = await targetFolder(policy.show, folderKind, true);
+    parent = await folder(true);
     uploadUrl = await openSession({ name, mimeType, size, parent, description, appProperties, origin });
   }
   spend(size);
