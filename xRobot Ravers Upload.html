@@ -388,6 +388,8 @@
             <ul class="queue" id="queue" aria-label="Selected files" hidden></ul>
             <div class="filename-preview"><strong id="filename-label">Example filename</strong><code id="filename-example">xRobot_day1_Subtronics_001.mov</code><p>The uploaded copy gets this name. Your original stays unchanged.</p></div>
             <label class="permission"><input id="permission" type="checkbox"><span id="permission-copy">These are my photos or videos, and Colorado Ravers may use them in the community aftermovie and in other Colorado Ravers videos, including teasers and ads. Finished videos won't be changed or taken down to remove footage.</span></label>
+            <!-- Same wording as upload.mts (ADULTS_ONLY). -->
+            <label class="permission"><input id="adults-only" type="checkbox"><span id="adults-copy">I'm 18 or older, and to the best of my knowledge, nobody under 18 appears in these files.</span></label>
             <label class="permission gallery-consent"><input id="gallery-permission" type="checkbox" name="galleryConsent"><span>I'd like my photos included in the Colorado Ravers event gallery.<span class="required" id="gallery-required" hidden> *</span><small id="gallery-consent-help">Optional. This applies to photos only; you can contribute to the aftermovie without choosing gallery publication.</small></span></label>
           </fieldset>
           <button class="submit" id="submit" type="submit">Upload files</button>
@@ -1067,7 +1069,7 @@ async function uploadOne(entry, meta) {
       const answer = await api({
         action:'start', ...(otherEvent ? { mode:'other', otherEvent:{ name:meta.eventName, date:meta.eventDate } } : { event:PROJECT.id, mode:galleryOnlyMode ? 'gallery' : 'aftermovie' }), batch:batchId, sequence:entry.sequence,
         credit:meta.credit, artist:entry.artistOverride || meta.artist, night:otherEvent ? '' : entry.nightOverride || meta.night || defaultNight(),
-        permission:true, consentVersion:CONSENT_VERSION, galleryConsent:meta.galleryConsent,
+        permission:true, adultsOnly:document.querySelector('#adults-only').checked, consentVersion:CONSENT_VERSION, galleryConsent:meta.galleryConsent,
         file:{ name:entry.file.name, size:entry.file.size, type:entry.file.type }
       });
       if (entry.state === 'canceled') return;
@@ -1113,7 +1115,7 @@ async function keepAwake(on) {
 }
 
 function lockForm(locked) {
-  for (const control of [credit, artist, eventName, eventDate, document.querySelector('#event-hint-go'), ...eventTabs, drop, document.querySelector('#permission'), document.querySelector('#gallery-permission'), ...form.querySelectorAll('input[name=night]')]) control.disabled = locked;
+  for (const control of [credit, artist, eventName, eventDate, document.querySelector('#event-hint-go'), ...eventTabs, drop, document.querySelector('#permission'), document.querySelector('#adults-only'), document.querySelector('#gallery-permission'), ...form.querySelectorAll('input[name=night]')]) control.disabled = locked;
 }
 
 async function runUploads(entries) {
@@ -1189,6 +1191,7 @@ form.addEventListener('submit', e => {
   if (!pending.length) { announce('Choose at least one photo or video first.'); drop.focus(); return; }
   if (photosOnly() && pending.some(entry => !entry.session && !isPhotoFile(entry.file))) { announce('Aftermovie submissions are closed. Remove the videos from your queue to send your photos.'); return; }
   if (!document.querySelector('#permission').checked) { announce(photosOnly() ? 'Please confirm these are your photos and you have permission to share them.' : 'Please confirm permission to include your footage before uploading.'); document.querySelector('#permission').focus(); return; }
+  if (!document.querySelector('#adults-only').checked) { announce('Please confirm that you’re 18 or older and that nobody under 18 appears in your files.'); document.querySelector('#adults-only').focus(); return; }
   if (otherEvent && !document.querySelector('#gallery-permission').checked && pending.some(entry => isPhotoFile(entry.file))) { announce('Please check gallery permission to send photos from another event.'); document.querySelector('#gallery-permission').focus(); return; }
   if (photosOnly() && !document.querySelector('#gallery-permission').checked) { announce('Please check gallery permission to submit photos after the aftermovie window closes.'); document.querySelector('#gallery-permission').focus(); return; }
   runUploads(pending);

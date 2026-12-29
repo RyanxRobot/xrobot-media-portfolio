@@ -6,7 +6,7 @@
 //        → { open, reason?, show, mode, stage, now, maxBytes, maxFiles, chunkBytes }
 //        What the page may offer right now, by the server's clock. reason: "not-connected" | "paused".
 //   POST { action: "start", event, mode, file: { name, size, type }, credit, artist, night,
-//          permission, consentVersion, galleryConsent, sequence, batch }
+//          permission, adultsOnly, consentVersion, galleryConsent, sequence, batch }
 //        → { ok, uploadUrl, name, token, chunkBytes }
 //        Checks everything, names the file, and opens a one-file upload link in the show's Drive
 //        folder. The browser then sends the bytes straight to Google with uploadUrl.
@@ -24,6 +24,8 @@
 //     permission is required. Videos are refused.
 //   - Another event, named and dated by the sender: photos and videos at any time, in a folder of its own.
 //     Photos need gallery permission (that's what they're for). None of it counts as aftermovie footage.
+//   - Every sender confirms they're 18 or older and that, as far as they know, nobody under 18 is in the
+//     files (adultsOnly). Pages from before that box existed are asked to reload.
 //   - A link opened before the cutoff stays good for that one file (Google ends unused links after
 //     about a week); the stage it was admitted in is written on the file.
 //   - Up to 10 GB a file. Name: <credit>_<night>_<artist>_<001>.<original extension>.
@@ -54,6 +56,7 @@ const CONSENT: Record<string, { aftermovie: string; other: string; clips: boolea
     clips: true,
   },
 };
+const ADULTS_ONLY = "I'm 18 or older, and to the best of my knowledge, nobody under 18 appears in these files.";
 const GALLERY_PERMISSION = "These are my photos, and I have permission to share them.";
 const GALLERY_CONSENT = "I'd like my photos included in the Colorado Ravers event gallery.";
 
@@ -154,6 +157,11 @@ async function start(body: any, origin: string) {
   if (body.permission !== true) return refuse(400, "no-permission", "Please confirm permission before uploading.");
   const consentVersion = typeof body.consentVersion === "string" && Object.hasOwn(CONSENT, body.consentVersion) ? body.consentVersion : FIRST_CONSENT;
   const consent = CONSENT[consentVersion];
+  if (body.adultsOnly !== true) {
+    return consentVersion === FIRST_CONSENT
+      ? refuse(409, "reload", "This page has been updated. Reload it, then send your files again.", true)
+      : refuse(400, "no-age", "Please confirm that you're 18 or older and that nobody under 18 appears in your files.");
+  }
   if (other && !consent.other) return refuse(409, "reload", "This page is out of date. Reload it and try again.", true);
   const galleryConsent = body.galleryConsent === true;
   if (other && kind === "photo" && !galleryConsent) return refuse(400, "no-gallery-consent", "Please check gallery permission to send photos from another event.");
@@ -182,6 +190,7 @@ async function start(body: any, origin: string) {
     `Original file: ${original}`,
     `For: ${other ? "another event (not aftermovie footage)" : policy.mode === "gallery" ? "the event gallery (photos only, not the aftermovie)" : "the community aftermovie"}`,
     `Permission: "${other ? consent.other : policy.mode === "gallery" ? GALLERY_PERMISSION : consent.aftermovie}"`,
+    `Age: "${ADULTS_ONLY}"`,
     `Gallery permission: ${galleryConsent ? `yes, "${GALLERY_CONSENT}"` : "no"}${kind === "video" ? " (applies to photos only)" : ""}`,
     `Wording version: ${consentVersion}`,
     `Stage when sent: ${policy.stageLabel}`,
@@ -191,7 +200,7 @@ async function start(body: any, origin: string) {
   const appProperties: Record<string, string> = {
     xrShow: policy.show.id.slice(0, 60), xrPurpose: other ? "other-event" : policy.mode === "gallery" ? "gallery-only" : "aftermovie",
     xrAftermovie: policy.mode === "aftermovie" ? "yes" : "no", xrGallery: galleryConsent && kind === "photo" ? "yes" : "no",
-    xrStage: policy.stage, xrNight: other ? "other" : night, xrConsent: consentVersion,
+    xrAdults: "yes", xrStage: policy.stage, xrNight: other ? "other" : night, xrConsent: consentVersion,
     xrClips: policy.mode !== "gallery" && consent.clips ? "yes" : "no", xrBatch: batch, xrSeq: String(sequence),
     ...(other ? { xrEvent: other.slug, xrEventDate: other.date } : {}),
   };
