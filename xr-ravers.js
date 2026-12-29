@@ -14,6 +14,8 @@
                  to the countdown before the show; after it, the event page says it's coming soon.
      uploadMain  true on the one show picked as the upload page's main event (edit mode switch). It counts
                  until that show's aftermovie uploads close; then the page picks for itself again.
+     footageMet  true once the minimum amount of footage for the aftermovie is in (edit mode switch): the
+                 upload page's note changes from "we need a minimum" to "the project is a go"
      aftermovie  YouTube video id, once the aftermovie is out ("Watch the aftermovie now")
      photos, cover, credit, photographyEvent   the gallery (see below)
    Footage windows count from the last night's end: editing begins after 1 week, the late window opens
@@ -130,6 +132,7 @@
         upcoming: !!(sched && now < sched.lastEnd),
         pageOpen: !!e.pageOpen,
         uploadMain: !!e.uploadMain,
+        footageMet: !!e.footageMet,
         cover: e.cover || (photos[0] && photos[0].src) || '',
         photos: photos,
         href: '/events/' + encodeURIComponent(String(e.id))

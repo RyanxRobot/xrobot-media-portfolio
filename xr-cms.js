@@ -1128,6 +1128,10 @@
         uploadMainBlock(e),
         h('div', { class: 'xc-sec' },
           h('div', { class: 'xc-h' }, 'Project status'),
+          check('Minimum footage received: the aftermovie is a go', e, 'footageMet'),
+          h('p', { class: 'xc-note', text: e.footageMet
+            ? 'On: the upload page says the minimum amount of footage is in and the aftermovie project is a go.'
+            : 'Off: the upload page says a minimum amount of footage is needed to make the aftermovie. Switch it on once you have enough, then Publish.' }),
           field('Project notes', e, 'note', { area: true, rows: 3, ph: 'Where the aftermovie is at, e.g. “Sorting clips this week, first cut next week.”', hint: 'Shown with this show’s status on the home, event and upload pages. Leave empty for none.' })),
         aftermovieBlock(e),
         h('p', { class: 'xc-note', text: 'Gallery photos for a show are added by hand for now (data/ravers.js).' })

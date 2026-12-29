@@ -143,6 +143,20 @@
     .event-tab[aria-pressed=true] { color:#fff; background:#39ff1410; border-color:var(--green); }
     .event-tab[aria-pressed=true] small { color:#c9efc0; }
     .event-tab:disabled { opacity:.6; }
+    /* The footage goal and "Share this page" (aftermovie footage only). */
+    .rally { margin:0 0 22px; padding:14px 16px; border:1px solid #51355e; border-left:3px solid var(--purple); background:#1b1023; font-size:14px; line-height:1.55; color:#d9cde6; }
+    .rally strong { display:block; color:#fff; font-size:15px; }
+    .rally p { margin:2px 0 12px; }
+    .rally[data-met] { border-color:#2f6b25; border-left-color:var(--green); background:#13240f; color:#ddffd5; }
+    .share-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; background:transparent; border:1px solid var(--green); color:var(--green); font-size:14px; font-weight:800; }
+    .share-btn:hover { background:#39ff141a; }
+    .share-btn svg { width:17px; height:17px; }
+    .share-ways:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .share-ways a,.share-ways button { padding:8px 12px; background:#0d0c10; border:1px solid #4c3b58; color:#e5ddeb; font-size:14px; font-weight:600; }
+    .share-ways a:hover,.share-ways button:hover { border-color:#c29bff; color:#fff; }
+    .share-after { margin-top:15px; text-align:center; font-size:14px; color:#d9cde6; }
+    .share-after p { margin:0 0 10px; }
+    .share-after .share-ways { justify-content:center; }
     .other-event { border:0; margin:20px 0; padding:0; min-width:0; }
     .video-note,.event-hint { margin:14px 0 0; padding:12px 14px; font-size:14px; line-height:1.55; color:#d9cde6; border-left:2px solid var(--purple); background:#21182b; }
     .video-note strong { color:#fff; }
@@ -325,6 +339,12 @@
         <p class="card-copy" data-card-mode="aftermovie">Share your footage and help tell our community's story.</p>
         <p class="card-copy" data-card-mode="gallery" hidden>Send your photos from the show for the event gallery.</p>
         <p class="card-copy" data-card-mode="other" hidden>Got photos from a different show? Tell us which one and send them for its gallery.</p>
+        <!-- Whether there's enough footage yet (the show's footageMet switch in edit mode), and the share button. -->
+        <section class="rally" id="rally" data-card-mode="aftermovie" aria-label="Footage goal">
+          <strong id="rally-title">We need your footage to make this happen.</strong>
+          <p id="rally-copy">A minimum amount of footage is needed to make the aftermovie. Send yours, then pass this page on to everyone you know who was there.</p>
+          <div data-share></div>
+        </section>
         <p class="opening-soon" id="opening-soon"><strong>Connecting to the uploader…</strong> One moment.</p>
         <!-- Edit mode only: the Google Drive connection behind this page (netlify/functions/drive.mts). -->
         <section class="drive-panel" id="drive-panel" data-xr-ph aria-labelledby="drive-title">
@@ -373,6 +393,7 @@
           <p class="transfer-note" id="transfer-note">Stay on this page until your uploads finish.</p>
           <p class="privacy-note">Files go straight to the Colorado Ravers Google Drive. <a href="/privacy">How we handle your footage</a></p>
           <p class="message" id="message" role="status" aria-live="polite" hidden></p>
+          <div class="share-after" id="share-after" hidden><p>Know someone else who was filming? Send them this page.</p><div data-share></div></div>
           <section class="progress-panel" id="progress-panel" aria-labelledby="progress-title">
             <div class="progress-heading"><strong id="progress-title">Upload status</strong><output id="overall-percent" aria-label="Overall upload percentage">0%</output></div>
             <progress id="overall-progress" max="100" value="0" aria-label="Overall upload progress"></progress>
@@ -484,6 +505,11 @@ function applyShow() {
     input.addEventListener('change', updateNames);
     return l;
   }));
+  if (PROJECT.footageMet) {
+    document.getElementById('rally').dataset.met = '';
+    document.getElementById('rally-title').textContent = 'The aftermovie project is a go!';
+    document.getElementById('rally-copy').textContent = 'The minimum amount of footage has been received. More clips make it even better, so keep them coming and share this page.';
+  }
   if (PROJECT.note) { document.getElementById('project-note').textContent = PROJECT.note; document.getElementById('project-note-wrap').hidden = false; }
 }
 // The page's wording: aftermovie footage, or photos for the event gallery.
@@ -731,6 +757,7 @@ function chooseTab(tab) {
   if (busy || next === otherEvent) return;
   otherEvent = next;
   message.hidden = true;
+  document.querySelector('#share-after').hidden = true;
   restartUnfinished();
   applyFormMode();
   updateEventHint();
@@ -765,7 +792,7 @@ function metadata() {
   return { credit:credit.value.trim(), artist:artist.value.trim(), night:form.querySelector('input[name=night]:checked')?.value || '', galleryConsent:document.querySelector('#gallery-permission').checked, eventName:eventName.value.trim(), eventDate:eventDate.value };
 }
 
-function announce(text, tone) { message.textContent = text; message.className = 'message' + (tone ? ' ' + tone : ''); message.hidden = false; }
+function announce(text, tone) { document.querySelector('#share-after').hidden = true; message.textContent = text; message.className = 'message' + (tone ? ' ' + tone : ''); message.hidden = false; }
 
 function updateNames() {
   const meta = metadata();
@@ -1107,6 +1134,7 @@ async function runUploads(entries) {
     if (batchProblem.code === 'stage-changed' || batchProblem.code === 'not-connected' || batchProblem.code === 'paused') await checkServer();
   } else if (done === total) {
     announce(`Thank you, ${meta.credit}! ${total === 1 ? 'Your file is' : `All ${total} files are`} in. Every featured clip is credited with your name.`, 'ok');
+    document.querySelector('#share-after').hidden = otherEvent || galleryOnlyMode;
   } else if (stopRequested) {
     announce(`${done} of ${total} uploaded. Tap Retry uploads to carry on; files pick up where they stopped.`);
   } else {
@@ -1153,7 +1181,7 @@ form.addEventListener('submit', e => {
   const pending = selected.filter(entry => entry.state !== 'complete');
   if (selected.length && !pending.length) {
     // "Send more files": clear the finished ones and keep the name, night and boxes.
-    selected = []; batchId = ''; message.hidden = true; render(); drop.focus(); return;
+    selected = []; batchId = ''; message.hidden = true; document.querySelector('#share-after').hidden = true; render(); drop.focus(); return;
   }
   if (!credit.value.trim()) { credit.setCustomValidity('Enter the name you want credited.'); credit.reportValidity(); return; }
   if (!form.reportValidity()) return;
@@ -1169,6 +1197,44 @@ updateNames();
 refresh();
 initializeProjectStatus();
 checkServer();
+</script>
+<script>
+// "Share this page": the device's own share sheet (Messages, Messenger, Instagram…) with the message
+// written in. Each app decides what it keeps; some take only the link. Browsers without a share sheet
+// get a short list of ways to send it instead.
+(function () {
+  const main = XR ? XR.uploadProject(Date.now()) : null;
+  const link = 'https://coloradoravers.xrobot.media/upload' + (PROJECT && main && PROJECT.id !== main.id ? '?e=' + encodeURIComponent(PROJECT.id) : '');
+  const text = 'Join the ' + (PROJECT ? PROJECT.name + ' ' : '') + 'community aftermovie. Share your footage now!';
+  const both = encodeURIComponent(text + ' ' + link);
+  const ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13V2.5M6.5 5.5 10 2l3.5 3.5M6 9H4v9h12V9h-2"/></svg>';
+  async function copy(button) {
+    let ok = true;
+    try { await navigator.clipboard.writeText(text + ' ' + link); } catch (error) { ok = false; }
+    if (!ok) { prompt('Copy this message:', text + ' ' + link); return; }
+    button.textContent = 'Copied ✓';
+    setTimeout(() => { button.textContent = 'Copy message'; }, 2500);
+  }
+  document.querySelectorAll('[data-share]').forEach(box => {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'share-btn'; button.innerHTML = ICON + 'Share this page';
+    const ways = document.createElement('div'); ways.className = 'share-ways'; ways.hidden = true;
+    const way = (label, href, tab) => { const a = document.createElement('a'); a.textContent = label; a.href = href; if (tab) { a.target = '_blank'; a.rel = 'noopener'; } ways.append(a); };
+    way('Text message', 'sms:?&body=' + both);
+    way('Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link), true);
+    way('WhatsApp', 'https://wa.me/?text=' + both, true);
+    way('Email', 'mailto:?subject=' + encodeURIComponent('Colorado Ravers community aftermovie') + '&body=' + both);
+    const copyButton = document.createElement('button'); copyButton.type = 'button'; copyButton.textContent = 'Copy message';
+    copyButton.addEventListener('click', () => copy(copyButton));
+    ways.append(copyButton);
+    const toggle = show => { ways.hidden = !show; button.setAttribute('aria-expanded', String(show)); };
+    button.addEventListener('click', async () => {
+      if (!navigator.share) { toggle(ways.hidden); return; }
+      try { await navigator.share({ title:'Colorado Ravers community aftermovie', text, url:link }); }
+      catch (error) { if (error.name !== 'AbortError') toggle(true); }   // closing the sheet isn't a problem
+    });
+    box.append(button, ways);
+  });
+})();
 </script>
 <script>
 // Edit mode only: the Google Drive connection behind this page (netlify/functions/drive.mts).
