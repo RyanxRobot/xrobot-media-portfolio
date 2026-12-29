@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Share your footage · Colorado Ravers</title>
   <meta name="description" content="Share your Decadence photos and videos with Colorado Ravers and help make the community aftermovie.">
-  <meta property="og:title" content="Your night. Our aftermovie.">
+  <meta property="og:title" content="Your footage. The community's story.">
   <meta property="og:description" content="Share your Decadence photos and videos with Colorado Ravers and help make the community aftermovie.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://coloradoravers.xrobot.media/upload">
@@ -123,6 +123,7 @@
     .story { min-width:0; }
     h1 { font-family:Anton,Impact,sans-serif; font-weight:400; font-size:clamp(68px,7.2vw,102px); line-height:1.01; letter-spacing:-.015em; text-transform:uppercase; margin:26px 0 28px; }
     h1 span { display:block; color:var(--green); }
+    h1 b { font-weight:inherit; }
     .intro { color:#c2bfce; max-width:480px; font-size:18px; line-height:1.7; margin:0 0 32px; }
     .mobile-jump { display:none; }
     .photo { margin:0; position:relative; aspect-ratio:1.82; border:1px solid #39333f; overflow:hidden; background:#20152c; }
@@ -250,7 +251,7 @@
     .details { border-top:1px solid #28242f; padding-top:32px; padding-bottom:46px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:44px; }
     .detail h3 { margin:0 0 8px; font-size:16px; font-weight:800; }
     .detail p { margin:0; font-size:15px; color:var(--muted); }
-    @media(max-width:1000px) { .hero { gap:34px; } .wrap { width:calc(100% - 48px); } h1 { font-size:76px; } .upload-card { padding:24px; } .fields { grid-template-columns:1fr; } }
+    @media(max-width:1000px) { .hero { gap:34px; } .wrap { width:calc(100% - 48px); } h1 { font-size:clamp(58px,7.6vw,76px); } .upload-card { padding:24px; } .fields { grid-template-columns:1fr; } }
     @media(max-width:760px) { .process-card { padding:22px 20px; margin-top:24px; } .countdown-digits { gap:7px; } .countdown-unit { padding:11px 3px; } .hero { grid-template-columns:1fr; padding-top:36px; gap:32px; } h1 { font-size:clamp(65px,13vw,96px); } .intro { max-width:100%; margin-bottom:20px; } .mobile-jump { display:block; width:100%; text-align:center; padding:12px 18px; margin-bottom:28px; border:1px solid var(--green); color:var(--green); font-weight:800; } .photo { aspect-ratio:2.1; } .upload-card { margin:0; } .fields { grid-template-columns:1fr 1fr; } .details { gap:28px; grid-template-columns:1fr; } }
     /* Phones: the form first (most people arrive from the shirt QR), then the story, then the status card. */
     @media(max-width:760px) {
@@ -259,7 +260,7 @@
       .upload-card { order:1; scroll-margin-top:160px; } .story { order:2; }
       .mobile-jump { display:none; }
     }
-    @media(max-width:430px) { .wrap,.process-card { width:calc(100% - 36px); } .hero { padding-top:30px; } h1 { font-size:clamp(54px,17.4vw,68px); } .upload-card { padding:22px 18px; } .fields,.clip-fields { grid-template-columns:1fr; } h2 { font-size:32px; } .event-tab { padding:12px 9px; } .event-tab strong { font-size:14px; } .night-option { padding:10px 8px; gap:6px; } .night-options { gap:8px; } }
+    @media(max-width:430px) { .wrap,.process-card { width:calc(100% - 36px); } .hero { padding-top:30px; } h1 { font-size:clamp(46px,14.6vw,62px); } .upload-card { padding:22px 18px; } .fields,.clip-fields { grid-template-columns:1fr; } h2 { font-size:32px; } .event-tab { padding:12px 9px; } .event-tab strong { font-size:14px; } .night-option { padding:10px 8px; gap:6px; } .night-options { gap:8px; } }
     @media(prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
   </style>
   <!-- The show schedule (data/ravers.js) and the stage logic shared with the home page countdown. -->
@@ -322,7 +323,7 @@
     <div class="wrap hero">
       <section class="story" aria-labelledby="hero-title">
         <div class="eyebrow purple" id="show-eyebrow">Decadence · Community aftermovie</div>
-        <h1 id="hero-title">Your night.<br>Our <span id="hero-word">aftermovie.</span></h1>
+        <h1 id="hero-title">Your <b id="hero-word">footage.</b> <span>The community's story.</span></h1>
         <p class="intro" data-cr-mode="aftermovie">The drops. The countdown. Your favorite people. Share your <span class="show-name">Decadence</span> photos and videos, and help Colorado Ravers tell the story from the crowd.</p>
         <p class="intro" data-cr-mode="gallery" hidden>Were you there? Share your best <span class="show-name">Decadence</span> photos for the Colorado Ravers event gallery. Every photo is credited with the name you give.</p>
         <a class="mobile-jump" id="mobile-jump" href="upload#upload-title">Share your footage</a>
@@ -516,7 +517,7 @@ function applyShow() {
 function setHeroMode(gallery) {
   const name = PROJECT ? PROJECT.name : 'Decadence';
   document.getElementById('show-eyebrow').textContent = name + (gallery ? ' · Event gallery' : ' · Community aftermovie');
-  document.getElementById('hero-word').textContent = gallery ? 'gallery.' : 'aftermovie.';
+  document.getElementById('hero-word').textContent = gallery ? 'photos.' : 'footage.';
   document.getElementById('mobile-jump').textContent = gallery ? 'Send your photos' : 'Share your footage';
   document.getElementById('main-tab-note').textContent = gallery ? 'Gallery photos' : 'Aftermovie footage';
   document.querySelectorAll('[data-cr-mode]').forEach(el => { el.hidden = el.dataset.crMode !== (gallery ? 'gallery' : 'aftermovie'); });
