@@ -2,7 +2,8 @@
 # backend lives in netlify/functions (see netlify/functions/publish.mts).
 [build]
   publish = "."
-  # Stamps data/site.json with the deployed commit's date for the footer's "Site last updated".
+  # Stamps data/site.json with the deployed commit's date for the footer's "Site last updated",
+  # makes the Colorado Ravers shows' link previews and fingerprints the scripts.
   command = "node netlify/site-info.mjs"
   functions = "netlify/functions"
 
@@ -21,6 +22,8 @@
 #   /privacy             privacy policy (Google Auth Platform → Branding links here: keep it working)
 #   /iphone              how to send original (full-quality) videos from an iPhone
 #   /events/<event>      a show's event page: aftermovie, gallery and more (shows are in data/ravers.js)
+#                        Each deploy also makes a _redirects file (netlify/site-info.mjs) that serves
+#                        every listed show its own copy of the page; the rule here is the fallback.
 #   /galleries/<event>   the old gallery address: redirects to /events/<event>
 [[redirects]]
   from = "https://coloradoravers.xrobot.media/"

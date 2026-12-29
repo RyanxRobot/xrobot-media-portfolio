@@ -983,7 +983,7 @@
     if (!s) return [photos || 'No nights set yet', e.date, page].filter(Boolean).join(' · ');
     var st = R.stageAt(Date.now(), s);
     var word = st.phase === 'countdown' ? 'Coming up' : st.phase === 'live' ? 'Happening now' : st.phase === 'footage' ? 'Taking footage' : e.aftermovie ? 'Aftermovie out' : 'Footage closed';
-    return [word, R.datesLabel(s), photos, page].filter(Boolean).join(' · ');
+    return [word, R.datesLabel(s), e.uploadMain ? 'main upload event' : '', photos, page].filter(Boolean).join(' · ');
   }
   function nightTime(label, night, key, onChange) {
     var input = h('input', { type: 'datetime-local', value: toLocalInput(night[key]) });
@@ -1056,6 +1056,22 @@
       status, thumb);
   }
 
+  // One show at a time is the upload page's main event, so ticking one unticks the rest.
+  function uploadMainBlock(e) {
+    var R = window.XR_RAVERS, s = R && R.scheduleOf(e), over = s && Date.now() >= s.aftermovieCloses;
+    return h('div', { class: 'xc-sec' },
+      h('div', { class: 'xc-h' }, 'Upload page'),
+      h('label', { class: 'xc-chk' }, h('input', { type: 'checkbox', checked: !!e.uploadMain, onchange: function (ev) {
+        (S.data.events || []).forEach(function (x) { delete x.uploadMain; });
+        if (ev.target.checked) e.uploadMain = true;
+        changed();
+      } }), 'Main event on the upload page'),
+      h('p', { class: 'xc-note' + (e.uploadMain && (!s || over) ? ' xc-warn' : ''), text: !s
+        ? 'Add this show’s nights first: the upload page needs them to take aftermovie footage.'
+        : over ? 'This show’s aftermovie uploads have closed, so the upload page picks the main event by date.'
+        : 'The upload page opens on this show and takes its photos and videos for the aftermovie, until its uploads close. With no show ticked, the page picks by date. Visitors can always send files from any other event with the “Another event” tab.' }));
+  }
+
   ADAPTERS.ravers = listAdapter({
     title: 'Colorado Ravers', listKey: 'events', noun: 'show', plural: 'Shows', addAtEnd: false,
     tip: 'Shows, newest first. The home page’s Next Show section counts down to the soonest show that isn’t over yet; with none coming up it shows the latest show’s status. Each show’s event page opens with its “Event page is open” switch. Click the Next Show section (or a show’s title on its event page) to edit that show.',
@@ -1109,8 +1125,13 @@
             ? 'Open: links to this show go to its page (the aftermovie or its progress, the gallery, “Add your photos”).'
             : 'Closed: before the show, links to it go to the countdown; after it, its page says “Event page coming soon. Stay posted.” with the upload link. Switch it on when the page is ready, then Publish.' })),
         nightsBlock(e),
+        uploadMainBlock(e),
         h('div', { class: 'xc-sec' },
           h('div', { class: 'xc-h' }, 'Project status'),
+          check('Minimum footage received: the aftermovie is a go', e, 'footageMet'),
+          h('p', { class: 'xc-note', text: e.footageMet
+            ? 'On: the upload page says the minimum amount of footage is in and the aftermovie project is a go.'
+            : 'Off: the upload page says a minimum amount of footage is needed to make the aftermovie. Switch it on once you have enough, then Publish.' }),
           field('Project notes', e, 'note', { area: true, rows: 3, ph: 'Where the aftermovie is at, e.g. “Sorting clips this week, first cut next week.”', hint: 'Shown with this show’s status on the home, event and upload pages. Leave empty for none.' })),
         aftermovieBlock(e),
         h('p', { class: 'xc-note', text: 'Gallery photos for a show are added by hand for now (data/ravers.js).' })

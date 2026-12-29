@@ -12,6 +12,10 @@
      note        where the aftermovie is at, shown with the show's status (home, event and upload pages)
      pageOpen    true once the show's event page is open (edit mode switch). While it's closed, links go
                  to the countdown before the show; after it, the event page says it's coming soon.
+     uploadMain  true on the one show picked as the upload page's main event (edit mode switch). It counts
+                 until that show's aftermovie uploads close; then the page picks for itself again.
+     footageMet  true once the minimum amount of footage for the aftermovie is in (edit mode switch): the
+                 upload page's note changes from "we need a minimum" to "the project is a go"
      aftermovie  YouTube video id, once the aftermovie is out ("Watch the aftermovie now")
      photos, cover, credit, photographyEvent   the gallery (see below)
    Footage windows count from the last night's end: editing begins after 1 week, the late window opens
@@ -28,7 +32,10 @@
      countdown bar      (every Ravers page, under the banner) a show within the next 90 days counts
                         down, its name and dates taking turns beside the clock; with none that close,
                         a "share your footage" prompt while uploads are open; after that, no bar
-     upload page        the show whose footage window is open; otherwise the same show as the home page
+     upload page        the show picked as the main event (uploadMain) until its aftermovie uploads close;
+                        otherwise the show whose footage window is open, else the home page's show. The
+                        page's "Another event" tab takes photos and videos from any other event, which
+                        the sender names and dates (they never join a show's aftermovie footage)
      Share your footage the nav button, from 90 days before a show until its aftermovie uploads close
 
    Addresses on the Ravers site (see netlify.toml):
@@ -124,6 +131,8 @@
         sched: sched,
         upcoming: !!(sched && now < sched.lastEnd),
         pageOpen: !!e.pageOpen,
+        uploadMain: !!e.uploadMain,
+        footageMet: !!e.footageMet,
         cover: e.cover || (photos[0] && photos[0].src) || '',
         photos: photos,
         href: '/events/' + encodeURIComponent(String(e.id))
@@ -148,8 +157,15 @@
     return latest ? { kind: 'latest', event: latest } : null;
   }
 
-  // The upload page's show: the newest one whose footage window is open, else the home page's show.
+  // The show picked as the upload page's main event, while its aftermovie uploads can still come in.
+  function pickedUpload(now) {
+    return events().filter(function (e) { return e.uploadMain && e.sched && now < e.sched.aftermovieCloses; })[0] || null;
+  }
+  // The upload page's show: the picked one, else the newest one whose footage window is open, else the
+  // home page's show.
   function uploadProject(now) {
+    var picked = pickedUpload(now);
+    if (picked) return picked;
     var open = events().filter(function (e) { return e.sched && e.sched.firstStart <= now && now < e.sched.aftermovieCloses; })
       .sort(function (a, b) { return b.sched.firstStart - a.sched.firstStart; })[0];
     if (open) return open;
@@ -274,7 +290,8 @@
     var next = withSched.filter(function (e) { return now < e.sched.lastEnd && e.sched.firstStart - now <= BAR_DAYS * DAY; })
       .sort(function (a, b) { return a.sched.firstStart - b.sched.firstStart; })[0];
     if (next) return { kind: 'show', event: next, stage: stageAt(now, next.sched) };
-    var open = withSched.filter(function (e) { return e.sched.lastEnd <= now && now < e.sched.aftermovieCloses; })
+    var picked = pickedUpload(now);   // the bar links to the upload page, so it follows the same pick
+    var open = withSched.filter(function (e) { return e.sched.lastEnd <= now && now < e.sched.aftermovieCloses && (!picked || picked.id === e.id); })
       .sort(function (a, b) { return b.sched.lastEnd - a.sched.lastEnd; })[0];
     if (open) return { kind: 'upload', event: open, stage: stageAt(now, open.sched) };
     return null;

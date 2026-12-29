@@ -19,6 +19,8 @@
 //     "Night 1 · Dec 30", "Night 2 · Dec 31"   aftermovie footage, by the night chosen on the form
 //     "Gallery photos"                         photos sent once the aftermovie window has closed, and
 //                                              photos for older shows (they never join the aftermovie pool)
+//   "Other events · Colorado Ravers uploads"   the upload page's "Another event" tab
+//     "2025-08-16 · <event name>"               one per event, named and dated by whoever sent the files
 //   Each file's Drive description records the credit name, artist, night, original file name, both
 //   permission answers with their wording, the stage it arrived in, and when.
 //
@@ -216,7 +218,7 @@ export async function ravers(origin: string): Promise<any> {
 }
 
 export type Show = { id: string; name: string; nights: { key: string; label: string }[]; closes: number | null };
-export type Policy = { show: Show; mode: "aftermovie" | "gallery"; stage: string; stageLabel: string };
+export type Policy = { show: Show; mode: "aftermovie" | "gallery" | "other"; stage: string; stageLabel: string };
 
 const monthDay = (t: number) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric" }).format(t);
 
@@ -305,6 +307,14 @@ export async function targetFolder(show: Show, kind: string, verify = false): Pr
   const night = show.nights.find((n) => n.key === kind);
   const name = kind === "gallery" ? "Gallery photos" : night ? night.label : kind;
   return ensureFolder(`${show.id}/${kind}`, name, root, await accountId(), verify);
+}
+
+// The folder for an event the sender named and dated themselves. The same date and name (ignoring
+// capitals and punctuation) always share one folder. "_other" can't clash with a show's id.
+export async function otherEventFolder(event: { name: string; date: string; slug: string }, verify = false): Promise<string> {
+  const account = await accountId();
+  const root = await ensureFolder("_other", "Other events · Colorado Ravers uploads", null, account, verify);
+  return ensureFolder(`_other/${event.date}-${event.slug.toLowerCase()}`, `${event.date} · ${event.name}`, root, account, verify);
 }
 
 export function forgetFolders() { folderMemo.clear(); }
