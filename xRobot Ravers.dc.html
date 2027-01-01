@@ -117,6 +117,20 @@
     </div>
   </nav>
 
+  <!-- NOTE FROM THE FOUNDER: temporary. Hides itself after January 31, 2027 (xr-ravers.js founderNoteOn). -->
+  <sc-if value="{{ founderNoteOn }}" hint-placeholder-val="{{ true }}">
+  <section id="founder-note" aria-labelledby="founder-note-title" style="max-width:1280px; margin:0 auto; padding:clamp(24px,3.5vw,44px) clamp(18px,6vw,64px) 0;">
+    <div style="border:5px solid #39FF14; background:#0d130c; box-shadow:0 0 44px rgba(57,255,20,0.18); padding:clamp(20px,3vw,36px) clamp(18px,3.4vw,42px); font-size:clamp(16px,1.3vw,18px); line-height:1.65; color:#f2f2f0;">
+      <h2 id="founder-note-title" style="font-family:'Anton',sans-serif; font-weight:400; font-size:clamp(28px,3.6vw,46px); line-height:1.05; text-transform:uppercase; color:#39FF14; margin:0 0 16px;">Note from the founder</h2>
+      <p style="margin:0 0 14px; max-width:78ch;"><strong style="color:#fff;">Hey, Robot here! 🤖</strong><br>What an amazing show! I loved meeting so many of you at Decadence and getting to share so many light shows!</p>
+      <p style="margin:0 0 14px; max-width:78ch;">If a sticker brought you here, welcome to Colorado Ravers! I'm genuinely happy you stopped by to see what we're all about. ❤️</p>
+      <p style="margin:0 0 14px; max-width:78ch;">Feel free to join our Facebook community below, and if you have any memories you'd like to share, I'm accepting video submissions for our annual community aftermovie through January 31st!</p>
+      <p style="margin:0 0 14px; max-width:78ch;">Thanks for stopping by, and never forget...</p>
+      <p style="margin:0; font-weight:800; color:#fff;">Peace, Love, Unity &amp; Respect! 🌈</p>
+    </div>
+  </section>
+  </sc-if>
+
   <section style="position:relative; overflow:hidden; background:radial-gradient(130% 100% at 50% 0%, rgba(57,255,20,0.12), rgba(138,43,255,0.11) 44%, transparent 70%);">
     <div style="max-width:1280px; margin:0 auto; padding:clamp(48px,7vw,92px) clamp(20px,6vw,64px); display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:clamp(28px,4vw,56px); align-items:center;">
       <div>
@@ -470,6 +484,7 @@ class Component extends DCLogic {
       ...this.nextShow(R, now),
       galleries,
       heroShareOn,
+      founderNoteOn: !!(R && R.founderNoteOn && R.founderNoteOn(now)),
       heroJoinStyle: 'text-decoration:none; padding:13px 24px; font-weight:700; font-size:13px; letter-spacing:0.05em; border-radius:2px; ' +
         (heroShareOn ? 'border:1px solid rgba(255,255,255,0.35); color:#fff;' : 'background:#39FF14; color:#0a0a0c;'),
       movies: movies.map(m => ({

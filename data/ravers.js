@@ -19,6 +19,7 @@ window.XR_DATA["ravers"] = {
           "end": "2027-01-01T02:00:00-07:00"
         }
       ],
+      "aftermovieCloses": "2027-01-31T23:59:59-07:00",
       "date": "Dec 30 – 31, 2026",
       "blurb": "Two nights to ring in 2027. Shooting the show? Share your photos and videos and help make the community aftermovie."
     },

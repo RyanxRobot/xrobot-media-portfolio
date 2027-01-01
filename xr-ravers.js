@@ -184,6 +184,10 @@
   }
   // Footage for the aftermovie is being taken: from the first night until the cutoff.
   function footageOpen(e, now) { return !!(e && e.sched && e.sched.firstStart <= now && now < e.sched.aftermovieCloses); }
+  // The "Note from the founder" box at the top of the home and upload pages: temporary, gone once
+  // January 31, 2027 is over in Denver. (Its words are in each page.)
+  var NOTE_ENDS = Date.parse('2027-02-01T00:00:00-07:00');
+  function founderNoteOn(now) { return now < NOTE_ENDS; }
   // The nav's "Share your footage" button: from 90 days before the show until aftermovie uploads close.
   function shareOn(now) {
     var up = uploadProject(now);
@@ -326,7 +330,7 @@
   window.XR_RAVERS = {
     events: events, find: find, currentId: currentId,
     featured: featured, uploadProject: uploadProject, aftermovies: aftermovies, bar: bar, barView: barView,
-    eventLink: eventLink, footageOpen: footageOpen, shareOn: shareOn, nextTab: nextTab,
+    eventLink: eventLink, footageOpen: footageOpen, shareOn: shareOn, founderNoteOn: founderNoteOn, nextTab: nextTab,
     scheduleOf: scheduleOf, datesLabel: datesLabel, stageAt: stageAt, countdownParts: countdownParts,
     ytId: ytId, timeZone: TZ
   };
