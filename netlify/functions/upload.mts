@@ -27,7 +27,8 @@
 //   - Every sender confirms they're 18 or older and that, as far as they know, nobody under 18 is in the
 //     files (adultsOnly). Pages from before that box existed are asked to reload.
 //   - Aftermovie senders may leave one way to hear about its progress (contact: { via, to }). It's optional,
-//     is written only in the file's Drive details, and is never logged or put in the file name.
+//     is written only in the file's Drive description (so deleting that line removes it), and is never
+//     logged or put in the file name. drive.mts (contacts) lists them for the owner.
 //   - A link opened before the cutoff stays good for that one file (Google ends unused links after
 //     about a week); the stage it was admitted in is written on the file.
 //   - Up to 10 GB a file. Name: <credit>_<night>_<artist>_<001>.<original extension>.
@@ -226,9 +227,6 @@ async function start(body: any, origin: string) {
     xrAdults: "yes", xrStage: policy.stage, xrNight: other ? "other" : night, xrConsent: consentVersion,
     xrClips: policy.mode !== "gallery" && consent.clips ? "yes" : "no", xrBatch: batch, xrSeq: String(sequence),
     ...(other ? { xrEvent: other.slug, xrEventDate: other.date } : {}),
-    // Drive allows 124 bytes for a property's name and value; the description always has the full contact.
-    ...(contact ? { xrContactVia: contact.via } : {}),
-    ...(contact && Buffer.byteLength("xrContact" + contact.to) <= 124 ? { xrContact: contact.to } : {}),
   };
 
   const folder = (verify = false) => (other ? otherEventFolder(other, verify) : targetFolder(policy.show, folderKind, verify));

@@ -6,6 +6,9 @@
 //        folder: where uploads for the upload page's show go (made if it's missing).
 //   POST /api/drive { action: "connect" }         → { url }  Google's permission page. Sets a short-lived
 //        cookie that the callback checks, so only the browser that asked can finish connecting.
+//   POST /api/drive { action: "contacts", event? } → { show, people: [{ via, label, to, names, files, last }], without, more }
+//        who asked for aftermovie updates, read from the files' Drive details (upload.mts writes them).
+//        without: how many credit names left no contact. Nothing is stored outside Drive.
 //   GET  /api/drive/callback?code&state           ← Google sends the owner back here. Saves the
 //        connection, makes the show's folder, then returns to /upload?drive=connected (or drive=error&why=…).
 //   POST /api/drive { action: "disconnect" }      → forgets the connection and asks Google to revoke it.
@@ -14,7 +17,7 @@
 
 import type { Config, Context } from "@netlify/functions";
 import {
-  SCOPE, about, clientId, clientSecret, connection, folderUrl, google, googleConfigured, policyFor, rememberToken,
+  SCOPE, about, aftermovieFiles, clientId, clientSecret, connection, folderUrl, google, googleConfigured, policyFor, rememberToken,
   saveConnection, showFolder,
 } from "../lib/drive.mts";
 import { b64u, env, json, publishingConfigured, readCookie, readSession, sign, siteOrigin, unsign } from "../lib/session.mts";
@@ -108,6 +111,30 @@ async function status(body: any, origin: string) {
   return json(out);
 }
 
+const VIA: Record<string, string> = { Instagram: "instagram", Email: "email", Facebook: "facebook", TikTok: "tiktok", Discord: "discord", Other: "other" };
+
+async function contacts(body: any, origin: string) {
+  const p = await policyFor(String(body.event || "").slice(0, 80), origin);
+  if (!p) return json({ error: "That show isn't on the list." }, 404);
+  const { files, more } = await aftermovieFiles(p.show.id);
+  const people = new Map<string, { via: string; label: string; to: string; names: string[]; files: number; last: string }>();
+  const everyone = new Set<string>(), reachable = new Set<string>();
+  for (const f of files) {
+    const d = String(f.description || "");
+    const name = (/^Credit: (.+)$/m.exec(d)?.[1] || "").trim() || "No name";
+    everyone.add(name.toLowerCase());
+    const m = /^Send aftermovie updates to: (Instagram|Email|Facebook|TikTok|Discord|Other) · (.+)$/m.exec(d);
+    if (!m) continue;
+    reachable.add(name.toLowerCase());
+    const to = m[2].trim(), key = m[1] + " " + to.toLowerCase();
+    const one = people.get(key) || { via: VIA[m[1]], label: m[1], to, names: [], files: 0, last: String(f.createdTime || "") };
+    if (!one.names.some((n) => n.toLowerCase() === name.toLowerCase())) one.names.push(name);
+    one.files++;
+    people.set(key, one);
+  }
+  return json({ ok: true, show: p.show.name, people: [...people.values()], without: [...everyone].filter((n) => !reachable.has(n)).length, more }, 200, { "cache-control": "no-store" });
+}
+
 export default async (req: Request, _context: Context) => {
   try {
     if (req.method === "GET") {
@@ -125,6 +152,9 @@ export default async (req: Request, _context: Context) => {
     switch (body.action) {
       case "status":
         return await status(body, site.origin);
+
+      case "contacts":
+        return await contacts(body, site.origin);
 
       case "connect": {
         if (!googleConfigured()) return json({ error: "Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Netlify first (see netlify/lib/drive.mts)." }, 503);

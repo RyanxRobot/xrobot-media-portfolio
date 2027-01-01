@@ -253,6 +253,11 @@
     .drive-actions:not(:has(button:not([hidden]))) { display:none; }
     .drive-btn { padding:9px 14px; border:1px solid var(--green); background:var(--green); color:#080a06; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
     .drive-btn.quiet { background:transparent; color:#d9d1e3; border-color:#4c3b58; }
+    .contacts { margin-top:14px; padding-top:14px; border-top:1px solid #3c3149; }
+    .contacts ul { list-style:none; margin:10px 0 0; padding:0; max-height:320px; overflow:auto; }
+    .contacts li { padding:9px 0; border-top:1px solid #2c2436; overflow-wrap:anywhere; }
+    .contacts li strong { color:#fff; }
+    .contacts li small { display:block; color:#a79fb3; font-size:13px; }
     .drive-btn:disabled { opacity:.55; }
     .details { border-top:1px solid #28242f; padding-top:32px; padding-bottom:46px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:44px; }
     .detail h3 { margin:0 0 8px; font-size:16px; font-weight:800; }
@@ -378,6 +383,13 @@
           <p id="drive-folder" hidden></p>
           <p class="drive-msg" id="drive-msg" role="status" hidden></p>
           <div class="drive-actions"><button type="button" class="drive-btn" id="drive-connect" hidden>Connect Google Drive</button><button type="button" class="drive-btn quiet" id="drive-disconnect" hidden>Disconnect</button></div>
+          <!-- Who asked for aftermovie updates, read from the files' Drive details (drive.mts contacts). -->
+          <div class="contacts" id="contacts" hidden>
+            <button type="button" class="drive-btn quiet" id="contacts-load">Show update contacts</button>
+            <p id="contacts-note" role="status" hidden></p>
+            <ul id="contacts-list" hidden></ul>
+            <div class="drive-actions"><button type="button" class="drive-btn" id="contacts-copy" hidden>Copy list</button><button type="button" class="drive-btn quiet" id="contacts-emails" hidden>Copy emails only</button></div>
+          </div>
         </section>
         <form id="upload-form" novalidate>
           <fieldset class="form-fields" id="upload-fields">
@@ -1307,6 +1319,7 @@ checkServer();
   function show(j) {
     folderLine.hidden = true; folderLine.replaceChildren();
     connect.hidden = false; disconnect.hidden = !j.connected;
+    contactsBox.hidden = !(j.connected && !j.broken);
     connect.classList.toggle('quiet', !!(j.connected && !j.broken));
     if (!j.configured) {
       statusLine.textContent = 'Google isn’t set up on Netlify yet: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (steps in netlify/lib/drive.mts), then reload.';
@@ -1325,6 +1338,45 @@ checkServer();
     }
     if (j.error) say(j.error, 'err');
   }
+  // Who asked for aftermovie updates.
+  const contactsBox = document.getElementById('contacts'), contactsNote = document.getElementById('contacts-note'), contactsList = document.getElementById('contacts-list');
+  const contactsLoad = document.getElementById('contacts-load'), copyAll = document.getElementById('contacts-copy'), copyEmails = document.getElementById('contacts-emails');
+  let people = [];
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  function contactsSay(text) { contactsNote.textContent = text; contactsNote.hidden = !text; }
+  function showContacts(j) {
+    people = j.people;
+    contactsList.replaceChildren(...people.map(one => {
+      const li = document.createElement('li'), name = document.createElement('strong'), more = document.createElement('small');
+      const href = one.via === 'email' ? 'mailto:' + encodeURIComponent(one.to) : one.via === 'instagram' ? 'https://www.instagram.com/' + encodeURIComponent(one.to.slice(1)) : one.via === 'tiktok' ? 'https://www.tiktok.com/@' + encodeURIComponent(one.to.slice(1)) : '';
+      const to = document.createElement(href ? 'a' : 'span');
+      if (href) { to.href = href; to.target = '_blank'; to.rel = 'noopener'; }
+      to.textContent = one.to;
+      name.textContent = one.names.join(', ');
+      more.textContent = plural(one.files, 'file', 'files') + (one.last ? ' · last sent ' + new Date(one.last).toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'America/Denver' }) : '');
+      li.append(name, ' · ' + one.label + ': ', to, more);
+      return li;
+    }));
+    contactsList.hidden = !people.length;
+    copyAll.hidden = !people.length;
+    copyEmails.hidden = !people.some(one => one.via === 'email');
+    contactsSay((people.length ? plural(people.length, 'contact', 'contacts') + ' for ' + j.show + ' updates.' : 'Nobody has left a contact for ' + j.show + ' yet.')
+      + (j.without ? ' ' + plural(j.without, 'other person', 'other people') + ' sent footage without one.' : '')
+      + (j.more ? ' Only the newest 10,000 files were checked.' : ''));
+    contactsLoad.textContent = 'Refresh contacts';
+  }
+  contactsLoad.addEventListener('click', async () => {
+    contactsLoad.disabled = true; contactsSay('Reading your Drive…');
+    try { showContacts(await call('contacts')); }
+    catch (error) { contactsSay(error.status === 401 ? 'Sign in again: tap the © at the bottom of the page.' : error.message); }
+    contactsLoad.disabled = false;
+  });
+  async function copyText(text, done) {
+    try { await navigator.clipboard.writeText(text); contactsSay(done); }
+    catch (error) { prompt('Copy this:', text); }
+  }
+  copyAll.addEventListener('click', () => copyText(people.map(one => one.label + ': ' + one.to + ' (' + one.names.join(', ') + ')').join('\n'), 'Copied the list.'));
+  copyEmails.addEventListener('click', () => copyText(people.filter(one => one.via === 'email').map(one => one.to).join(', '), 'Copied the emails. Paste them into BCC, so nobody sees anyone else’s address.'));
   let loading = false;
   async function load() {
     if (loading) return;
@@ -1332,7 +1384,7 @@ checkServer();
     statusLine.textContent = 'Checking the connection…';
     try { show(await call('status')); }
     catch (error) {
-      connect.hidden = true; disconnect.hidden = true;
+      connect.hidden = true; disconnect.hidden = true; contactsBox.hidden = true;
       statusLine.textContent = error.status === 401 ? 'Sign in to manage uploads: tap the © at the bottom of the page.' : !error.json ? 'The upload server runs on the live site (coloradoravers.xrobot.media).' : error.message;
     }
     loading = false;

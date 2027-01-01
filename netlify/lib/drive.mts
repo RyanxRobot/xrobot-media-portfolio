@@ -317,6 +317,23 @@ export async function otherEventFolder(event: { name: string; date: string; slug
   return ensureFolder(`_other/${event.date}-${event.slug.toLowerCase()}`, `${event.date} · ${event.name}`, root, account, verify);
 }
 
+// The aftermovie files sent for a show that are still in the Drive (deleted ones drop out), newest first.
+export async function aftermovieFiles(showId: string): Promise<{ files: any[]; more: boolean }> {
+  const quote = (s: string) => "'" + s.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+  const q = `trashed = false and appProperties has { key='xrShow' and value=${quote(showId.slice(0, 60))} } and appProperties has { key='xrAftermovie' and value='yes' }`;
+  const files: any[] = [];
+  let pageToken = "";
+  for (let page = 0; page < 10; page++) {
+    const j = await gjson("/drive/v3/files?" + new URLSearchParams({
+      q, pageSize: "1000", orderBy: "createdTime desc", fields: "nextPageToken,files(createdTime,description,appProperties)", ...(pageToken ? { pageToken } : {}),
+    }));
+    files.push(...(j?.files || []));
+    pageToken = String(j?.nextPageToken || "");
+    if (!pageToken) break;
+  }
+  return { files, more: !!pageToken };
+}
+
 export function forgetFolders() { folderMemo.clear(); }
 
 export const folderUrl = (id: string) => `https://drive.google.com/drive/folders/${encodeURIComponent(id)}`;
