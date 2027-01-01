@@ -191,6 +191,8 @@
     .field-help { display:block; font-size:14px; color:#b0a7bc; margin-top:6px; font-weight:400; }
     .contact { padding:0; margin:20px 0 0; border:0; min-width:0; }
     .contact legend { padding:0; font-size:14px; font-weight:600; }
+    .credit-handle { margin-top:12px; }
+    .credit-handle small { display:block; margin-top:3px; color:#b0a7bc; font-size:13px; overflow-wrap:anywhere; }
     .contact-row { display:grid; grid-template-columns:minmax(144px,.6fr) minmax(0,1fr); gap:8px; }
     .night-group { padding:0; margin:20px 0; border:0; }
     .night-group legend { padding:0; font-size:14px; font-weight:600; margin-bottom:9px; }
@@ -403,7 +405,8 @@
                 <select id="contact-via" aria-label="Where should we send updates?"><option value="instagram">Instagram</option><option value="email">Email</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="discord">Discord</option><option value="other">Other</option></select>
                 <input id="contact-to" type="text" maxlength="100" aria-label="Your handle or email" aria-describedby="contact-help" placeholder="@yourhandle" autocapitalize="none" autocorrect="off" spellcheck="false">
               </div>
-              <span class="field-help" id="contact-help">We'll only use this to tell you how the aftermovie is going. It's never shown publicly.</span>
+              <span class="field-help" id="contact-help">We'll use this to tell you how the aftermovie is going. <span id="contact-public">It's never shown publicly.</span></span>
+              <label class="permission credit-handle" id="credit-handle-row" hidden><input id="credit-handle" type="checkbox"><span>Add my handle to my public credit too.<small id="credit-handle-help"></small></span></label>
             </fieldset>
             <!-- "Another event" only (switched off and hidden otherwise). -->
             <fieldset class="other-event" id="other-event" hidden disabled>
@@ -695,6 +698,7 @@ const eventName = document.querySelector('#event-name');
 const eventDate = document.querySelector('#event-date');
 const contactVia = document.querySelector('#contact-via');
 const contactTo = document.querySelector('#contact-to');
+const creditHandle = document.querySelector('#credit-handle');
 const eventTabs = [...document.querySelectorAll('.event-tab')];
 const message = document.querySelector('#message');
 const overall = document.querySelector('#overall-progress');
@@ -823,7 +827,7 @@ function bytes(value) {
 }
 
 function metadata() {
-  return { credit:credit.value.trim(), artist:artist.value.trim(), night:form.querySelector('input[name=night]:checked')?.value || '', galleryConsent:document.querySelector('#gallery-permission').checked, eventName:eventName.value.trim(), eventDate:eventDate.value, contact:{ via:contactVia.value, to:contactTo.value.trim() } };
+  return { credit:credit.value.trim(), artist:artist.value.trim(), night:form.querySelector('input[name=night]:checked')?.value || '', galleryConsent:document.querySelector('#gallery-permission').checked, eventName:eventName.value.trim(), eventDate:eventDate.value, contact:{ via:contactVia.value, to:contactTo.value.trim() }, creditHandle:creditHandle.checked && contactVia.value !== 'email' };
 }
 
 function announce(text, tone) { document.querySelector('#share-after').hidden = true; message.textContent = text; message.className = 'message' + (tone ? ' ' + tone : ''); message.hidden = false; }
@@ -1101,7 +1105,7 @@ async function uploadOne(entry, meta) {
         action:'start', ...(otherEvent ? { mode:'other', otherEvent:{ name:meta.eventName, date:meta.eventDate } } : { event:PROJECT.id, mode:galleryOnlyMode ? 'gallery' : 'aftermovie' }), batch:batchId, sequence:entry.sequence,
         credit:meta.credit, artist:entry.artistOverride || meta.artist, night:otherEvent ? '' : entry.nightOverride || meta.night || defaultNight(),
         permission:true, adultsOnly:document.querySelector('#adults-only').checked, consentVersion:CONSENT_VERSION, galleryConsent:meta.galleryConsent,
-        ...(!otherEvent && !galleryOnlyMode && meta.contact.to ? { contact:meta.contact } : {}),
+        ...(!otherEvent && !galleryOnlyMode && meta.contact.to ? { contact:meta.contact, creditHandle:meta.creditHandle } : {}),
         file:{ name:entry.file.name, size:entry.file.size, type:entry.file.type }
       });
       if (entry.state === 'canceled') return;
@@ -1147,7 +1151,7 @@ async function keepAwake(on) {
 }
 
 function lockForm(locked) {
-  for (const control of [credit, artist, contactVia, contactTo, eventName, eventDate, document.querySelector('#event-hint-go'), ...eventTabs, drop, document.querySelector('#permission'), document.querySelector('#adults-only'), document.querySelector('#gallery-permission'), ...form.querySelectorAll('input[name=night]')]) control.disabled = locked;
+  for (const control of [credit, artist, contactVia, contactTo, creditHandle, eventName, eventDate, document.querySelector('#event-hint-go'), ...eventTabs, drop, document.querySelector('#permission'), document.querySelector('#adults-only'), document.querySelector('#gallery-permission'), ...form.querySelectorAll('input[name=night]')]) control.disabled = locked;
 }
 
 async function runUploads(entries) {
@@ -1206,9 +1210,18 @@ function updateContact() {
   contactTo.setCustomValidity(!to ? '' :
     via === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) ? 'Check your email address, or leave this blank.' :
     (via === 'instagram' || via === 'tiktok') && !/^[A-Za-z0-9._]{1,30}$/.test(handle) ? 'Check your handle, or leave this blank.' : '');
+  // The box for adding the handle to the credit: once there's a handle, and never for an email address.
+  const offer = !!to && via !== 'email';
+  document.querySelector('#credit-handle-row').hidden = !offer;
+  if (!offer) creditHandle.checked = false;
+  document.querySelector('#contact-public').textContent = offer ? "It's only shown publicly if you tick the box below." : "It's never shown publicly.";
+  const shown = via === 'instagram' || via === 'tiktok' ? '@' + handle : to;
+  const service = via === 'other' ? '' : ' on ' + contactVia.selectedOptions[0].textContent;
+  document.querySelector('#credit-handle-help').textContent = 'You’d be credited as ' + (credit.value.trim() || 'your name') + ' (' + shown + service + ').';
 }
 contactVia.addEventListener('change', updateContact);
 contactTo.addEventListener('input', updateContact);
+credit.addEventListener('input', updateContact);
 updateContact();
 for (const control of [eventName, eventDate]) {
   control.addEventListener('input', updateNames);
@@ -1354,6 +1367,7 @@ checkServer();
       to.textContent = one.to;
       name.textContent = one.names.join(', ');
       more.textContent = plural(one.files, 'file', 'files') + (one.last ? ' · last sent ' + new Date(one.last).toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'America/Denver' }) : '');
+      if (one.creditAs) more.append(document.createElement('br'), 'Credit as: ' + one.creditAs);
       li.append(name, ' · ' + one.label + ': ', to, more);
       return li;
     }));
@@ -1375,7 +1389,7 @@ checkServer();
     try { await navigator.clipboard.writeText(text); contactsSay(done); }
     catch (error) { prompt('Copy this:', text); }
   }
-  copyAll.addEventListener('click', () => copyText(people.map(one => one.label + ': ' + one.to + ' (' + one.names.join(', ') + ')').join('\n'), 'Copied the list.'));
+  copyAll.addEventListener('click', () => copyText(people.map(one => one.label + ': ' + one.to + ' (' + one.names.join(', ') + ')' + (one.creditAs ? ' | Credit as: ' + one.creditAs : '')).join('\n'), 'Copied the list.'));
   copyEmails.addEventListener('click', () => copyText(people.filter(one => one.via === 'email').map(one => one.to).join(', '), 'Copied the emails. Paste them into BCC, so nobody sees anyone else’s address.'));
   let loading = false;
   async function load() {

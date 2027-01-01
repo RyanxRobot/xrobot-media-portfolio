@@ -6,7 +6,7 @@
 //        folder: where uploads for the upload page's show go (made if it's missing).
 //   POST /api/drive { action: "connect" }         → { url }  Google's permission page. Sets a short-lived
 //        cookie that the callback checks, so only the browser that asked can finish connecting.
-//   POST /api/drive { action: "contacts", event? } → { show, people: [{ via, label, to, names, files, last }], without, more }
+//   POST /api/drive { action: "contacts", event? } → { show, people: [{ via, label, to, names, creditAs, files, last }], without, more }
 //        who asked for aftermovie updates, read from the files' Drive details (upload.mts writes them).
 //        without: how many credit names left no contact. Nothing is stored outside Drive.
 //   GET  /api/drive/callback?code&state           ← Google sends the owner back here. Saves the
@@ -117,7 +117,7 @@ async function contacts(body: any, origin: string) {
   const p = await policyFor(String(body.event || "").slice(0, 80), origin);
   if (!p) return json({ error: "That show isn't on the list." }, 404);
   const { files, more } = await aftermovieFiles(p.show.id);
-  const people = new Map<string, { via: string; label: string; to: string; names: string[]; files: number; last: string }>();
+  const people = new Map<string, { via: string; label: string; to: string; names: string[]; creditAs: string; files: number; last: string }>();
   const everyone = new Set<string>(), reachable = new Set<string>();
   for (const f of files) {
     const d = String(f.description || "");
@@ -127,8 +127,9 @@ async function contacts(body: any, origin: string) {
     if (!m) continue;
     reachable.add(name.toLowerCase());
     const to = m[2].trim(), key = m[1] + " " + to.toLowerCase();
-    const one = people.get(key) || { via: VIA[m[1]], label: m[1], to, names: [], files: 0, last: String(f.createdTime || "") };
+    const one = people.get(key) || { via: VIA[m[1]], label: m[1], to, names: [], creditAs: "", files: 0, last: String(f.createdTime || "") };
     if (!one.names.some((n) => n.toLowerCase() === name.toLowerCase())) one.names.push(name);
+    if (!one.creditAs) one.creditAs = (/^Credit as: (.+)$/m.exec(d)?.[1] || "").trim();   // newest file that says so
     one.files++;
     people.set(key, one);
   }

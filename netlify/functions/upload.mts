@@ -29,6 +29,7 @@
 //   - Aftermovie senders may leave one way to hear about its progress (contact: { via, to }). It's optional,
 //     is written only in the file's Drive description (so deleting that line removes it), and is never
 //     logged or put in the file name. drive.mts (contacts) lists them for the owner.
+//     creditHandle: true puts the handle in their public credit too (the "Credit as" line); never an email.
 //   - A link opened before the cutoff stays good for that one file (Google ends unused links after
 //     about a week); the stage it was admitted in is written on the file.
 //   - Up to 10 GB a file. Name: <credit>_<night>_<artist>_<001>.<original extension>.
@@ -207,6 +208,7 @@ async function start(body: any, origin: string) {
   const description = [
     `Colorado Ravers upload · ${policy.show.name}`,
     `Credit: ${credit}`,
+    contact && contact.via !== "email" && body.creditHandle === true ? `Credit as: ${credit} (${contact.to}${contact.via === "other" ? "" : ` on ${contact.label}`})` : "",
     `Artist: ${artist || "not given"}`,
     contact ? `Send aftermovie updates to: ${contact.label} · ${contact.to}` : "",
     nightLabel ? `Night: ${nightLabel}` : "",
