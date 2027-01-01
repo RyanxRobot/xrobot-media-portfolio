@@ -20,7 +20,7 @@
 #   /                    the Colorado Ravers home page
 #   /upload              share your footage (printed on the shirt QR: keep this address working)
 #   /privacy             privacy policy (Google Auth Platform → Branding links here: keep it working)
-#   /iphone              how to send original (full-quality) videos from an iPhone
+#   /iphone              the old iPhone guide's address: redirects to /upload
 #   /events/<event>      a show's event page: aftermovie, gallery and more (shows are in data/ravers.js)
 #                        Each deploy also makes a _redirects file (netlify/site-info.mjs) that serves
 #                        every listed show its own copy of the page; the rule here is the fallback.
@@ -63,14 +63,14 @@
 
 [[redirects]]
   from = "https://coloradoravers.xrobot.media/iphone"
-  to = "/xRobot%20Ravers%20iPhone.html"
-  status = 200
+  to = "https://coloradoravers.xrobot.media/upload"
+  status = 302
   force = true
 
 [[redirects]]
   from = "http://coloradoravers.xrobot.media/iphone"
-  to = "/xRobot%20Ravers%20iPhone.html"
-  status = 200
+  to = "https://coloradoravers.xrobot.media/upload"
+  status = 302
   force = true
 
 [[redirects]]

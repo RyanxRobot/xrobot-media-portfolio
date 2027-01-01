@@ -174,9 +174,6 @@
     .drop strong { font-size:17px; font-weight:700; }
     .drop small { color:#aaa6b6; font-size:14px; }
     .picker-hint { display:block; margin:9px 0 20px; font-size:14px; color:#c5c2cc; }
-    .iphone-tip { display:flex; flex-direction:column; gap:6px; margin:-6px 0 20px; padding:14px 16px; border:1px solid #39ff1455; border-left:3px solid var(--green); background:#39ff140a; font-size:14px; line-height:1.55; color:#d6e9d0; }
-    .iphone-tip strong { color:#fff; font-size:15px; }
-    .iphone-tip a { align-self:flex-start; margin-top:2px; padding:9px 14px; background:var(--green); color:#07150a; font-weight:800; font-size:13px; letter-spacing:.04em; }
     .picker-hint b { color:#fff; font-weight:600; }
     .fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
     label.field { display:block; font-size:14px; font-weight:600; }
@@ -380,10 +377,6 @@
               <strong id="picker-title">Choose photos &amp; videos</strong><small>or drop your files here</small>
             </button>
             <span class="picker-hint" id="file-help"><b>Videos preferred. Photos welcome.</b> Up to 10 files, 10 GB each. Original files look best.</span>
-            <aside class="iphone-tip" id="iphone-tip" hidden>
-              <span><strong>On iPhone?</strong> For full quality, open the video in Photos, tap Share, then Save to Files. Then pick it here with Choose Files instead of Photo Library.</span>
-              <a id="iphone-tip-link" href="/iphone">Show me how →</a>
-            </aside>
             <p class="gallery-policy" id="gallery-policy" hidden>Aftermovie submissions are closed. You can still send photos for the event gallery with gallery permission checked.</p>
             <ul class="queue" id="queue" aria-label="Selected files" hidden></ul>
             <div class="filename-preview"><strong id="filename-label">Example filename</strong><code id="filename-example">xRobot_day1_Subtronics_001.mov</code><p>The uploaded copy gets this name. Your original stays unchanged.</p></div>
@@ -408,7 +401,7 @@
       </section>
     </div>
     <section class="wrap details" aria-label="Before you upload" data-cr-mode="aftermovie">
-      <div class="detail"><h3>Videos preferred. Photos welcome.</h3><p>Send the original files if you can. On iPhone, that means saving videos to Files first. Both vertical and horizontal footage are welcome. Original audio isn't essential; music may be added during editing.</p></div>
+      <div class="detail"><h3>Videos preferred. Photos welcome.</h3><p>Clips straight from your camera roll are great. Both vertical and horizontal footage are welcome. Original audio isn't essential; music may be added during editing.</p></div>
       <div class="detail"><h3>Your footage. Your credit.</h3><p>All featured footage will be credited using the name you provide. Tell us who was performing if you know, and choose the night it was captured.</p></div>
       <div class="detail"><h3>Be part of the story.</h3><p>We can't promise every clip will make the final edit, but we'll include as much of the magic as possible. Thank you for helping us capture the weekend.</p></div>
     </section>
@@ -671,18 +664,6 @@ let nextSequence = 1;
 let galleryOnlyMode = false;   // the main tab's show takes gallery photos only
 let otherEvent = false;        // the "Another event" tab is chosen
 const photosOnly = () => galleryOnlyMode && !otherEvent;
-// iPhones and iPads (iPadOS reports itself as a Mac with a touchscreen). Safari there shrinks videos
-// picked from the Photo Library, so they get a pointer to /iphone, the Files-app way that sends originals.
-const IOS_DEVICE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-function updateIphoneTip() {
-  const tip = document.querySelector('#iphone-tip');
-  if (!tip) return;
-  tip.hidden = photosOnly() || !(IOS_DEVICE || document.documentElement.hasAttribute('data-xr-edit'));
-  const e = new URLSearchParams(location.search).get('e');
-  document.querySelector('#iphone-tip-link').href = '/iphone' + (e && /^[a-z0-9-]{1,80}$/.test(e) ? '?e=' + encodeURIComponent(e) : '');
-}
-updateIphoneTip();
-new MutationObserver(updateIphoneTip).observe(document.documentElement, { attributes:true, attributeFilter:['data-xr-edit'] });
 let busy = false;
 let stopRequested = false;
 let batchId = '';
@@ -750,7 +731,6 @@ function applyFormMode() {
     gallery:'Gallery photos only. Up to 10 files, 10 GB each. Choose original photos from your camera roll.',
     other:'Photos preferred. Up to 10 files, 10 GB each. Original files look best.'
   }[mode];
-  updateIphoneTip();
   refreshButtons();
 }
 
