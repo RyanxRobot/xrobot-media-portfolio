@@ -142,6 +142,7 @@
     .tag { font-size:14px; font-weight:700; color:#d8c1ff; background:#ab6bff16; padding:4px 10px; border:1px solid #a46aff42; }
     h2 { margin:0 0 8px; font-family:Anton,Impact,sans-serif; font-size:34px; font-weight:400; line-height:1.2; text-transform:uppercase; }
     .card-copy { color:var(--muted); margin:0 0 22px; }
+    .card-copy strong { color:var(--green); }
     .event-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 18px; }
     .event-tab { min-width:0; padding:12px; text-align:left; background:#0d0c10; border:1px solid #3c3445; border-bottom-width:3px; color:#c4bbd0; }
     .event-tab strong { display:block; font-size:15px; line-height:1.3; overflow-wrap:anywhere; }
@@ -350,14 +351,14 @@
         <figure class="photo"><img src="assets/decadence/01.jpg" alt="Decadence stage lights and visuals above a crowd of festivalgoers"><figcaption>From the crowd. <span>For the community.</span></figcaption></figure>
       </section>
       <section class="upload-card" id="upload-card" aria-labelledby="upload-title">
-        <div class="card-top"><div class="eyebrow">Colorado Ravers</div><span class="tag" id="card-tag">Footage drop</span></div>
+        <div class="card-top"><div class="eyebrow">Colorado Ravers</div><span class="tag" id="card-tag">Photos &amp; videos</span></div>
         <h2 id="upload-title">Share your moments</h2>
         <!-- Which event the files are from: this page's show (the main one), or any other event. -->
         <div class="event-tabs" id="event-tabs" role="group" aria-label="Which event are your files from?">
-          <button type="button" class="event-tab" data-tab="main" aria-pressed="true"><strong class="show-name">Decadence</strong><small id="main-tab-note">Aftermovie footage</small></button>
+          <button type="button" class="event-tab" data-tab="main" aria-pressed="true"><strong class="show-name">Decadence</strong><small id="main-tab-note">Photos &amp; videos</small></button>
           <button type="button" class="event-tab" data-tab="other" aria-pressed="false"><strong>Another event</strong><small>Photos for its gallery</small></button>
         </div>
-        <p class="card-copy" data-card-mode="aftermovie">Share your footage and help tell our community's story.</p>
+        <p class="card-copy" data-card-mode="aftermovie"><strong>Photos and videos are both welcome.</strong> Share yours and help tell our community's story.</p>
         <p class="card-copy" data-card-mode="gallery" hidden>Send your photos from the show for the event gallery.</p>
         <p class="card-copy" data-card-mode="other" hidden>Got photos from a different show? Tell us which one and send them for its gallery.</p>
         <!-- Whether there's enough footage yet (the show's footageMet switch in edit mode), and the share button. -->
@@ -537,7 +538,7 @@ function setHeroMode(gallery) {
   document.getElementById('show-eyebrow').textContent = name + (gallery ? ' · Event gallery' : ' · Community aftermovie');
   document.getElementById('hero-word').textContent = gallery ? 'photos.' : 'footage.';
   document.getElementById('mobile-jump').textContent = gallery ? 'Send your photos' : 'Share your footage';
-  document.getElementById('main-tab-note').textContent = gallery ? 'Gallery photos' : 'Aftermovie footage';
+  document.getElementById('main-tab-note').textContent = gallery ? 'Gallery photos' : 'Photos & videos';
   document.querySelectorAll('[data-cr-mode]').forEach(el => { el.hidden = el.dataset.crMode !== (gallery ? 'gallery' : 'aftermovie'); });
   document.title = (gallery ? 'Send gallery photos' : 'Share your footage') + ' · Colorado Ravers';
 }
@@ -734,7 +735,7 @@ function applyFormMode() {
   const mode = otherEvent ? 'other' : galleryOnlyMode ? 'gallery' : 'aftermovie', gallery = mode === 'gallery';
   eventTabs.forEach(tab => tab.setAttribute('aria-pressed', String((tab.dataset.tab === 'other') === otherEvent)));
   document.querySelectorAll('[data-card-mode]').forEach(el => { el.hidden = el.dataset.cardMode !== mode; });
-  document.querySelector('#card-tag').textContent = { aftermovie:'Footage drop', gallery:'Gallery photos', other:'Another event' }[mode];
+  document.querySelector('#card-tag').textContent = { aftermovie:'Photos & videos', gallery:'Gallery photos', other:'Another event' }[mode];
   const other = document.querySelector('#other-event'), nights = document.querySelector('.night-group');
   other.hidden = other.disabled = !otherEvent;   // disabled too, so hidden fields never hold up the form
   nights.hidden = nights.disabled = otherEvent || !nightChoices().length;
