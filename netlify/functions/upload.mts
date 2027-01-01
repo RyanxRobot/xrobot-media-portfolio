@@ -26,6 +26,8 @@
 //     Photos need gallery permission (that's what they're for). None of it counts as aftermovie footage.
 //   - Every sender confirms they're 18 or older and that, as far as they know, nobody under 18 is in the
 //     files (adultsOnly). Pages from before that box existed are asked to reload.
+//   - Aftermovie senders may leave one way to hear about its progress (contact: { via, to }). It's optional,
+//     is written only in the file's Drive details, and is never logged or put in the file name.
 //   - A link opened before the cutoff stays good for that one file (Google ends unused links after
 //     about a week); the stage it was admitted in is written on the file.
 //   - Up to 10 GB a file. Name: <credit>_<night>_<artist>_<001>.<original extension>.
@@ -115,6 +117,24 @@ function otherEventOf(v: any): { name: string; date: string; slug: string } | st
   return { name, date, slug: safeSegment(name, "Event") };
 }
 
+// Where the sender wants aftermovie updates: null if left blank, or a string saying what's wrong with it.
+const CONTACT_VIA: Record<string, string> = { instagram: "Instagram", email: "Email", facebook: "Facebook", tiktok: "TikTok", discord: "Discord", other: "Other" };
+function contactOf(v: any): { via: string; label: string; to: string } | null | string {
+  let to = text(v?.to, 200);
+  if (!to) return null;
+  const via = String(v?.via || "");
+  if (!Object.hasOwn(CONTACT_VIA, via)) return "Choose where you'd like aftermovie updates, or leave that blank.";
+  if (to.length > 100) return "That contact is too long. Shorten it or leave it blank.";
+  if (via === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) return "That email address doesn't look right. Check it or leave it blank.";
+  if (via === "instagram" || via === "tiktok") {
+    // A pasted profile link or a name with or without the @.
+    to = to.replace(/^(https?:\/\/)?(www\.|m\.)?(instagram|tiktok)\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@+/, "");
+    if (!/^[A-Za-z0-9._]{1,30}$/.test(to)) return `That ${CONTACT_VIA[via]} handle doesn't look right. Check it or leave it blank.`;
+    to = "@" + to;
+  }
+  return { via, label: CONTACT_VIA[via], to };
+}
+
 async function start(body: any, origin: string) {
   const conn = await connection();
   if (!conn) return refuse(503, "not-connected", "Uploads aren't open yet. Check back soon.", true);
@@ -166,6 +186,8 @@ async function start(body: any, origin: string) {
   const galleryConsent = body.galleryConsent === true;
   if (other && kind === "photo" && !galleryConsent) return refuse(400, "no-gallery-consent", "Please check gallery permission to send photos from another event.");
   if (policy.mode === "gallery" && !galleryConsent) return refuse(400, "no-gallery-consent", "Please check gallery permission to send photos.");
+  const contact = policy.mode === "aftermovie" ? contactOf(body.contact) : null;
+  if (typeof contact === "string") return refuse(400, "bad-contact", contact);
   const sequence = Number(body.sequence);
   if (!Number.isInteger(sequence) || sequence < 1 || sequence > 999) return refuse(400, "bad-file", "That file's place in the batch is missing.");
   const batch = /^[A-Za-z0-9-]{4,40}$/.test(String(body.batch || "")) ? String(body.batch) : "unknown";
@@ -185,6 +207,7 @@ async function start(body: any, origin: string) {
     `Colorado Ravers upload · ${policy.show.name}`,
     `Credit: ${credit}`,
     `Artist: ${artist || "not given"}`,
+    contact ? `Send aftermovie updates to: ${contact.label} · ${contact.to}` : "",
     nightLabel ? `Night: ${nightLabel}` : "",
     other ? `Event date: ${other.date} (name and date typed by the sender)` : "",
     `Original file: ${original}`,
@@ -203,6 +226,9 @@ async function start(body: any, origin: string) {
     xrAdults: "yes", xrStage: policy.stage, xrNight: other ? "other" : night, xrConsent: consentVersion,
     xrClips: policy.mode !== "gallery" && consent.clips ? "yes" : "no", xrBatch: batch, xrSeq: String(sequence),
     ...(other ? { xrEvent: other.slug, xrEventDate: other.date } : {}),
+    // Drive allows 124 bytes for a property's name and value; the description always has the full contact.
+    ...(contact ? { xrContactVia: contact.via } : {}),
+    ...(contact && Buffer.byteLength("xrContact" + contact.to) <= 124 ? { xrContact: contact.to } : {}),
   };
 
   const folder = (verify = false) => (other ? otherEventFolder(other, verify) : targetFolder(policy.show, folderKind, verify));

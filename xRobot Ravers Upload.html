@@ -189,6 +189,9 @@
     select { appearance:none; padding-right:34px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23cbb9e0' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; }
     .required { color:#c5a0ff; }
     .field-help { display:block; font-size:14px; color:#b0a7bc; margin-top:6px; font-weight:400; }
+    .contact { padding:0; margin:20px 0 0; border:0; min-width:0; }
+    .contact legend { padding:0; font-size:14px; font-weight:600; }
+    .contact-row { display:grid; grid-template-columns:minmax(144px,.6fr) minmax(0,1fr); gap:8px; }
     .night-group { padding:0; margin:20px 0; border:0; }
     .night-group legend { padding:0; font-size:14px; font-weight:600; margin-bottom:9px; }
     .night-options { display:flex; gap:10px; }
@@ -382,6 +385,14 @@
               <label class="field">Your first name / rave name <span class="required">*</span><input id="credit" type="text" placeholder="e.g. Ryan (xRobot)" maxlength="120" autocomplete="nickname" required><span class="field-help">How should we credit your featured footage?</span></label>
               <label class="field">Who was performing? <span class="optional">(optional)</span><input id="artist" type="text" placeholder="Artist or set name" maxlength="120"><span class="field-help">Not sure? Leave this blank.</span></label>
             </div>
+            <!-- Aftermovie only. Optional; saved in each file's Drive details (upload.mts contactOf). -->
+            <fieldset class="contact" id="contact"><legend>Want aftermovie updates? <span class="optional">(optional)</span></legend>
+              <div class="contact-row">
+                <select id="contact-via" aria-label="Where should we send updates?"><option value="instagram">Instagram</option><option value="email">Email</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="discord">Discord</option><option value="other">Other</option></select>
+                <input id="contact-to" type="text" maxlength="100" aria-label="Your handle or email" aria-describedby="contact-help" placeholder="@yourhandle" autocapitalize="none" autocorrect="off" spellcheck="false">
+              </div>
+              <span class="field-help" id="contact-help">We'll only use this to tell you how the aftermovie is going. It's never shown publicly.</span>
+            </fieldset>
             <!-- "Another event" only (switched off and hidden otherwise). -->
             <fieldset class="other-event" id="other-event" hidden disabled>
               <div class="fields">
@@ -670,6 +681,8 @@ const credit = document.querySelector('#credit');
 const artist = document.querySelector('#artist');
 const eventName = document.querySelector('#event-name');
 const eventDate = document.querySelector('#event-date');
+const contactVia = document.querySelector('#contact-via');
+const contactTo = document.querySelector('#contact-to');
 const eventTabs = [...document.querySelectorAll('.event-tab')];
 const message = document.querySelector('#message');
 const overall = document.querySelector('#overall-progress');
@@ -738,6 +751,8 @@ function applyFormMode() {
   document.querySelector('#card-tag').textContent = { aftermovie:'Photos & videos', gallery:'Gallery photos', other:'Another event' }[mode];
   const other = document.querySelector('#other-event'), nights = document.querySelector('.night-group');
   other.hidden = other.disabled = !otherEvent;   // disabled too, so hidden fields never hold up the form
+  const contact = document.querySelector('#contact');
+  contact.hidden = contact.disabled = mode !== 'aftermovie';
   nights.hidden = nights.disabled = otherEvent || !nightChoices().length;
   picker.accept = gallery ? 'image/*' : 'image/*,video/*';
   document.querySelector('#gallery-permission').required = gallery;
@@ -796,7 +811,7 @@ function bytes(value) {
 }
 
 function metadata() {
-  return { credit:credit.value.trim(), artist:artist.value.trim(), night:form.querySelector('input[name=night]:checked')?.value || '', galleryConsent:document.querySelector('#gallery-permission').checked, eventName:eventName.value.trim(), eventDate:eventDate.value };
+  return { credit:credit.value.trim(), artist:artist.value.trim(), night:form.querySelector('input[name=night]:checked')?.value || '', galleryConsent:document.querySelector('#gallery-permission').checked, eventName:eventName.value.trim(), eventDate:eventDate.value, contact:{ via:contactVia.value, to:contactTo.value.trim() } };
 }
 
 function announce(text, tone) { document.querySelector('#share-after').hidden = true; message.textContent = text; message.className = 'message' + (tone ? ' ' + tone : ''); message.hidden = false; }
@@ -1074,6 +1089,7 @@ async function uploadOne(entry, meta) {
         action:'start', ...(otherEvent ? { mode:'other', otherEvent:{ name:meta.eventName, date:meta.eventDate } } : { event:PROJECT.id, mode:galleryOnlyMode ? 'gallery' : 'aftermovie' }), batch:batchId, sequence:entry.sequence,
         credit:meta.credit, artist:entry.artistOverride || meta.artist, night:otherEvent ? '' : entry.nightOverride || meta.night || defaultNight(),
         permission:true, adultsOnly:document.querySelector('#adults-only').checked, consentVersion:CONSENT_VERSION, galleryConsent:meta.galleryConsent,
+        ...(!otherEvent && !galleryOnlyMode && meta.contact.to ? { contact:meta.contact } : {}),
         file:{ name:entry.file.name, size:entry.file.size, type:entry.file.type }
       });
       if (entry.state === 'canceled') return;
@@ -1119,7 +1135,7 @@ async function keepAwake(on) {
 }
 
 function lockForm(locked) {
-  for (const control of [credit, artist, eventName, eventDate, document.querySelector('#event-hint-go'), ...eventTabs, drop, document.querySelector('#permission'), document.querySelector('#adults-only'), document.querySelector('#gallery-permission'), ...form.querySelectorAll('input[name=night]')]) control.disabled = locked;
+  for (const control of [credit, artist, contactVia, contactTo, eventName, eventDate, document.querySelector('#event-hint-go'), ...eventTabs, drop, document.querySelector('#permission'), document.querySelector('#adults-only'), document.querySelector('#gallery-permission'), ...form.querySelectorAll('input[name=night]')]) control.disabled = locked;
 }
 
 async function runUploads(entries) {
@@ -1167,6 +1183,21 @@ for (const event of ['dragleave','drop']) drop.addEventListener(event, e => { e.
 drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 credit.addEventListener('input', () => { credit.setCustomValidity(''); updateNames(); });
 artist.addEventListener('input', updateNames);
+// The updates box: its hint and keyboard follow the chosen service, and typos are caught before sending.
+function updateContact() {
+  const via = contactVia.value;
+  contactTo.placeholder = { instagram:'@yourhandle', tiktok:'@yourhandle', email:'you@example.com', facebook:'Your name or profile link', discord:'Your username', other:'Service and username' }[via];
+  contactTo.inputMode = via === 'email' ? 'email' : 'text';
+  contactTo.autocomplete = via === 'email' ? 'email' : 'off';
+  const to = contactTo.value.trim();
+  const handle = to.replace(/^(https?:\/\/)?(www\.|m\.)?(instagram|tiktok)\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@+/, '');
+  contactTo.setCustomValidity(!to ? '' :
+    via === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) ? 'Check your email address, or leave this blank.' :
+    (via === 'instagram' || via === 'tiktok') && !/^[A-Za-z0-9._]{1,30}$/.test(handle) ? 'Check your handle, or leave this blank.' : '');
+}
+contactVia.addEventListener('change', updateContact);
+contactTo.addEventListener('input', updateContact);
+updateContact();
 for (const control of [eventName, eventDate]) {
   control.addEventListener('input', updateNames);
   control.addEventListener('change', () => { restartUnfinished(); updateEventHint(); });
